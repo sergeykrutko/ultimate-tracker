@@ -1,21 +1,5 @@
 > Welcome to **Ultimate Tracker**
 
-# VITL [delta]
-
-{{vitality: libido energy}}
-
-- \+5 — ■■■■■■■■■■
-- \+4 — ■■■■■■■■■□
-- \+3 — ■■■■■■■■□□
-- \+2 — ■■■■■■■□□□
-- \+1 — ■■■■■■□□□□
--  0 — ■■■■■□□□□□
-- \-1 — ■■■■□□□□□□
-- \-2 — ■■■□□□□□□□
-- \-3 — ■■□□□□□□□□
-- \-4 — ■□□□□□□□□□
-- \-5 — □□□□□□□□□□
-
 # AWRS [delta]
 
 - \+5 — 🌊 Presence
@@ -29,6 +13,41 @@
 - \-3 — ⚡ Reactivity
 - \-4 — 🧩 Fragmentation
 - \-5 — 😶‍🌫️ Dissociation
+
+# VALN [scale]
+
+{{valence: unpleasant ↔ pleasant}}
+
+- \+3 – ✨ Deeply pleasant
+- \+2 – 😊 Clearly pleasant
+- \+1 – 🙂 Mildly pleasant
+- 0 – ⚪ Neutral / Flat
+- \-1 – 😕 Mildly unpleasant
+- \-2 – 😣 Clearly unpleasant
+- \-3 – 🕳️ Deeply unpleasant
+
+# ARSL [level]
+
+{{arousal: physical activation 0 ↔ 5}}
+
+- 5 – 🔥 Peak / Wired
+- 4 – ⚡ High / Mobilized
+- 3 – 🏃 Alert / Active
+- 2 – ⚖️ Calm / Steady
+- 1 – 🛋️ Low / Slowed
+- 0 – 🧊 Minimal / Flat
+
+# CTRL [delta]
+
+{{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
+
+- \+3 – 🧭 Full agency
+- \+2 – 💪 High leverage
+- \+1 – 🖐️ Some influence
+- 0 – ⚖️ Balanced / N/A
+- \-1 – 🌫️ Low leverage
+- \-2 – ⛓️ Constrained
+- \-3 – 🌊 Powerless
 
 > **🫀 BODY & HEART & MIND**
 
@@ -816,134 +835,73 @@
 
 # Inner Climate 🌤️ 
 
-### VAL [delta]
+#### FLOW [delta]
 
-{{відчуття приємності та сприятливості ситуації: наскільки зараз добре чи погано}}
+{{resistance ≠ ↔ ≈ flow}}
 
-- \+5 — ✨ Дуже добре
-- \+4 — Помітно приємно
-- \+3 — 😊 Добре
-- \+2 — Стійко приємний фон
-- \+1 — 🙂 Приємно
--  0 — ⚪ Нейтрально
-- \-1 — 😕 Неприємно
-- \-2 — Стійкий неприємний фон
-- \-3 — 😣 Погано
-- \-4 — Помітно болісно / тяжко
-- \-5 — 🕳️ Дуже погано
-
-### CTRL [delta]
-
-{{наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
-
-- \+3 — 🧭 Я керую ситуацією
-- \+2 — 💪 Бачу чіткі дії
-- \+1 — 🖐️ Можу змінити хід подій
--  0 — ⚖️ 50/50 (хз/вплив не треба)
-- \-1 — 🌫️ Багато залежить не від мене
-- \-2 — ⛓️ Майже не маю важелів
-- \-3 — 🌊 Ситуація керує мною
-
-### ARSL [delta]
-
-{{рівень тілесної активації та енергії (без оцінки добре/погано)}}
-
-- 6 — 🔥 збудження, розгін, тремтіння
-- 5 — ⚡ драйв, мобілізація, напруга 
-- 4 — 🏃 бадьорість, легкий тонус
-- 3 — 🚶 звичайний робочий ритм
-- 2 — 🛋️ розслабленість, втома, сповільнення
-- 1 — 🪫 сонливість, загальмованість, виснаження
+- \+3 – ≈≈≈ Effortless
+- \+2 – ≈≈ Aligned
+- \+1 – ≈ Allowing
+- 0 – ≠/≈ Neutral / Steady
+- \-1 – ≠ Reluctant
+- \-2 – ≠≠ Pushing back
+- \-3 – ≠≠≠ Fighting it
 
 ### SUDS [delta]
 
 {{subjective units of disturbance}}
 
-- 10 — 🚨 Нестерпний пік
-- 9 — Критичний стан
-- 8 — Гострий дистрес
-- 7 — Сильний дистрес
-- 6 — Помірний дистрес
-- 5 — ⚠️ Середній дискомфорт
-- 4 — Помірний дискомфорт
-- 3 — Легкий дискомфорт
-- 2 — Трохи фонить
-- 1 — Мікро-сигнал
-- 0 — 🪷 Повний спокій
-
-### FLOW [delta]
-
-{{resistance ≉ <-> ≈ flow}}
-
-- \+5 — ≈≈≈≈≈
-- \+4 — ≈≈≈≈
-- \+3 — ≈≈≈
-- \+2 — ≈≈
-- \+1 — ≈
--  0 — ≠/≈
-- \-1 — ≠
-- \-2 — ≠≠
-- \-3 — ≠≠≠
-- \-4 — ≠≠≠≠
-- \-5 — ≠≠≠≠≠
+- 10 — 🚨 Unbearable peak
+- 9 — Critical distress
+- 8 — Acute distress *(TIPP threshold)*
+- 7 — High distress
+- 6 — Moderate-high
+- 5 — ⚠️ Medium discomfort
+- 4 — Noticeable discomfort
+- 3 — Mild discomfort
+- 2 — Slight background
+- 1 — Micro-signal
+- 0 — 🪷 Total calm
 
 ### MIBO [delta]
 
 {{mind ▼ <-> ▲ body}}
 
-- \+5 — ▲▲▲▲▲
-- \+4 — ▲▲▲▲
-- \+3 — ▲▲▲
-- \+2 — ▲▲▲▼
-- \+1 — ▲▲▲▼▼
--  0 — ▼▼▼▲▲▲
-- \-1 — ▼▼▼▲▲
-- \-2 — ▼▼▼▲
-- \-3 — ▼▼▼
-- \-4 — ▼▼▼▼
-- \-5 — ▼▼▼▼▼
+- \+3 – ▲▲▲
+- \+2 – ▲▲·
+- \+1 – ▲··
+-  0 – ▼▲
+- \-1 – ··▼
+- \-2 – ·▼▼
+- \-3 – ▼▼▼
 
-### BODY [scale]
+#### INTN [scale]
 
-- \+5	— ✨ Radiant
-- \+4	— ⚡ Energized
-- \+3	— 🌊 Flowing
-- \+2	— 🏹 Engaged
-- \+1	— 🌳 Grounded
--  0 — ⚖️ Neutral
-- \-1 — 🪫 Agitated / Drained
-- \-2 — 🪨 Tense / Heavy
-- \-3 — 🫨 Frantic / Exhausted
-- \-4 — 🧊 Overstimuld / Collapsed
-- \-5 — 🫥 Reactive / Shutdown
+{{perception: threat bias ↔ clear signal}}
 
-### MIND [scale]
+- \+3 – 💎 Deep clarity
+- \+2 – 🧭 Clear compass
+- \+1 – 🌬️ Subtle signal
+- 0 – 🔇 Quiet / Neutral
+- \-1 – ⚠️ Foreboding
+- \-2 – 🪤 Suspicious
+- \-3 – 🕸️ Paranoid / Fatalistic
 
-- \+5	— 🌌 Transcendent
-- \+4	— 💡 Inspired
-- \+3	— 🧬 Flexible
-- \+2	— 🎯 Focused
-- \+1	— 🪷 Calm
--  0 — ⚙️ Routine
-- \-1 — 🍂 Scattered/Dull
-- \-2 — 🔄 Looping / Foggy
-- \-3 — 🌪️ Racing / Blank
-- \-4 — 🤯 Overwhelmed
-- \-5 — 🔌 Offline
+### VITL [delta]
 
-### INTN [scale]
+{{vitality: libido energy}}
 
-- \+5	— ✨ Synchronicity
-- \+4	— 💎 Clarity
-- \+3	— 🌠 Insight
-- \+2	— 🧭 Compass
-- \+1	— 🌬️ Whisper
--  0 — 🔇 Disconnected
-- \-1 — ⚠️ Foreboding
-- \-2 — 🪤 Suspicion
-- \-3 — 🕸️ Paranoia
-- \-4 — ❌ Fatalism
-- \-5 — 🕳️ Blindness
+- 10 — ■■■■■■■■■■
+- 9 — ■■■■■■■■■□
+- 8 — ■■■■■■■■□□
+- 7 — ■■■■■■■□□□
+- 6 — ■■■■■■□□□□
+- 5 — ■■■■■□□□□□
+- 4 — ■■■■□□□□□□
+- 3 — ■■■□□□□□□□
+- 2 — ■■□□□□□□□□
+- 1 — ■□□□□□□□□□
+- 0 — □□□□□□□□□□
 
 
 
