@@ -14,40 +14,7 @@
 - \-4 — 🧩 Fragmentation
 - \-5 — 😶‍🌫️ Dissociation
 
-# VALN [delta]
 
-{{valence: unpleasant ↔ pleasant}}
-
-- \+3 – ✨ Deeply pleasant
-- \+2 – 😊 Clearly pleasant
-- \+1 – 🙂 Mildly pleasant
--  0 – ⚪ Neutral / Flat
-- \-1 – 😕 Mildly unpleasant
-- \-2 – 😣 Clearly unpleasant
-- \-3 – 🕳️ Deeply unpleasant
-
-# CTRL [delta]
-
-{{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
-
-- \+3 – 🧭 Full agency
-- \+2 – 💪 High leverage
-- \+1 – 🖐️ Some influence
--  0 – ⚖️ Balanced / N/A
-- \-1 – 🌫️ Low leverage
-- \-2 – ⛓️ Constrained
-- \-3 – 🌊 Powerless
-
-# ARSL [delta]
-
-{{arousal: physical activation 0 ↔ 5}}
-
-- 5 – 🔥 Peak / Wired
-- 4 – ⚡ High / Mobilized
-- 3 – 🏃 Alert / Active
-- 2 – ⚖️ Calm / Steady
-- 1 – 🛋️ Low / Slowed
-- 0 – 🧊 Minimal / Flat
 
 
 > **🫀 BODY & HEART & MIND**
@@ -836,6 +803,18 @@
 
 # Inner Climate 🌤️ 
 
+### ARSL [delta]
+
+{{arousal: physical activation 0 ↔ 5}}
+
+- 5 – 🔥 Peak / Wired
+- 4 – ⚡ High / Mobilized
+- 3 – 🏃 Alert / Active
+- 2 – ⚖️ Calm / Steady
+- 1 – 🛋️ Low / Slowed
+- 0 – 🧊 Minimal / Flat
+
+
 ### FLOW [delta]
 
 {{resistance ≠ ↔ ≈ flow}}
@@ -847,6 +826,31 @@
 - \-1 – ≠ Reluctant
 - \-2 – ≠≠ Pushing back
 - \-3 – ≠≠≠ Fighting it
+
+# VALN [delta]
+
+{{valence: unpleasant ↔ pleasant}}
+
+- \+3 – ✨ Deeply pleasant
+- \+2 – 😊 Clearly pleasant
+- \+1 – 🙂 Mildly pleasant
+-  0 – ⚪ Neutral / Flat
+- \-1 – 😕 Mildly unpleasant
+- \-2 – 😣 Clearly unpleasant
+- \-3 – 🕳️ Deeply unpleasant
+
+# CTRL [delta]
+
+{{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
+
+- \+3 – 🧭 Full agency
+- \+2 – 💪 High leverage
+- \+1 – 🖐️ Some influence
+-  0 – ⚖️ Balanced / N/A
+- \-1 – 🌫️ Low leverage
+- \-2 – ⛓️ Constrained
+- \-3 – 🌊 Powerless
+
 
 ### SUDS [delta]
 
