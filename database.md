@@ -827,7 +827,7 @@
 - \-2 – ≠≠ Pushing back
 - \-3 – ≠≠≠ Fighting it
 
-# VALN [delta]
+### VALN [delta]
 
 {{valence: unpleasant ↔ pleasant}}
 
@@ -839,7 +839,7 @@
 - \-2 – 😣 Clearly unpleasant
 - \-3 – 🕳️ Deeply unpleasant
 
-# CTRL [delta]
+### CTRL [delta]
 
 {{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
 
@@ -851,22 +851,6 @@
 - \-2 – ⛓️ Constrained
 - \-3 – 🌊 Powerless
 
-
-### SUDS [delta]
-
-{{subjective units of disturbance}}
-
-- 10 — 🚨 Unbearable peak
-- 9 — Critical distress
-- 8 — Acute distress *(TIPP threshold)*
-- 7 — High distress
-- 6 — Moderate-high
-- 5 — ⚠️ Medium discomfort
-- 4 — Noticeable discomfort
-- 3 — Mild discomfort
-- 2 — Slight background
-- 1 — Micro-signal
-- 0 — 🪷 Total calm
 
 ### MIBO [delta]
 
@@ -891,6 +875,24 @@
 - \-1 – ⚠️ Foreboding
 - \-2 – 🪤 Suspicious
 - \-3 – 🕸️ Paranoid / Fatalistic
+
+
+### SUDS [delta]
+
+{{subjective units of disturbance}}
+
+- 10 — 🚨 Unbearable peak
+- 9 — Critical distress
+- 8 — Acute distress *(TIPP threshold)*
+- 7 — High distress
+- 6 — Moderate-high
+- 5 — ⚠️ Medium discomfort
+- 4 — Noticeable discomfort
+- 3 — Mild discomfort
+- 2 — Slight background
+- 1 — Micro-signal
+- 0 — 🪷 Total calm
+
 
 ### VITL [delta]
 
