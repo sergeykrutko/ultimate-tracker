@@ -835,7 +835,7 @@
 
 # Inner Climate 🌤️ 
 
-#### FLOW [delta]
+### FLOW [delta]
 
 {{resistance ≠ ↔ ≈ flow}}
 
@@ -875,7 +875,7 @@
 - \-2 – ·▼▼
 - \-3 – ▼▼▼
 
-#### INTN [scale]
+### INTN [delta]
 
 {{perception: threat bias ↔ clear signal}}
 
