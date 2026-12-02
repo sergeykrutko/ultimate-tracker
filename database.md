@@ -14,7 +14,7 @@
 - \-4 — 🧩 Fragmentation
 - \-5 — 😶‍🌫️ Dissociation
 
-# VALN [scale]
+# VALN [delta]
 
 {{valence: unpleasant ↔ pleasant}}
 
@@ -26,7 +26,7 @@
 - \-2 – 😣 Clearly unpleasant
 - \-3 – 🕳️ Deeply unpleasant
 
-# ARSL [level]
+# ARSL [delta]
 
 {{arousal: physical activation 0 ↔ 5}}
 
