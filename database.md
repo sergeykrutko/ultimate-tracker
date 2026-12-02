@@ -21,10 +21,22 @@
 - \+3 – ✨ Deeply pleasant
 - \+2 – 😊 Clearly pleasant
 - \+1 – 🙂 Mildly pleasant
-- 0 – ⚪ Neutral / Flat
+-  0 – ⚪ Neutral / Flat
 - \-1 – 😕 Mildly unpleasant
 - \-2 – 😣 Clearly unpleasant
 - \-3 – 🕳️ Deeply unpleasant
+
+# CTRL [delta]
+
+{{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
+
+- \+3 – 🧭 Full agency
+- \+2 – 💪 High leverage
+- \+1 – 🖐️ Some influence
+-  0 – ⚖️ Balanced / N/A
+- \-1 – 🌫️ Low leverage
+- \-2 – ⛓️ Constrained
+- \-3 – 🌊 Powerless
 
 # ARSL [delta]
 
@@ -37,17 +49,6 @@
 - 1 – 🛋️ Low / Slowed
 - 0 – 🧊 Minimal / Flat
 
-# CTRL [delta]
-
-{{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
-
-- \+3 – 🧭 Full agency
-- \+2 – 💪 High leverage
-- \+1 – 🖐️ Some influence
-- 0 – ⚖️ Balanced / N/A
-- \-1 – 🌫️ Low leverage
-- \-2 – ⛓️ Constrained
-- \-3 – 🌊 Powerless
 
 > **🫀 BODY & HEART & MIND**
 
