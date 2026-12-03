@@ -18,7 +18,7 @@
 - \-4 — 🧩 Fragmentation
 - \-5 — 😶‍🌫️ Dissociation
 
-### ARSL [scale]
+### ARSL [delta]
 
 {{arousal: physical activation 0 ↔ 5}}
 
@@ -41,8 +41,9 @@
 - \-2 – ≠≠ Pushing back
 - \-3 – ≠≠≠ Fighting it
 
-### VALN [scale]
+### VALN [delta]
 
+{{valence: unpleasant ↔ pleasant}}
 
 - \+3 – ✨ Deeply pleasant
 - \+2 – 😊 Clearly pleasant
@@ -52,7 +53,7 @@
 - \-2 – 😣 Clearly unpleasant
 - \-3 – 🕳️ Deeply unpleasant
 
-### CTRL [scale]
+### CTRL [delta]
 
 {{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
 
@@ -224,8 +225,7 @@
 
 # emotions [mods: ↗, ↙, ⊡, ×, ≈]
 
-#### **Рух енергії: ↗ Outward** - Направлена на інших  **↙ Inward** - Обернута на себе  **⊡ Contained** - Утримую, не виплескую і не тікаю  **× Suppressed** - Подавляю  **≈ Expressed** - Виражаю назовні (у дії, словах або грі)
-
+#### **Рух енергії: ↗ Outward** - Направлена на інших **↙ Inward** - Обернута на себе **⊡ Contained** - Утримую, не виплескую і не тікаю **× Suppressed** - Подавляю **≈ Expressed** - Виражаю назовні (у дії, словах або грі)
 
 - SEEK
 - RAGE
@@ -334,7 +334,6 @@
 - **Self-Righteousness** — Самовпевненість/Самоправедність: переконання у власній моральній перевазі; негнучкість та нетерпимість.
 - **Vulnerability** — Вразливість: емоція невизначеності, ризику та відкритості; передумова для мужності.
 - **suspicious** — Підозрілість: емоційне відчуття недовіри, пошук прихованого підтексту чи небезпеки, коли об'єктивно все спокійно.
-
 
 # factors
 
