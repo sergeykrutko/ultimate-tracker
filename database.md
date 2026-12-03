@@ -77,7 +77,7 @@
 - \-2 – ·▼▼
 - \-3 – ▼▼▼
 
-### INTN [scale]
+### INTN [delta]
 
 {{perception: threat bias ↔ clear signal}}
 
