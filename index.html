@@ -2130,6 +2130,24 @@
     animation: pulse-glow 2s infinite;
     border: 1px solid rgba(229, 160, 0, 0.5) !important;
 }
+
+
+
+
+/* Вимикаємо "привид" у сітках, де є лише шкали (без звичайних карток) */
+#app-container .grid-unified:has(.global-scale-widget):not(:has(.option-btn))::after {
+    display: none !important;
+}
+
+/* На мобільних екранах у режимі Хмарки шкали завжди на 100% ширини */
+@media (max-width: 600px) {
+    [data-layout="cloud"] .grid-unified .global-scale-widget {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
         
 
     </style>
@@ -3017,10 +3035,43 @@ function renderInlineMarkdown(text) {
         return [];
     }
 
+
+    function formatScaleNum(val, scaleItems, alignZero = false) {
+    const hasNegative = Array.isArray(scaleItems) && scaleItems.some(i => i.number < 0);
+    const num = parseInt(val, 10);
+    if (isNaN(num)) return String(val);
+    if (num === 0) return (alignZero && hasNegative) ? " 0" : "0";
+    return (hasNegative && num > 0) ? `+${num}` : String(num);
+}
+
+
+function getScaleOriginIdx(scaleItems) {
+    if (!Array.isArray(scaleItems) || scaleItems.length === 0) return 0;
+    const zeroIdx = scaleItems.findIndex(i => i.number === 0);
+    if (zeroIdx !== -1) return zeroIdx;
+    const hasNegative = scaleItems.some(i => i.number < 0);
+    return hasNegative ? Math.floor((scaleItems.length - 1) / 2) : 0;
+}
+
+
+function buildSyncLinksHtml(statKey) {
+    const stat = trackerStats[statKey];
+    if (!stat || !stat.links || stat.links.length === 0) return '';
+    const itemsHtml = stat.links
+        .map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`)
+        .join('');
+    return `<div class="synapses-wrap no-border"><div class="synapses-title">🔗 Sync with:</div>${itemsHtml}</div>`;
+}
+
+
+
 // ==========================================
     // УНІВЕРСАЛЬНА ШКАЛА (ОДИНАРНА)
     // ==========================================
     function buildScaleDOM(title, scaleItems, isGlobal = false, rawDesc = "") {
+
+
+        
         const widget = document.createElement('div');
         widget.className = 'category-block global-scale-widget delta-widget' + (isGlobal ? '' : ' inline-scale-widget');
 
@@ -3035,7 +3086,8 @@ function renderInlineMarkdown(text) {
 
         const stateId = `scaleCat_${title}`;
         const isSelected = selectedItems[stateId] !== undefined;
-        const currentIndex = isSelected ? selectedItems[stateId].index : Math.floor(scaleItems.length / 2);
+        const originIdx = getScaleOriginIdx(scaleItems);
+const currentIndex = isSelected ? selectedItems[stateId].index : originIdx;
         let currentNote = isSelected ? (selectedItems[stateId].note || "") : "";
 
         if (isSelected) widget.classList.add('active');
@@ -3051,54 +3103,13 @@ function renderInlineMarkdown(text) {
         titleRow.style.display = 'flex'; titleRow.style.alignItems = 'center'; titleRow.style.gap = '6px';
         
         // СТАТИСТИКА
-        let statsHtml = ''; let linksHtml = ''; let lagHtml = ''; let nextHtml = ''; let effectHtml = '';
-        if (trackerStats[title]) {
-            let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
-            if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}" style="margin-left:8px;">${count}</span>`;
-            
-            let links = trackerStats[title].links;
-            if (links && links.length > 0) linksHtml = `<div class="synapses-wrap ${infoText ? '' : 'no-border'}"><div class="synapses-title">🔗 Sync with:</div>${links.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('')}</div>`;
-            
-            // 1. Блок ДО (lags)
-            let lags = trackerStats[title].lags;
-            if (lags && lags.length > 0) {
-                let listLags = [...lags].sort((a, b) => b.percent - a.percent);
-                let topLags = listLags.filter(l => l.percent >= 40).slice(0, 2);
-                let comboHtml = '';
-                if (topLags.length > 0) {
-                    let tagHtml = topLags.map(l => `<span style="font-weight: 700; color: var(--text-main); background: var(--card-bg); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03);">${l.name}</span>`).join(' ');
-                    comboHtml = `
-                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);">
-                            <span style="font-size: 11px; color: var(--text-desc); font-style: italic;">Often with:</span>
-                            <div style="display: flex; gap: 4px; font-size: 11px;">${tagHtml}</div>
-                        </div>
-                    `;
-                }
-                let lagsList = listLags.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                lagHtml = `<div class="synapses-wrap ${!infoText && !linksHtml ? 'no-border' : ''}">
-                    ${comboHtml}
-                    <div class="synapses-title" style="color:#d48a49;">⏳ Day Before:</div>${lagsList}
-                </div>`;
-            }
-
-            // 2. Блок ПІСЛЯ (Реакції)
-            let nexts = trackerStats[title].nexts;
-            if (nexts && nexts.length > 0) {
-                let nextsList = nexts.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                nextHtml = `<div class="synapses-wrap ${!infoText && !linksHtml && !lagHtml ? 'no-border' : ''}">
-                    <div class="synapses-title" style="color:#2b8a3e;">🛡️ My Responses:</div>${nextsList}
-                </div>`;
-            }
-
-            // 3. Блок ПІСЛЯ (Наслідки)
-            let effects = trackerStats[title].effects;
-            if (effects && effects.length > 0) {
-                let effectsList = effects.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                effectHtml = `<div class="synapses-wrap ${!infoText && !linksHtml && !lagHtml && !nextHtml ? 'no-border' : ''}">
-                    <div class="synapses-title" style="color:#8c76c3;">🔮 Lead to:</div>${effectsList}
-                </div>`;
-            }
-        }
+        let statsHtml = '';
+let linksHtml = '';
+if (trackerStats[title]) {
+    let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
+    if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}" style="margin-left:8px;">${count}</span>`;
+    linksHtml = buildSyncLinksHtml(title);
+}
 
         const titleSpan = document.createElement('span');
         titleSpan.className = 'global-scale-title';
@@ -3155,12 +3166,14 @@ function renderInlineMarkdown(text) {
             `;
             popupDiv.appendChild(infoSection); hasTopContent = true;
         }
-        if (linksHtml || lagHtml || nextHtml || effectHtml) {
-            const synSection = document.createElement('div'); synSection.style.marginBottom = '8px';
-            if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
-            synSection.innerHTML = `${linksHtml}${lagHtml}${nextHtml}${effectHtml}`;
-            popupDiv.appendChild(synSection); hasTopContent = true;
-        }
+        if (linksHtml) {
+    const synSection = document.createElement('div');
+    synSection.style.marginBottom = '8px';
+    if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
+    synSection.innerHTML = linksHtml;
+    popupDiv.appendChild(synSection);
+    hasTopContent = true;
+}
 
         // ПОЛЕ КОМЕНТАРЯ У ВІКНІ
         const unifiedNoteWrap = document.createElement('div');
@@ -3180,7 +3193,7 @@ function renderInlineMarkdown(text) {
         noteInput.oninput = (e) => {
             if (!selectedItems[stateId]) {
                 const maxIdx = scaleItems.length - 1;
-                selectedItems[stateId] = { category: title, index: Math.floor(maxIdx/2), text: scaleItems[Math.floor(maxIdx/2)].number > 0 ? '+'+scaleItems[Math.floor(maxIdx/2)].number : scaleItems[Math.floor(maxIdx/2)].number, note: "" };
+                selectedItems[stateId] = { category: title, index: originIdx, text: formatScaleNum(scaleItems[originIdx].number, scaleItems), note: "" };
                 widget.classList.add('active'); clearBtn.style.visibility = 'visible';
             }
             selectedItems[stateId].note = e.target.value; saveData(); updateReport();
@@ -3217,13 +3230,17 @@ function renderInlineMarkdown(text) {
         }
 
         const maxIdx = scaleItems.length - 1; const centerIdx = Math.floor(maxIdx / 2);
-        const percent = (currentIndex / maxIdx) * 100; const centerPercent = (centerIdx / maxIdx) * 100;
-        const fillStart = Math.min(percent, centerPercent); const fillEnd = Math.max(percent, centerPercent);
+const percent = (currentIndex / maxIdx) * 100; const originPercent = (originIdx / maxIdx) * 100;
+const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(percent, originPercent);
         const bgStyle = isSelected ? `background: linear-gradient(to right, var(--border) ${fillStart}%, var(--accent) ${fillStart}%, var(--accent) ${fillEnd}%, var(--border) ${fillEnd}%); border: 1px solid var(--accent);` : '';
 
         const sliderContainer = document.createElement('div');
         sliderContainer.className = 'slider-container';
-        sliderContainer.innerHTML = `<input type="range" min="0" max="${maxIdx}" value="${currentIndex}" class="global-slider" style="${bgStyle} margin-bottom: 0;" oninput="updateScaleSlider('${title}', this.value, this)" onchange="saveAndRender()"><div class="global-slider-labels"><span>${scaleItems[0].number > 0 ? '+'+scaleItems[0].number : scaleItems[0].number}</span><span>${scaleItems[centerIdx].number}</span><span>${scaleItems[maxIdx].number > 0 ? '+'+scaleItems[maxIdx].number : scaleItems[maxIdx].number}</span></div>`;
+        sliderContainer.innerHTML = `<input type="range" min="0" max="${maxIdx}" value="${currentIndex}" class="global-slider" style="${bgStyle} margin-bottom: 0;" oninput="updateScaleSlider('${title}', this.value, this)" onchange="saveAndRender()"><div class="global-slider-labels">
+    <span>${formatScaleNum(scaleItems[0].number, scaleItems)}</span>
+    <span>${formatScaleNum(scaleItems[centerIdx].number, scaleItems)}</span>
+    <span>${formatScaleNum(scaleItems[maxIdx].number, scaleItems)}</span>
+</div>`;
         widget.appendChild(sliderContainer);
         return widget;
     }
@@ -3245,8 +3262,9 @@ function renderInlineMarkdown(text) {
         const stateId = `deltaCat_${title}`;
         const isSelected = selectedItems[stateId] !== undefined;
         const maxIdx = scaleItems.length - 1; const centerIdx = Math.floor(maxIdx / 2);
-        let inIdx = isSelected ? selectedItems[stateId].inIdx : centerIdx;
-        let outIdx = isSelected ? selectedItems[stateId].outIdx : centerIdx;
+const originIdx = getScaleOriginIdx(scaleItems);
+let inIdx = isSelected ? selectedItems[stateId].inIdx : originIdx;
+let outIdx = isSelected ? selectedItems[stateId].outIdx : originIdx;
         let currentNote = isSelected ? (selectedItems[stateId].note || "") : "";
 
         if (isSelected) widget.classList.add('active');
@@ -3262,54 +3280,13 @@ function renderInlineMarkdown(text) {
         titleRow.style.display = 'flex'; titleRow.style.alignItems = 'center'; titleRow.style.gap = '6px';
         
         // СТАТИСТИКА
-        let statsHtml = ''; let linksHtml = ''; let lagHtml = ''; let nextHtml = ''; let effectHtml = '';
-        if (trackerStats[title]) {
-            let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
-            if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}" style="margin-left:8px;">${count}</span>`;
-            
-            let links = trackerStats[title].links;
-            if (links && links.length > 0) linksHtml = `<div class="synapses-wrap ${infoText ? '' : 'no-border'}"><div class="synapses-title">🔗 Sync with:</div>${links.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('')}</div>`;
-            
-            // 1. Блок ДО (lags)
-            let lags = trackerStats[title].lags;
-            if (lags && lags.length > 0) {
-                let listLags = [...lags].sort((a, b) => b.percent - a.percent);
-                let topLags = listLags.filter(l => l.percent >= 40).slice(0, 2);
-                let comboHtml = '';
-                if (topLags.length > 0) {
-                    let tagHtml = topLags.map(l => `<span style="font-weight: 700; color: var(--text-main); background: var(--card-bg); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03);">${l.name}</span>`).join(' ');
-                    comboHtml = `
-                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);">
-                            <span style="font-size: 11px; color: var(--text-desc); font-style: italic;">Often with:</span>
-                            <div style="display: flex; gap: 4px; font-size: 11px;">${tagHtml}</div>
-                        </div>
-                    `;
-                }
-                let lagsList = listLags.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                lagHtml = `<div class="synapses-wrap ${!infoText && !linksHtml ? 'no-border' : ''}">
-                    ${comboHtml}
-                    <div class="synapses-title" style="color:#d48a49;">⏳ Day Before:</div>${lagsList}
-                </div>`;
-            }
-
-            // 2. Блок ПІСЛЯ (Реакції)
-            let nexts = trackerStats[title].nexts;
-            if (nexts && nexts.length > 0) {
-                let nextsList = nexts.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                nextHtml = `<div class="synapses-wrap ${!infoText && !linksHtml && !lagHtml ? 'no-border' : ''}">
-                    <div class="synapses-title" style="color:#2b8a3e;">🛡️ My Responses:</div>${nextsList}
-                </div>`;
-            }
-
-            // 3. Блок ПІСЛЯ (Наслідки)
-            let effects = trackerStats[title].effects;
-            if (effects && effects.length > 0) {
-                let effectsList = effects.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                effectHtml = `<div class="synapses-wrap ${!infoText && !linksHtml && !lagHtml && !nextHtml ? 'no-border' : ''}">
-                    <div class="synapses-title" style="color:#8c76c3;">🔮 Lead to:</div>${effectsList}
-                </div>`;
-            }
-        }
+        let statsHtml = '';
+let linksHtml = '';
+if (trackerStats[title]) {
+    let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
+    if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}" style="margin-left:8px;">${count}</span>`;
+    linksHtml = buildSyncLinksHtml(title);
+}
 
         const titleSpan = document.createElement('span');
         titleSpan.className = 'global-scale-title';
@@ -3372,12 +3349,14 @@ function renderInlineMarkdown(text) {
             `;
             popupDiv.appendChild(infoSection); hasTopContent = true;
         }
-        if (linksHtml || lagHtml || nextHtml || effectHtml) {
-            const synSection = document.createElement('div'); synSection.style.marginBottom = '8px';
-            if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
-            synSection.innerHTML = `${linksHtml}${lagHtml}${nextHtml}${effectHtml}`;
-            popupDiv.appendChild(synSection); hasTopContent = true;
-        }
+        if (linksHtml) {
+    const synSection = document.createElement('div');
+    synSection.style.marginBottom = '8px';
+    if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
+    synSection.innerHTML = linksHtml;
+    popupDiv.appendChild(synSection);
+    hasTopContent = true;
+}
 
         // ПОЛЕ КОМЕНТАРЯ У ВІКНІ
         const unifiedNoteWrap = document.createElement('div');
@@ -3396,7 +3375,12 @@ function renderInlineMarkdown(text) {
         };
         noteInput.oninput = (e) => {
             if (!selectedItems[stateId]) {
-                selectedItems[stateId] = { category: title, inIdx: centerIdx, outIdx: centerIdx, inText: scaleItems[centerIdx].number > 0 ? '+'+scaleItems[centerIdx].number : scaleItems[centerIdx].number, outText: scaleItems[centerIdx].number > 0 ? '+'+scaleItems[centerIdx].number : scaleItems[centerIdx].number, note: "", outTouched: false };
+               selectedItems[stateId] = {
+    category: title, inIdx: originIdx, outIdx: originIdx,
+    inText: formatScaleNum(scaleItems[originIdx].number, scaleItems),
+    outText: formatScaleNum(scaleItems[originIdx].number, scaleItems),
+    note: "", outTouched: false
+};
                 widget.classList.add('active'); clearBtn.style.visibility = 'visible';
             }
             selectedItems[stateId].note = e.target.value; saveData(); updateReport();
@@ -3501,8 +3485,8 @@ function renderInlineMarkdown(text) {
                 };
             }
 
-            const percent = (currentVal / maxIdx) * 100; const centerPercent = (centerIdx / maxIdx) * 100;
-            const fillStart = Math.min(percent, centerPercent); const fillEnd = Math.max(percent, centerPercent);
+            const percent = (currentVal / maxIdx) * 100; const originPercent = (originIdx / maxIdx) * 100;
+const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(percent, originPercent);
             const color = type === 'IN' ? 'var(--text-desc)' : 'var(--accent)';
             
             let isSliderActive = false;
@@ -3522,9 +3506,9 @@ function renderInlineMarkdown(text) {
 
             let labelsHtml = `
                 <div class="global-slider-labels ${type === 'IN' ? 'in-row-labels' : ''}" style="display: ${showLabels ? 'block' : 'none'};">
-                    <span>${scaleItems[0].number > 0 ? '+'+scaleItems[0].number : scaleItems[0].number}</span>
-                    <span>${scaleItems[centerIdx].number}</span>
-                    <span>${scaleItems[maxIdx].number > 0 ? '+'+scaleItems[maxIdx].number : scaleItems[maxIdx].number}</span>
+                    <span>${formatScaleNum(scaleItems[0].number, scaleItems)}</span>
+<span>${formatScaleNum(scaleItems[centerIdx].number, scaleItems)}</span>
+<span>${formatScaleNum(scaleItems[maxIdx].number, scaleItems)}</span>
                 </div>`;
 
             sliderDiv.innerHTML = `
@@ -3556,18 +3540,18 @@ function renderInlineMarkdown(text) {
         
         const idx = parseInt(val);
         const it = items[idx];
-        const formattedNum = it.number > 0 ? `+${it.number}` : it.number;
+       const formattedNum = formatScaleNum(it.number, items);
         const stateId = `deltaCat_${category}`;
         
         if (!selectedItems[stateId]) {
-            const maxIdx = items.length - 1; const centerIdx = Math.floor(maxIdx/2);
-            selectedItems[stateId] = { 
-                category, inIdx: centerIdx, outIdx: centerIdx,
-                inText: items[centerIdx].number > 0 ? '+'+items[centerIdx].number : items[centerIdx].number,
-                outText: items[centerIdx].number > 0 ? '+'+items[centerIdx].number : items[centerIdx].number,
-                note: "",
-                outTouched: false // 🟢 ДОДАНО: Створюємо прапорець (OUT ще не чіпали)
-            };
+            const originIdx = getScaleOriginIdx(items);
+selectedItems[stateId] = {
+    category, inIdx: originIdx, outIdx: originIdx,
+    inText: formatScaleNum(items[originIdx].number, items),
+    outText: formatScaleNum(items[originIdx].number, items),
+    note: "",
+    outTouched: false
+};
         }
         
         if (type === 'IN') { 
@@ -3596,9 +3580,9 @@ function renderInlineMarkdown(text) {
         }
 
         if (sliderEl) {
-            const maxIdx = items.length - 1; const centerIdx = Math.floor(maxIdx / 2);
-            const percent = (idx / maxIdx) * 100; const centerPercent = (centerIdx / maxIdx) * 100;
-            const fillStart = Math.min(percent, centerPercent); const fillEnd = Math.max(percent, centerPercent);
+            const maxIdx = items.length - 1; const originIdx = getScaleOriginIdx(items);
+const percent = (idx / maxIdx) * 100; const originPercent = (originIdx / maxIdx) * 100;
+const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(percent, originPercent);
             
             // 🟢 ВИПРАВЛЕНО: Якщо рухаємо IN, або якщо це OUT і він активний — фарбуємо. Інакше — сірий.
             let isRowActive = (type === 'IN') || (type === 'OUT' && selectedItems[stateId].outTouched);
@@ -3622,16 +3606,15 @@ function markOutTouched(category) {
         // Якщо картка ще не була активна, активуємо її
         if (!selectedItems[stateId]) {
             const items = findScaleItems(category);
-            const maxIdx = items.length - 1; 
-            const centerIdx = Math.floor(maxIdx / 2);
-            selectedItems[stateId] = { 
-                category, inIdx: centerIdx, outIdx: centerIdx,
-                inText: items[centerIdx].number > 0 ? '+'+items[centerIdx].number : items[centerIdx].number,
-                outText: items[centerIdx].number > 0 ? '+'+items[centerIdx].number : items[centerIdx].number,
-                note: "",
-                outTouched: true,
-                lastActive: 'OUT'
-            };
+const originIdx = getScaleOriginIdx(items);
+selectedItems[stateId] = {
+    category, inIdx: originIdx, outIdx: originIdx,
+    inText: formatScaleNum(items[originIdx].number, items),
+    outText: formatScaleNum(items[originIdx].number, items),
+    note: "",
+    outTouched: true,
+    lastActive: 'OUT'
+};
         } else {
             // Якщо вже активна, просто фіксуємо дотик
             selectedItems[stateId].outTouched = true;
@@ -4612,75 +4595,16 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                 btn.style.position = 'relative'; 
                 clickableArea.style.width = '100%';
 
-                // ==========================================
-                // 🟢 МАГІЯ СТАТИСТИКИ ТА КОРЕЛЯЦІЙ
-                // ==========================================
                 let statsHtml = '';
-                let linksHtml = '';
-                let lagHtml = ''; 
-                let nextHtml = ''; 
-                let effectHtml = ''; 
-                let hasLinks = false;
-
-                if (trackerStats[item.name]) {
-                    let count = statsMode === 'month' ? trackerStats[item.name].month : trackerStats[item.name].all;
-                    if (count > 0) {
-                        let badgeClass = count >= 10 ? 'stats-badge high-volume' : 'stats-badge';
-                        statsHtml = `<span class="${badgeClass}">${count}</span>`;
-                    }
-                    
-                    let links = trackerStats[item.name].links;
-                    if (links && links.length > 0) {
-                        hasLinks = true;
-                        let linksList = links.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                        linksHtml = `<div class="synapses-wrap ${item.info ? '' : 'no-border'}"><div class="synapses-title">🔗 Sync with:</div>${linksList}</div>`;
-                    }
-
-                    // 1. Блок ДО (lags)
-                    let lags = trackerStats[item.name].lags;
-                    if (lags && lags.length > 0) {
-                        hasLinks = true;
-                        let listLags = [...lags].sort((a, b) => b.percent - a.percent);
-                        let topLags = listLags.filter(l => l.percent >= 40).slice(0, 2);
-                        
-                        let comboHtml = '';
-                        if (topLags.length > 0) {
-                            let tagHtml = topLags.map(l => `<span style="font-weight: 700; color: var(--text-main); background: var(--card-bg); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.03);">${l.name}</span>`).join(' ');
-                            comboHtml = `
-                                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);">
-                                    <span style="font-size: 11px; color: var(--text-desc); font-style: italic;">Often with:</span>
-                                    <div style="display: flex; gap: 4px; font-size: 11px;">${tagHtml}</div>
-                                </div>
-                            `;
-                        }
-
-                        let lagsList = listLags.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                        lagHtml = `<div class="synapses-wrap ${!item.info && !linksHtml ? 'no-border' : ''}">
-                            ${comboHtml}
-                            <div class="synapses-title" style="color:#d48a49;">⏳ Day Before:</div>${lagsList}
-                        </div>`;
-                    }
-                    
-                    // 2. Блок ПІСЛЯ (Реакції / Копінги)
-                    let nexts = trackerStats[item.name].nexts;
-                    if (nexts && nexts.length > 0) {
-                        hasLinks = true;
-                        let nextsList = nexts.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                        nextHtml = `<div class="synapses-wrap ${!item.info && !linksHtml && !lagHtml ? 'no-border' : ''}">
-                            <div class="synapses-title" style="color:#2b8a3e;">🛡️ My Responses:</div>${nextsList}
-                        </div>`;
-                    }
-
-                    // 3. Блок ПІСЛЯ (Ефект Доміно / Наслідки)
-                    let effects = trackerStats[item.name].effects;
-                    if (effects && effects.length > 0) {
-                        hasLinks = true;
-                        let effectsList = effects.map(l => `<div class="synapse-item"><span>${l.name}</span> <span class="synapse-percent">${l.percent}%</span></div>`).join('');
-                        effectHtml = `<div class="synapses-wrap ${!item.info && !linksHtml && !lagHtml && !nextHtml ? 'no-border' : ''}">
-                            <div class="synapses-title" style="color:#8c76c3;">🔮 Lead to:</div>${effectsList}
-                        </div>`;
-                    }
-                }
+let linksHtml = '';
+if (trackerStats[item.name]) {
+    let count = statsMode === 'month' ? trackerStats[item.name].month : trackerStats[item.name].all;
+    if (count > 0) {
+        let badgeClass = count >= 10 ? 'stats-badge high-volume' : 'stats-badge';
+        statsHtml = `<span class="${badgeClass}">${count}</span>`;
+    }
+    linksHtml = buildSyncLinksHtml(item.name);
+}
 
                 // 🟢 МАГІЯ: ЄДИНЕ ВІКНО НАЛАШТУВАНЬ (Unified Popover)
                 if (!window.unifiedMenuListenerAdded) {
@@ -4780,8 +4704,8 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
 
                     // --- В. СТАТИСТИКА ТА КОРЕЛЯЦІЇ ---
                     let statsContent = '';
-                    if (tagsHtml) statsContent += `<div style="margin-bottom: 6px;">${tagsHtml}</div>`;
-                    if (linksHtml || lagHtml || nextHtml || effectHtml) statsContent += `${linksHtml}${lagHtml}${nextHtml}${effectHtml}`; // 🟢 ТУТ додано nextHtml та effectHtml
+if (tagsHtml) statsContent += `<div style="margin-bottom: 6px;">${tagsHtml}</div>`;
+if (linksHtml) statsContent += linksHtml;
                     
                     if (statsContent) {
                         const synSection = document.createElement('div');
@@ -5299,7 +5223,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
         
         const idx = parseInt(val);
         const it = items[idx];
-        const formattedNum = it.number > 0 ? `+${it.number}` : it.number;
+        const formattedNum = formatScaleNum(it.number, items);
         
         selectedItems[`scaleCat_${category}`] = { category, index: idx, text: formattedNum };
         
@@ -5320,12 +5244,12 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
         // Анімація двостороннього заповнення (рух тексту ВИДАЛЕНО)
         if (sliderEl) {
             const maxIdx = items.length - 1;
-            const centerIdx = Math.floor(maxIdx / 2);
-            const percent = (idx / maxIdx) * 100;
-            const centerPercent = (centerIdx / maxIdx) * 100;
-            
-            const fillStart = Math.min(percent, centerPercent);
-            const fillEnd = Math.max(percent, centerPercent);
+const originIdx = getScaleOriginIdx(items);
+const percent = (idx / maxIdx) * 100;
+const originPercent = (originIdx / maxIdx) * 100;
+
+const fillStart = Math.min(percent, originPercent);
+const fillEnd = Math.max(percent, originPercent);
             
             sliderEl.style.background = `linear-gradient(to right, var(--border) ${fillStart}%, var(--accent) ${fillStart}%, var(--accent) ${fillEnd}%, var(--border) ${fillEnd}%)`;
             sliderEl.style.border = "1px solid var(--accent)";
@@ -5429,39 +5353,32 @@ function updateReport() {
         let totalCount = 0;
 
       function processScale(title, isDelta = false) {
-            const stateId = isDelta ? `deltaCat_${title}` : `scaleCat_${title}`;
-            const state = selectedItems[stateId];
-            if (state) {
-                const items = findScaleItems(title);
-                if (items && items.length > 0) {
-                    let reportText = "";
-                    
-                    if (isDelta) {
-                        // 🟢 ВИПРАВЛЕНО: Малюємо стрілку ТІЛЬКИ якщо фізично торкалися бігунка OUT
-                        if (state.outTouched) {
-                            let inStr = state.inText; if (inStr === "0" || inStr === 0) inStr = " 0";
-                            let outStr = state.outText; if (outStr === "0" || outStr === 0) outStr = " 0";
-                            reportText = `${inStr} → ${outStr}`;
-                        } else {
-                            // Якщо OUT не чіпали, поводимося як звичайна шкала (тільки IN)
-                            let numStr = state.inText; if (numStr === "0" || numStr === 0) numStr = " 0";
-                            // 🟢 ВИПРАВЛЕНО: Прибрали вивід тексту/символів. Тепер у звіт йде ТІЛЬКИ цифра.
-                            reportText = numStr; 
-                        }
-                    } else {
-                        // Логіка для звичайних шкал
-                        let numStr = state.text; if (numStr === "0" || numStr === 0) numStr = " 0";
-                        // 🟢 ВИПРАВЛЕНО: Тепер у звіт йде ТІЛЬКИ цифра.
-                        reportText = numStr; 
-                    }
-                    
-                    if (state.note && state.note.trim() !== "") reportText += ` *"${state.note.trim()}"*`;
-                    scalesResult.push({ cat: title, text: reportText });
-                    if (title.length > maxScaleLen) maxScaleLen = title.length;
-                    totalCount++;
+    const stateId = isDelta ? `deltaCat_${title}` : `scaleCat_${title}`;
+    const state = selectedItems[stateId];
+    if (state) {
+        const items = findScaleItems(title);
+        if (items && items.length > 0) {
+            let reportText = "";
+
+            if (isDelta) {
+                if (state.outTouched) {
+                    let inStr = formatScaleNum(state.inText, items, true);
+                    let outStr = formatScaleNum(state.outText, items, true);
+                    reportText = `${inStr} → ${outStr}`;
+                } else {
+                    reportText = formatScaleNum(state.inText, items, true);
                 }
+            } else {
+                reportText = formatScaleNum(state.text, items, true);
             }
+
+            if (state.note && state.note.trim() !== "") reportText += ` *"${state.note.trim()}"*`;
+            scalesResult.push({ cat: title, text: reportText });
+            if (title.length > maxScaleLen) maxScaleLen = title.length;
+            totalCount++;
         }
+    }
+}
 
 
 
