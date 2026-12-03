@@ -43,7 +43,6 @@
 
 ### VALN [scale]
 
-{{valence: unpleasant ↔ pleasant}}
 
 - \+3 – ✨ Deeply pleasant
 - \+2 – 😊 Clearly pleasant
