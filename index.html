@@ -2200,8 +2200,19 @@
             font-style: italic;
         }
 
-        
 
+                /* Підзаголовки (** **) у режимі Хмарки завжди з нового рядка на всю ширину */
+        #app-container .grid-unified > div:has(> .mini-header) {
+            flex: 0 0 100% !important;
+            width: 100% !important;
+        }
+
+        /* У режимі пошуку ховаємо й саму обгортку, щоб не лишала порожніх прогалин */
+        #app-container.search-compact-mode .grid-unified > div:has(> .mini-header) {
+            display: none !important;
+        }
+
+        
     </style>
 </head>
 <body>
@@ -2277,11 +2288,6 @@
 
 
     
-
-
-
-
-
     `;
     // =========================================================================
 
@@ -2981,8 +2987,10 @@ function syncHistoryBackground() {
 
             // 🟢 МАГІЯ: Якщо немає дефіса і це не шкала — це Міні-заголовок!
             if (!hasBullet) {
-                const isItalicComment = /^\*(?!\*|\s).*(?<!\s)\*$/.test(line);
+                // Коментарі курсивом (*...*) або через // – подвійні зірочки (**...**) сюди не потрапляють
+                const isItalicComment = /^\*(?!\*|\s).*(?<!\*|\s)\*$/.test(line);
                 const isSlashComment = /^\/\/\s+/.test(line);
+
                 if (isItalicComment || isSlashComment) {
                     let commentText = isSlashComment
                         ? line.replace(/^\/\/\s+/, '').trim()
@@ -2990,6 +2998,18 @@ function syncHistoryBackground() {
                     currentCat.items.push({ type: 'comment', text: commentText });
                     return;
                 }
+
+                let infoText = "";
+                let cleanTitle = content;
+                const infoRegex = /\{\{([\s\S]*?)\}\}/g;
+                let infoMatch;
+                while ((infoMatch = infoRegex.exec(cleanTitle)) !== null) {
+                    infoText += (infoText ? " " : "") + infoMatch[1].trim();
+                }
+                cleanTitle = cleanTitle.replace(infoRegex, '').trim();
+
+                currentCat.items.push({ type: 'mini-header', title: cleanTitle, info: infoText });
+                return;
             }
 
             let name = content;
@@ -3785,7 +3805,7 @@ selectedItems[stateId] = {
                 if (i && i.category && i.name) {
                     let catStr = String(i.category).toLowerCase();
                     // 🛡️ ІЗОЛЯЦІЯ: Частини більше не потрапляють у первинні симптоми
-if (!catStr.includes('practice') && !catStr.includes('практик') && !catStr.includes('parts') && !catStr.includes('now')) {
+if (!catStr.includes('practice') && !catStr.includes('практик') && !catStr.includes('part') && !catStr.includes('presence') && catStr !== 'now') {
                         let n = String(i.name).toLowerCase().replace(/["']/g, '').trim();
                         if (n) {
                         // Якщо у картки є обрані модифікатори
@@ -3983,12 +4003,14 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
             });
 
            // --- ПСИХОЛОГІЧНИЙ ТРІАЖ 4.0 (Точне зведення шкал + Анти-універсальність) ---
+            const catLower = category.toLowerCase();
+            const isSmartCat = (catLower === 'practices' || catLower === 'now');
             let activeTriggers = [];
-            topPractices = []; 
+            let currentTopItems = [];
             let recCount = 0;
             let isFilteringActive = false;
             
-            if (category.toLowerCase() === 'practices') {
+            if (isSmartCat) {
                 // 1. Збираємо всі активні шкали (ЗВИЧАЙНІ ТА ДЕЛЬТА)
                 let activeScaleVals = [];
                 Object.keys(selectedItems).forEach(k => {
@@ -4076,79 +4098,79 @@ if (starFilterLevel > 0) {
 
 
 
-                if (isFilteringActive) {
-                    let scoredPractices = [];
-                    let currentSub = "Інше"; 
-                    
-                    blockData.items.forEach(i => {
-                        if (i.type === 'subheader') currentSub = i.title; 
-                        if (i.type === 'item') {
-                            let score = 0;
-                            let isMismatch = false;
+                    if (isFilteringActive) {
+                        let scoredPractices = [];
+                        let currentSub = "Інше"; 
+                        
+                        blockData.items.forEach(i => {
+                            if (i.type === 'subheader' || (i.type === 'mini-header' && i.title && i.title.trim() !== '&nbsp;')) currentSub = i.title;
+                            if (i.type === 'item') {
+                                let score = 0;
+                                let isMismatch = false;
 
-                            // Оцінка за ШКАЛАМИ
-                            if (i.ranges && i.ranges.length > 0) {
-                                relevantActiveScales.forEach(activeScale => {
-                                    let range = i.ranges.find(r => r.scale === activeScale.name);
-                                    if (range) {
-    if (activeScale.val >= range.min && activeScale.val <= range.max) {
-    score += 10; // Пряме влучання
-    let rSize = range.max - range.min;
-    if (rSize <= 1) score += 5; // Снайперська вузькість
-    else if (rSize <= 2) score += 3;
-} else {
-    // ЖОРСТКЕ БЛОКУВАННЯ: Якщо мій стан хоча б по одній шкалі виходить за межі 
-    // діапазону практики (вище або нижче) — ховаємо її назавжди!
-    isMismatch = true;
-}
-                                    }
-                                });
+                                // Оцінка за ШКАЛАМИ
+                                if (i.ranges && i.ranges.length > 0) {
+                                    relevantActiveScales.forEach(activeScale => {
+                                        let range = i.ranges.find(r => r.scale === activeScale.name);
+                                        if (range) {
+        if (activeScale.val >= range.min && activeScale.val <= range.max) {
+        score += 10; // Пряме влучання
+        let rSize = range.max - range.min;
+        if (rSize <= 1) score += 5; // Снайперська вузькість
+        else if (rSize <= 2) score += 3;
+    } else {
+        // ЖОРСТКЕ БЛОКУВАННЯ: Якщо мій стан хоча б по одній шкалі виходить за межі 
+        // діапазону практики (вище або нижче) — ховаємо її назавжди!
+        isMismatch = true;
+    }
+                                        }
+                                    });
+                                }
+
+
+
+    // Оцінка за ТРИГЕРАМИ (з підтримкою зірочок пріоритету!)
+                                if (!isMismatch && activeTriggers.length > 0) {
+                                    let combinedText = (i.desc + " " + currentSub).toLowerCase();
+
+                                    activeTriggers.forEach(t => {
+                                        // Шукаємо теги з зірочками і без
+                                        let doubleStarMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t + '**');
+                                        let singleStarMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t + '*');
+                                        let exactMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t);
+                                        
+                                        if (doubleStarMatch) {
+                                            score += 150; // 🚀 Абсолютний пріоритет (Снайперський антидот)
+                                        } else if (singleStarMatch) {
+                                            score += 80;  // ⭐ Високий пріоритет
+                                        } else if (exactMatch) {
+                                            score += 40;  // Звичайний збіг по тегу
+                                        } else if (i.name.toLowerCase().includes(t)) {
+                                            score += 20;  // Влучання в назву
+                                        } else if (combinedText.includes(t)) {
+                                            score += 5;   // Влучання в опис
+                                        }
+                                    });
+                                }
+
+
+
+
+                                /* Оцінка за ТРИГЕРАМ - старий варіант без макро-тригерів
+    if (!isMismatch && activeTriggers.length > 0) {
+        // 🎯 СУБ-КАТЕГОРІЯ (###) бере участь в оцінці та отримує бали
+        let combinedText = (i.name + " " + i.desc + " " + currentSub + " " + (i.triggers ? i.triggers.join(" ") : "")).toLowerCase();
+        
+        activeTriggers.forEach(t => {
+            if (combinedText.includes(t)) score += 50;
+        });
+    } */
+
+                                if (score > 0 && !isMismatch) {
+                                    scoredPractices.push({ name: i.name, score: score, sub: currentSub });
+                                }
                             }
-
-
-
-// Оцінка за ТРИГЕРАМИ (з підтримкою зірочок пріоритету!)
-                            if (!isMismatch && activeTriggers.length > 0) {
-                                let combinedText = (i.desc + " " + currentSub).toLowerCase();
-
-                                activeTriggers.forEach(t => {
-                                    // Шукаємо теги з зірочками і без
-                                    let doubleStarMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t + '**');
-                                    let singleStarMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t + '*');
-                                    let exactMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t);
-                                    
-                                    if (doubleStarMatch) {
-                                        score += 150; // 🚀 Абсолютний пріоритет (Снайперський антидот)
-                                    } else if (singleStarMatch) {
-                                        score += 80;  // ⭐ Високий пріоритет
-                                    } else if (exactMatch) {
-                                        score += 40;  // Звичайний збіг по тегу
-                                    } else if (i.name.toLowerCase().includes(t)) {
-                                        score += 20;  // Влучання в назву
-                                    } else if (combinedText.includes(t)) {
-                                        score += 5;   // Влучання в опис
-                                    }
-                                });
-                            }
-
-
-
-
-                            /* Оцінка за ТРИГЕРАМ - старий варіант без макро-тригерів
-if (!isMismatch && activeTriggers.length > 0) {
-    // 🎯 СУБ-КАТЕГОРІЯ (###) бере участь в оцінці та отримує бали
-    let combinedText = (i.name + " " + i.desc + " " + currentSub + " " + (i.triggers ? i.triggers.join(" ") : "")).toLowerCase();
-    
-    activeTriggers.forEach(t => {
-        if (combinedText.includes(t)) score += 50;
-    });
-} */
-
-                            if (score > 0 && !isMismatch) {
-                                scoredPractices.push({ name: i.name, score: score, sub: currentSub });
-                            }
-                        }
-                    });
+                        });
 
                     // Диверсифікація: беремо кращі з різних підгруп
                     scoredPractices.sort((a, b) => b.score - a.score);
@@ -4164,8 +4186,9 @@ if (!isMismatch && activeTriggers.length > 0) {
                         }
                     });
 
-                    topPractices = finalSelection.slice(0, 15);
-                    recCount = topPractices.length;
+                    currentTopItems = finalSelection.slice(0, 15);
+                    if (catLower === 'practices') topPractices = currentTopItems;
+                    recCount = currentTopItems.length;
                 } else {
                     recCount = blockData.items.filter(i => i.type === 'item').length;
                 }
@@ -4197,13 +4220,13 @@ if (!isMismatch && activeTriggers.length > 0) {
 // Кнопка Смарт-Фільтру з лічильником та Зірочкою + ✨ Актуальні
 let smartBtnHtml = '';
 
-if (category.toLowerCase() === 'practices') {
+if (isSmartCat) {
     // 1. РАХУЄМО КІЛЬКІСТЬ ПРАКТИК ЗІ ЗІРОЧКАМИ
     let starredCount = 0;
     if (starFilterLevel > 0) {
         blockData.items.forEach(i => {
             if (i.type === 'item' && i.name) {
-                const stars = (i.name.match(/⭑/g) || []).length;
+                const stars = (i.name.match(/[⭑★]/g) || []).length;
                 if (stars >= starFilterLevel) starredCount++;
             }
         });
@@ -4332,7 +4355,7 @@ if (category === 'Inbox') {
 
 
             // 🟢 МАГІЯ: ХМАРКА ІДЕАЛЬНИХ ЗБІГІВ (Топ-5 практик)
-            if (category.toLowerCase() === 'practices' && isFilteringActive && topPractices.length > 0) {
+            if (isSmartCat && isFilteringActive && currentTopItems.length > 0) {
                 const topMatchesWrap = document.createElement('div');
                 topMatchesWrap.style.cssText = 'padding: 10px 12px; background: #fff6e5; border-radius: 12px; border: 1px solid #d8b88e; margin-bottom: 8px; grid-column: 1 / -1; width: 100%; box-sizing: border-box; box-shadow: 0 4px 12px rgba(212, 119, 36, 0.08);';
                 topMatchesWrap.innerHTML = `<div style="font-size: 11px; font-weight: 800; color: #d47724; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">🎯 Ідеально для зараз</div>`;
@@ -4340,7 +4363,7 @@ if (category === 'Inbox') {
                 const tagsCloud = document.createElement('div');
                 tagsCloud.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px;';
 
-                topPractices.slice(0, 5).forEach(pName => {
+                currentTopItems.slice(0, 5).forEach(pName => {
                     const itemId = `${category}|${pName}`;
                     const isSelected = !!selectedItems[itemId];
                     
@@ -4643,12 +4666,12 @@ try {
                     }
 
                     // ✨ ЛОГІКА ДЛЯ ПРАКТИК
-                    if (isFilteringActive && isPracticeCat) {
-                        let isTop = Array.isArray(topPractices) && topPractices.includes(item.name);
+                    if (isFilteringActive && isSmartCat) {
+                        let isTop = Array.isArray(currentTopItems) && currentTopItems.includes(item.name);
                         
                         let isStarred = false;
                         if (starFilterLevel > 0 && item.name) {
-                            const itemStarsCount = (String(item.name).match(/⭑/g) || []).length;
+                            const itemStarsCount = (String(item.name).match(/[⭑★]/g) || []).length;
                             isStarred = itemStarsCount >= starFilterLevel;
                         }
 
@@ -4661,7 +4684,7 @@ try {
                             smartClass = 'starred'; 
                         } else if (showByTop) {
                             smartClass = 'recommended'; 
-                        } else {
+                        } else if (catLower !== 'now' || starFilterLevel > 0) {
                             isSmartHidden = true; 
                         }
 
