@@ -1,6 +1,4 @@
 > Welcome to **Ultimate Tracker**
->
-> **🎯 MAIN PASS**
 
 # Inner Climate 🌤️ 
 
@@ -125,8 +123,6 @@
 
 ### senses [mods: ⚡︎, ↯, 𖥔, ◌, ≋, ❆, ♥] 
 
-#### tensions: ⚡︎, pain: ↯, pulsing: 𖥔, numb: ◌, hot: ≋, cold: ❆, wellbeing: ♥
-
 - whole-body
 - skin
 
@@ -226,9 +222,13 @@
 - early-go-to-bed — {{ранній відхід до сну}}
 - dreams
 
-# emotions [mods: ↗, ↙, ⊡, ×, ≈]
 
-#### **Рух енергії:** Outward: ↗ , Inward: ↙, Contained: ⊡, Suppressed: ×, Expressed: ≈
+
+***tensions**: ⚡︎, **pain**: ↯, **pulsing**: 𖥔, **numb**: ◌, **hot**: ≋, **cold**: ❆, **wellbeing**: ♥*
+
+\- - - - -
+
+# emotions [mods: ↗, ↙, ⊡, ×, ≈]
 
 - SEEK
 - RAGE
@@ -331,6 +331,10 @@
 
 
 
+*Рух енергії: **Outward**: ↗ , **Inward**: ↙, **Contained**: ⊡, **Suppressed**: ×, **Expressed**: ≈*
+
+\- - - - -
+
 # factors
 
 ### TASKS & EVENTS
@@ -414,7 +418,7 @@
 
 
 
-> **🔋 DIVE DEEPER ↓**
+\- - - - -
 
 # thoughts
 
@@ -486,9 +490,9 @@
 
 
 
-# reactions [mods: ⊡, ✘, ✓]
+\- - - - -
 
-#### ⊡ Contained (помітив імпульс і зупинив) || ✘ Auto/Looped (пішов на автопілоті / зірвався) || ✓ Conscious (свідомо обрав)
+# reactions [mods: ⊡, ✘, ✓]
 
 ### Escape & Dopamine
 
@@ -544,9 +548,13 @@
 - **humor** – {{здорове зняття напруги без знецінення}}
 - **conscious-pause** – {{свідоме відкладення емоції до доречного моменту}}
 
-# needs [mods: ✓, ✘]
 
-#### ✓ Met-needs || ✘ Un-met-needs
+
+*⊡ **Contained** (помітив імпульс і зупинив) || ✘ **Auto/Looped** (пішов на автопілоті / зірвався) || ✓ **Conscious** (свідомо обрав)*
+
+\- - - - -
+
+# needs [mods: ✓, ✘]
 
 ### 🫂 Connection & Relational
 
@@ -582,15 +590,21 @@
 
 
 
-# boundaries [mods: ✓, ✘]
+*✓ Met-needs || ✘ Un-met-needs*
 
-#### **✓ - hold** || **✘ - violated**
+\- - - - -
+
+# boundaries [mods: ✓, ✘]
 
 - **physical** — {{Кордони тіла, доторків та особистої території.}}
 - **emotional** — {{Відповідальність за власні емоції; не вбирання емоцій інших.}}
 - **mental** — {{Право на власні думки, переконання та цінності.}}
 - **material** — {{Розпорядження своїми речами та грошима.}}
 - **energy** — {{Захист власного енергетичного ресурсу від «висмоктування».}}
+
+
+
+*✓ - hold || ✘ - violated*
 
 \- - - - -
 
@@ -640,11 +654,11 @@
 
 
 
+\- - - - -
+
 # PRACTICES [mods: ♥, ✓, ✘, ↯]
 
-#### ♥ (Great / Shift), ✓ (Helped), ✘ (No effect), **↯** (Worse / Backfired)
-
-### PRE-FILTERS: States & Decision CheckUps
+# PRE-FILTERS: States & Decision CheckUps
 
 - **10-10-10-Test ⭑** – Оціни ситуацію в часовій перспективі: яке значення це матиме через 10 хвилин, 10 місяців, 10 років (і з погляду 80-річного «Я»)? {{Розбиває тунельне мислення, катастрофізацію та страх тимчасового дискомфорту.}} [awrs -3:+1] [arsl 2:4] [catastrophysing, black-white, mental-rehearsal, fear-of-failure] [Anxious-Worrier**] [Impulsive-one*]
 - **90-Sec-Test ⭑⭑** – Помітив гострий імпульс щось негайно зробити (написати, з’їсти, купити, зірватися)? Постав таймер на 90 секунд і побудь із хвилею в тілі без дії. {{Фізіологічний пік адреналіну спадає за півтори хвилини, відділяючи сліпий потяг від свідомої потреби.}} [arsl 3:5] [awrs -3:0] [acting-out, hurry-up!, sugar/junk, doom-scrolling, frenzy-doing] [Impulsive-one**] [Escapist*]
@@ -657,7 +671,7 @@
 - **Secondary-Gain ⭑** – Постав чесне питання: яку приховану безпеку чи вигоду я отримую, залишаючись у цій проблемі? {{Викриває самосаботаж і несвідомий захист від відповідальності чи ризику поразки.}} [awrs -2:+1] [flow -3:-1] [arsl 0:2] [victim-apathy, self-sabotage, help-reject, Resignation, Hopelessness] [Shutdown/Victim**]
 - **Two-Way-Doors ⭑** – Запитай себе: це рішення незворотне (двері в один бік), чи я зможу відкотити крок і виправити помилку? {{Більшість рішень зворотні: тест знімає перфекціонізм, параліч вибору та страх фатальної помилки.}} [awrs -2:+2] [flow -3:-1] [arsl 1:3] [perfectionism, it's-not-perfect, indecision-doubt, postpone, fear-of-failure] [Perfectionist**]
 
-### BREATHING
+# BREATHING
 
 - **4-7-8-Breathing ⭑** – Тихий вдих носом на 4, затримка на 7, повільний видих ротом на 8. Повтори 4 цикли. {{Парасимпатичне гальмо: видих удвічі довший за вдих, знімає фонову тривогу, тілесний неспокій і готує до сну.}} [arsl 2:4] [valn -2:0] [awrs -2:+1] [Anxiety, Stress, restless, night-wake-up, hurry-up!, tensions] [Anxious-Worrier**]
 - **Activation-Breathing ⭑** – 20–30 ритмічних силових видихів носом (Капалабхаті) для швидкого підйому тонусу. {{Контрольований викид адреналіну при сонливості чи нудьзі. Протипоказано при тривозі, виснаженні чи мінусі по валентності.}} [arsl 0:1] [vitl 5:10] [valn -1:+2] [Boredom, sleepy, understimulated, postpone] [High-Achiever*]
@@ -666,7 +680,7 @@
 - **Physiological-Sigh ⭑** – Зроби два короткі вдихи носом підряд (щоб довідкрити легені), а потім один довгий розслаблений видих ротом. Повтори 3–5 разів. {{Екстрене гальмо (протокол Губермана): миттєво виводить надлишок CO₂ і фізично збиває пульс при паніці, тахікардії та затопленні.}} [arsl 4:5] [awrs -4:-1] [suds 7:10] [FEAR, Flooding, heart-racing, breath-shortness, losing-control, catastrophysing, stop!-think-more] [Feared-Child**]
 - **Sigh-it-out ⭑** – Глибокий вдих у зону напруги й гучний природний видих зі стоном або «левовим» видихом (широко розкриті очі, язик до підборіддя, «Хххааа»). {{Знімає спазм гортані, щелепи й грудей; безпечний клапан для фрустрації та застряглого гніву.}} [arsl 2:4] [flow -3:-1] [awrs -3:+1] [RAGE, Anger, Frustration, jaw, throat, chest, tensions, venting] [Angry-Child**]
 
-### SOMATIC RELEASE
+# SOMATIC RELEASE
 
 - **Anger-Discharge ⭑** – Екологічно розряди імпульс боротьби: 20 сек максимально штовхай стіну, викручуй рушник, прогарчи в подушку або розбий кубики льоду у ванній. {{Спалює кортизол і дає мигдалині сигнал «кордони захищено» без шкоди для стосунків.}} [arsl 3:5] [awrs -3:-1] [flow -3:-1] [RAGE, Anger, Frustration, Resentment, Hate, acting-out, venting, mental-venting] [Angry-Child**] [Aggressive-one**]
 - **Butterfly-Hug ⭑⭑** – Схрести руки на грудях (долоні під ключицями) і ритмічно по черзі поплескуй плечі 20–30 циклів із рівним диханням. {{Білатеральна стимуляція з EMDR: швидко перетравлює гостру паніку й зупиняє емоційне затоплення.}} [arsl 4:5] [awrs -4:-2] [valn -3:-2] [FEAR, Fear, Flooding, Overwhelm, losing-control, hypervigilance] [Feared-Child**] [Bullied-Teenager*]
@@ -684,7 +698,7 @@
 - **Urge-Surfing ⭑** – Спостерігай за гострою тягою в тілі як за хвилею 10–15 хвилин, не борючись із нею й не виконуючи дію. {{Хвиля потягу доходить піку й спадає сама; працює, коли є хоча б мінімальна позиція Спостерігача.}} [awrs -2:0] [arsl 2:4] [SEEK, sugar/junk, doom-scrolling, screens, sex, checking, acting-out, tinkering] [Escapist**] [Impulsive-one**] [Addicted-one*]
 - **Voo-Toning** – На довгому видиху тягни низький вібруючий звук «Вуууу» в живіт або «Ммммм» із закритими вухами (Bhramari). {{Механічний масаж блукаючого нерва: розтискає діафрагму при страху чи гніві й м’яко вмикає систему при колапсі.}} [awrs -5:-2] [arsl 0:4] [valn -3:-1] [GRIEF/PANIC, FEAR, RAGE, get-mute, withdrawal, chest, throat, numb] [Shutdown/Victim**] [Angry-Child*]
 
-### COGNITIVE SHIFTS
+# COGNITIVE SHIFTS
 
 - **5-4-3-2-1-Grounding ⭑** – Чітко назви навколо 5 речей зором, 4 на дотик, 3 на слух, 2 запахи й 1 смак. {{Сенсорний якір для швидкого виходу з тунельного мислення, перевантаження або початку дисоціації.}} [awrs -4:-3] [arsl 3:5] [suds 7:10] [FEAR, Flooding, Overwhelm, catastrophysing, numb] [Feared-Child*]
 - **7-Narratives** – Згадай 3 конкретні події до тригерного моменту і 3 прості факти після нього, щоб зшити досвід у лінійний час. {{Цільова техніка для фрагментації (awrs -4): повертає мозку відчуття завершеності загрози.}} [awrs -4:-3] [FEAR, GRIEF/PANIC, flashback, black-white, self-attack, Flooding, get-mute] [Judge/Critic*]
@@ -702,7 +716,7 @@
 - **Symbolic-Lense ⭑⭑** – Змісти фокус із буквальної проблеми на її символічне значення: «Про що ця ситуація як метафора? Який образ тут розігрується?». {{Виводить із зацикленого логічного аналізу та повертає цілісне інтуїтивне бачення.}} [awrs -2:+2] [mibo -3:-1] [intn -2:+2] [rumination, Confusion, existential, dream, spontaneous-images] [Detached-Intellectual**]
 - **Willing-Hands ⭑** – Опусти плечі, розкрий долоні догори на колінах і зроби ледь помітну розслаблену напівпосмішку. {{DBT bottom-up сигнал безпеки: відкрита поза фізично несумісна з боєм чи завмиранням і розтискає панцир.}} [awrs -4:-2] [flow -3:-2] [arsl 2:5] [tensions, get-mute, withdrawal, defensiveness, FEAR] [Stubborn-one**]
 
-### HEART / EMOTIONAL PROCESSING
+# HEART / EMOTIONAL PROCESSING
 
 - **Acceptance ⭑⭑** – Свідомо припини сперечатися з фактом реальності, який зараз неможливо змінити, і дозволь емоції пройти без додаткового опору. {{Радикальне прийняття для ситуацій із низьким контролем: знімає вторинне страждання від боротьби.}} [awrs -2:+1] [flow -3:-1] [ctrl -3:-1] [Frustration, expect-fairness, expect-change, Resentment, Hopelessness, tensions] [Stubborn-one**] [Pessimist*]
 - **Burn-Letter** – Випиши на папір увесь гнів, образи й несправедливості без цензури, а потім фізично порви або спали аркуш. {{Безпечний когнітивно-моторний клапан для вивільнення накопиченої люті без шкоди для стосунків.}} [awrs -3:-1] [arsl 3:5] [valn -3:-1] [RAGE, Anger, Resentment, Hate, Frustration, mental-venting, venting] [Angry-Child**] [Aggressive-one*]
@@ -715,7 +729,7 @@
 - **RAIN ⭑** – Пройди 4 кроки: Recognize (назви стан) → Allow (дозволь йому бути без опору) → Investigate (цікаво досліди відчуття в тілі) → Nurture / Non-identify (дай тепло й повернися в простір Спостерігача). {{Повний цикл м’якого проживання складних емоцій на середній інтенсивності.}} [awrs -2:0] [flow -3:-1] [valn -3:-1] [Anxiety, Shame, avoidance, emotional-contamination, Hurt] [Anxious-Worrier*]
 - **Self-Compassion ⭑⭑** – Поклади руку на груди й звернися до себе або своєї вразливої Внутрішньої Дитини з теплом: «Мені зараз боляче/страшно, це по-людськи, я поруч із тобою». {{Прямий антидот до сорому, ізоляції та атак Критика; активує заспокійливий контур CARE.}} [awrs -4:-1] [valn -3:-1] [Shame, Guilt, Loneliness, self-attack, imposter, CARE, Heartbreak] [Judge/Critic**] [Abandoned-Child**] [Bullied-Teenager**] [Heartbroken-Teenager**]
 
-### ACTIONS / BEHAVIORAL STRATEGIES
+# ACTIONS / BEHAVIORAL STRATEGIES
 
 - **Act-un-ideal ⭑⭑** – Навмисно зроби справу «на 80%» (надішли лист без третьої вичитки, здай чорновик, лиши легкий безлад) і заборони собі виправляти. {{Експозиція (ERP) проти перфекціонізму: доводить нервовій системі на практиці, що без ідеалу катастрофи не стається.}} [awrs -2:+1] [flow -3:-1] [arsl 1:3] [perfectionism, it's-not-perfect, just-right, re-doing, should, try-harder, fear-of-failure] [Perfectionist**] [High-Achiever*]
 - **DEAR-MAN** – Сформулюй прохання або відмову за 7 кроками: Describe (сухі факти) → Express (Я-почуття) → Assert (чітке прохання) → Reinforce (вигода) → Mindful (тримай фокус) → Appear confident → Negotiate. {{DBT-захист кордонів у помірній напрузі; для теплого контакту поєднуй із м’яким стартом без звинувачень.}} [awrs -2:+2] [arsl 1:3] [ctrl -1:+3] [conflict, Frustration, Anger, Resentment, fawning, i-must-please, avoid-conflict, passive-aggression, venting] [People-Pleaser**] [Passive-one**] [Bullied-Teenager*]
@@ -729,7 +743,7 @@
 - **Wander/Daydream ⭑** – Влаштуй 10 хвилин легального розфокусу: відійди від екрана й дозволь думкам вільно блукати без цілі й плану. {{Знімає перегрів від гіперконтролю й надмірного планування до того, як почнеться зрив у скролінг.}} [awrs -1:+2] [mibo -3:-1] [arsl 1:3] [hurry-up!, try-harder, rumination, tinkering, deadline] [High-Achiever**] [Detached-Intellectual*]
 - **Worry-Time ⭑** – Відклади всі тривожні думки на виділений 15-хвилинний слот увечері («подумаю про це о 20:00») і повернися до поточної справи. {{Контейнує фонове занепокоєння без боротьби; до вечора більшість тривог втрачає гостроту.}} [awrs -2:+1] [arsl 1:3] [mibo -3:-1] [Anxiety, rumination, mental-rehearsal, indecision-doubt] [Anxious-Worrier**]
 
-### GROUNDING / RECOVERY
+# GROUNDING / RECOVERY
 
 - **Aimless-Drive ⭑** – Вирушай на прогулянку або поїздку без маршруту й кінцевої мети, повертаючи туди, куди інтуїтивно тягне в моменті. {{Знімає перегрів від планування, контролю й поспіху; перемикає з жорсткої логіки в живе відчуття потоку.}} [awrs -1:+2] [flow -2:0] [vitl 4:10] [hurry-up!, tinkering, perfectionism, rumination] [High-Achiever*] [Detached-Intellectual*]
 - **Foot-Grounding** – Повільно розкатай тенісний м’ячик босою стопою або побудь 10 хвилин босоніж на траві/землі, тримаючи увагу на тиску й текстурі під ногами. {{Щільна пропріоцептивна стимуляція стоп швидко «стягує» надлишкову енергію з голови назад у тіло.}} [awrs -3:+1] [mibo -3:-1] [arsl 1:3] [rumination, Anxiety, Stress, tensions, Boredom, tired] [Detached-Intellectual**]
@@ -739,7 +753,7 @@
 - **PMR ⭑** – Послідовно сильно напруж кожну групу м’язів на 5 секунд (від обличчя до стоп), а потім різко й повністю відпусти на видиху. {{Контрастне скидання залишкової напруги та «гудіння» в тілі, особливо ввечері перед сном.}} [awrs -3:+1] [arsl 2:4] [tensions, Stress, Anxiety, restless, night-wake-up, tired, rest/sleep] [Anxious-Worrier*]
 - **Yoga-Nidra (NSDR)** – Ляж нерухомо на 10–20 хвилин і пройди повільне сканування тіла (краще з аудіогідом), повністю відпускаючи м’язовий тонус. {{Глибокий парасимпатичний перезапуск при ментальному перегріві та втомі без додаткової кави.}} [awrs -3:+1] [vitl 0:5] [arsl 1:4] [tired, sleepy, hurry-up!, rest/sleep, peace/calm, Stress] [High-Achiever**] [Hyperactive-one*]
 
-### CREATION, FOCUS & PLANNING
+# CREATION, FOCUS & PLANNING
 
 - **Binaural-Beats** – Увімкни в навушниках бінауральні ритми (Бета або Гамма) як фоновий супровід для глибокої роботи. {{Нейроакустичний маркер входу в концентрацію, коли увага розсипається.}} [vitl 5:10] [awrs 0:+3] [arsl 1:3] [postpone, avoidance, Boredom, study] [Detached-Intellectual*]
 - **Body-Doubling** – Виконуй рутинну задачу в одній кімнаті або на мовчазному відеодзвінку з іншою людиною, яка теж працює. {{Зовнішній соціальний якір обходить стартовий опір і нудьгу без виснаження сили волі.}} [vitl 4:10] [awrs -1:+2] [postpone, avoidance, Boredom, doom-scrolling] [Escapist**]
@@ -747,7 +761,7 @@
 - **Pomodoro / Time-blocking ⭑** – Постав жорсткий таймер на 25 хвилин фокусу та 5 хвилин паузи, прибравши всі подразники. {{Знімає параліч перфекціонізму й захищає префронтальну кору від перегріву.}} [vitl 4:10] [awrs 0:+3] [postpone, perfectionism, hurry-up!, tinkering, deadline] [High-Achiever**] [Perfectionist*]
 - **WOOP / If-Then ⭑** – Пропиши 4 кроки: Бажання (W) → Результат (O) → Головна внутрішня перешкода (O) → чіткий скрипт «Якщо станеться Х, я автоматично зроблю Y» (P). {{Антидот до фантазування й паралічу рішень: делегує вибір заздалегідь готовому алгоритму.}} [vitl 5:10] [awrs 0:+3] [wishful-thinking, indecision-doubt, postpone, avoidance, effectiveness] [High-Achiever*]
 
-### PARTS WORK & INTEGRATION
+# PARTS WORK & INTEGRATION
 
 - **Active-Imagination ⭑⭑** – У спокійному стані знизь контроль логіки й увійди в діалог із внутрішнім образом, символічним провідником чи внутрішнім ландшафтом частин на рівних. {{Метод Юнга для глибинної інтеграції. Суворо заборонено при виснаженні або паніці (нижче awrs -1).}} [awrs -1:+4] [intn +1:+3] [vitl 5:10] [meaning, creativity, spontaneous-images, Confusion] [Unknown-Part*]
 - **Background-Foreground ⭑⭑** – Свідомо переведи фокус із гострого переживання (фігури) на ширший простір навколо нього – тіло, кімнату, дихання (фон), а потім утримуй обидва плани разом. {{Гештальт-розширення поля: повертає об’єм, коли емоція чи думка заповнила весь екран свідомості.}} [awrs -2:+3] [arsl 1:4] [flow -2:0] [rumination, Flooding, Anxiety, tensions] [Anxious-Worrier*] [Detached-Intellectual*]
@@ -762,7 +776,7 @@
 - **Somatic-Parts-Scan ⭑⭑** – Сядь у тиші, знайди точку напруги в тілі, поклади туди долоню й запитай: «Яка частина мене зараз тримає це відчуття і чого вона боїться?». {{Локалізує монолітну тривогу в тілі й відкриває прямий діалог із вразливою частиною.}} [awrs -2:+2] [arsl 1:3] [tensions, numb, Abandoned-Child, Insecure-Child] [Insecure-Child**] [Unknown-Part*]
 - **Wise-Silence ⭑⭑** – Сядь у тиші, попроси всі частини й Его зробити крок назад і відкрийся до «мудрої внутрішньої тиші» без спроб логічно шукати відповідь. {{Глибока рецептивність і доступ до інтуїтивної ясності в екзистенційних питаннях.}} [awrs +2:+5] [intn +1:+3] [existential, meaning, peace/calm]
 
-### FORMAL PRACTICE & EMBODIMENT
+# FORMAL PRACTICE & EMBODIMENT
 
 - **Meditation** – {{формальна практика тиші й споглядання для розширення ємності Спостерігача}}
     - antar.mauna – {{безоцінкове спостереження за звуками й думками, крок назад для субособистостей}}
@@ -791,5 +805,7 @@
 - **Guided** – {{керована аудіопрактика}}
 
 
+
+*♥ (Great / Shift), ✓ (Helped), ✘ (No effect), ↯ (Worse / Backfired)*
 
 > 🪷
