@@ -3785,7 +3785,7 @@ selectedItems[stateId] = {
                 if (i && i.category && i.name) {
                     let catStr = String(i.category).toLowerCase();
                     // 🛡️ ІЗОЛЯЦІЯ: Частини більше не потрапляють у первинні симптоми
-if (!catStr.includes('practice') && !catStr.includes('практик') && !catStr.includes('parts')) {
+if (!catStr.includes('practice') && !catStr.includes('практик') && !catStr.includes('parts') && !catStr.includes('now')) {
                         let n = String(i.name).toLowerCase().replace(/["']/g, '').trim();
                         if (n) {
                         // Якщо у картки є обрані модифікатори
@@ -3822,7 +3822,7 @@ if (!catStr.includes('practice') && !catStr.includes('практик') && !catSt
             parsedBlocks.forEach(block => {
                 if (block.type === 'category' && block.title) {
                     let catNameLower = String(block.title).toLowerCase();
-                    if (!catNameLower.includes('practice') && !catNameLower.includes('практик')) {
+if (catNameLower.includes('parts')) {
                         if (Array.isArray(block.items)) {
                             block.items.forEach(i => {
                                 if (i.type === 'item' && Array.isArray(i.triggers) && i.triggers.length > 0) {
@@ -4613,10 +4613,11 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                 let isDimmedCard = false; 
 
                 let isPracticeCat = String(category).toLowerCase().includes('practice') || String(category).toLowerCase().includes('практик');
+let isPartsCat = String(category).toLowerCase().includes('parts');
 
-                try {
-                    // 🎭 ЛОГІКА ДЛЯ ЧАСТИН 
-                    if (!isPracticeCat && Array.isArray(item.triggers) && item.triggers.length > 0) {
+try {
+    // 🎭 ЛОГІКА ДЛЯ ЧАСТИН
+    if (isPartsCat && Array.isArray(item.triggers) && item.triggers.length > 0) {
                         let allTags = [];
                         item.triggers.forEach(t => {
                             let tLower = String(t).toLowerCase().replace(/[\*\"']/g, '').trim();

@@ -119,6 +119,49 @@
 - 1 — ■□□□□□□□□□
 - 0 — □□□□□□□□□□
 
+
+
+\- - - - -
+
+# now [mods: ❚❚, ▶]
+
+### **Sensory Channels**
+
+- **gravity/feet** – {{відчути вагу тіла й фізичну опору стоп або тазу на поверхні}} [awrs -2:+2] [mibo -3:0] [routine, walk, waiting, driving, rumination]
+- **breath-wave** – {{відчути 3 природні вдихи й видихи без контролю}} [awrs -2:+2] [routine, waiting, hurry-up!, tensions]
+- **sounds-field** – {{почути всі шари звуків одночасно – близькі, далекі й тишу між ними}} [awrs -1:+3] [routine, walk, nature, waiting, solo]
+- **peripheral-vision** – {{м’яко розширити погляд на краї поля зору, відпустивши жорсткий фокус}} [awrs -2:+3] [routine, driving, walk, hurry-up!, hypervigilance]
+- **air-on-skin** – {{відчути межу контакту – температуру повітря на шкірі, дотик одягу}} [awrs -2:+2] [mibo -3:0] [routine, walk, nature, numb]
+- **taste/scent** – {{повне відчуття смаку першого ковтка/шматка або запаху повітря просто зараз.}}
+
+### **Body Volume & Space**
+
+- **drop-to-belly** – {{опустити точку сприйняття з голови вниз – у центр живота й таз}} [awrs -1:+3] [mibo -3:0] [routine, rumination, tinkering, study]
+- **back-space** – {{відчути потилицю, спину й об’єм простору позаду себе на 360°}} [awrs -1:+3] [routine, walk, hypervigilance, conflict, peer-work]
+- **center-axis** – {{відчути вертикальну вісь через хребет від опори стоп до простору над маківкою}} [awrs 0:+4] [routine, walk, peer-work, teaching]
+- **inner-body** – {{відчути живість, тепло й пульсацію всього тіла зсередини – долоні, груди}} [awrs 0:+4] [routine, solo, rest, tensions]
+- **open-space** – {{помітити простір між предметами й тихі паузи між думками}} [awrs +1:+5] [routine, nature, solo, rest]
+- **micro-release** – {{швидке скидання фонового панцира на 5 секунд: відклеїти язик від піднебіння, розтиснути щелепу, пом’якшити погляд, опустити плечі й живіт.}}
+- **slow-tempo** – {{свідомо сповільнити фізичний рух (крок, жест, наливання води, підйом сходами) на 15–20% протягом пів хвилини.}}
+
+### **Being, Meta & Relational**
+
+- **i-am ⭑** – {{пряме довербальне відчуття «Я є» – чистий факт власного існування без ролей, бажань і сюжетів}} [awrs +1:+5] [routine, solo, rest, nature, existential]
+- **double-arrow ⭑** – {{розділена увага: тримати водночас контакт із власним тілом і зовнішньою дією}} [awrs 0:+4] [routine, driving, walk, filming, teaching, study]
+- **relational-field ⭑** – {{присутність у контакті: відчувати своє тіло й бачити живу людину навпроти без внутрішньої оцінки}} [awrs 0:+4] [warm-contact, peer-work, conflict, teaching, practice]
+- **gap-pause** – {{2-секундна мікропауза на порозі – перед дверима, екраном чи між видихом і вдихом}} [awrs -1:+3] [routine, hurry-up!, doom-scrolling, tinkering]
+- **fresh-eyes** – {{погляд на звичний предмет уперше, знімаючи словесний ярлик і звичку}} [awrs 0:+4] [routine, walk, nature, creativity, Boredom]
+- **warm-presence** – {{відчути м’яке тепло й доброзичливість у грудях як фон присутності}} [awrs +1:+5] [routine, warm-contact, solo, rest]
+- **alive-now** – {{коротке ясне відчуття крихкості й цінності цієї живої миті}} [awrs +1:+5] [routine, nature, walk, death-reminder]
+- **symbol-anchor** – {{коротке відчуття знайомого внутрішнього символу цілісності в центрі тіла без розкручування сюжету}} [awrs 0:+4] [intn 0:+3] [routine, solo, creativity, spontaneous-images]
+- **look-back** – {{розворот уваги на 180°: помітити прозорий простір, із якого ти зараз дивишся й чуєш}} [awrs +2:+5] [routine, solo, nature, rest]
+
+
+
+*❚❚ (Pause – зробив у зупинці) | ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
+
+\- - - - -
+
 # body
 
 ### senses [mods: ⚡︎, ↯, 𖥔, ◌, ≋, ❆, ♥] 
@@ -187,6 +230,7 @@
 - hypervigilance — Гіперпильність: постійне сканування середовища чи свого тіла для виявлення загроз.
 - relaxed — Розслабленість {{відсутність м'язового панцира, рівне і глибоке дихання; тілесний стан повної безпеки, коли домінує парасимпатична нервова система (вагус) і йде відновлення.}}
 - restless — {{(непосидючість) фізична потреба рухатися, внутрішнє «свербіння»}}
+- satiated – {{ситий, приємно насичений}}
 - sleepy — {{сонливість. Втома — це виснаження, а сонливість — це саме потреба уві сні}}
 - thirsty — {{спрага}}
 - tired
@@ -385,6 +429,7 @@
 - 🟢 food-green – {{їжа зеленої зони / легка здорова}}
 - 🟡 food-yellow – {{їжа жовтої зони}}
 - 🔴 food-red – {{їжа червоної зони / важка чи тригерна}}
+- 🍽️ food
 - 🍽️ eating-out – {{ресторан / кафе}}
 - ☕️ caffeine – {{кофеїн}}
 - 🍬 sugar – {{цукор / солодке}}
@@ -614,43 +659,43 @@
 
 ### Exiles
 
-- **Abandoned-Child** – {{горе, смуток, самотність, покинутість}}
-- **Angry-Child** – {{гнів, лють через порушені кордони й незадоволені базові потреби}}
-- **Bullied-Teenager** – {{сором, приниження, недовіра, очікування нападу}}
-- **Feared-Child** – {{страх за життя, війна, соматичний біль, іпохондрична тривога}}
-- **Heartbroken-Teenager** – {{біль втрати любові й розставання}}
-- **Insecure-Child** – {{дефіцит самоцінності, страх засудження, самозванець}}
+- **Abandoned-Child** – {{горе, смуток, самотність, покинутість}} [GRIEF/PANIC, Loneliness, Sadness, Grief, Hurt, Lovelessness, Invisibility, Disconnection, fear-of-rejection, withdrawal, rejection, ✘.warmth/closeness, ✘.support, ↙.Sadness, ↙.Grief]
+- **Angry-Child** – {{гнів, лють через порушені кордони й незадоволені базові потреби}} [RAGE, Anger, Frustration, Resentment, expect-fairness, acting-out, venting, mental-venting, ⚡︎.jaw, ✘.respect, ✘.understanding, ✘.comfort/ease, ✘.physical, ✘.emotional, ↗.Anger, ×.Anger]
+- **Bullied-Teenager** – {{сором, приниження, недовіра, очікування нападу}} [Shame, Humiliation, Invisibility, Resentment, expect-attack, fear-other-agression, fawning, masking, avoid-conflict, get-mute, ✘.respect, ✘.safety, ✘.acceptance, ↙.Shame, ×.Anger]
+- **Feared-Child** – {{страх за життя, війна, соматичний біль, іпохондрична тривога}} [FEAR, Fear, Dread, Flooding, Overwhelm, health-anxiety, cant-endure, fear-of-death, fear-of-losing-control, catastrophysing, air-attack, primal-alarm, death-reminder, heart-racing, breath-shortness, dizziness, chills, rectum-burn, ↯.rectum, ↯.pelvis, ✘.safety, ✘.peace/calm, ↙.Fear, ↙.Dread]
+- **Heartbroken-Teenager** – {{біль втрати любові й розставання}} [GRIEF/PANIC, Heartbreak, Grief, Hurt, Betrayal, Loneliness, Lovelessness, relationship, rejection, ✘.warmth/closeness, ✘.trust/honesty, ✘.acceptance, ↙.Heartbreak]
+- **Insecure-Child** – {{дефіцит самоцінності, страх засудження, самозванець}} [Insecurity, Shame, Embarrassment, imposter, comparison, expect-validation, expect-greeting, fear-of-rejection, fear-of-vulnerability, fear-of-disturbing, seek-validation, ✘.acceptance, ✘.recognition, ↙.Insecurity, ↙.Shame]
 
 ### Managers
 
-- **Anxious-Worrier** – {{зациклення на проблемах, тривожне моделювання, сумніви}}
-- **Cynic/Sceptic** – {{недовіра до мотивів інших, саркастична броня, сумнів у щирості}}
-- **Detached-Intellectual** – {{надмірний аналіз, раціоналізація, придушення й применшення емоцій – Minimizer}}
-- **High-Achiever** – {{тиск досягнень, поспіх, дефіцит, заборона на легкість – Serious-one}}
-- **Hypervigilant-one** – {{постійне сканування простору й тіла на загрози, напружена пильність}}
-- **Judge/Critic** – {{сувора оцінка, самоатака, сором і провина – Self-Blamer, Disciplinarian}}
-- **Passive-one** – {{завмирання перед конфліктом, труднощі зі встановленням меж і словом «ні»}}
-- **People-Pleaser** – {{пошук схвалення, активне догоджання, гіперопіка – Caretaker}}
-- **Perfectionist** – {{надмірні вимоги, мікроконтроль, перевірки – Controlling-one}}
-- **Pessimist** – {{тунельний фокус на недоліках, очікування негативного результату}}
-- **Stubborn-one** – {{глуха впертість, упирання змінам, небажання рухатися під тиском}}
+- **Anxious-Worrier** – {{зациклення на проблемах, тривожне моделювання, сумніви}} [arsl 2:4] [mibo -3:-1] [Anxiety, Dread, Stress, catastrophysing, indecision-doubt, rumination, mental-rehearsal, compulsive-research, deadline, heart-racing, breath-shortness]
+- **Cynic/Sceptic** – {{недовіра до мотивів інших, саркастична броня, сумнів у щирості}} [intn -3:-1] [Contempt, Disgust, hostility-biased, devaluation, thought-guessing, labeling, passive-aggression, defensiveness, ✘.trust/honesty]
+- **Detached-Intellectual** – {{надмірний аналіз, раціоналізація, придушення й применшення емоцій – Minimizer}} [mibo -3:-2] [rationalization, rumination, avoidance, tinkering, compulsive-research, emotional-lag, ◌.whole-body, ×.Anger, ×.Sadness, ×.Fear]
+- **High-Achiever** – {{тиск досягнень, поспіх, дефіцит, заборона на легкість – Serious-one}} [try-harder, should, hurry-up!, not-enough, too-late, fear-of-failure, deadline, rush, frenzy-doing, ✘.effectiveness, ✘.recognition, ✘.rest/sleep]
+- **Hypervigilant-one** – {{постійне сканування простору й тіла на загрози, напружена пильність}} [intn -3:-1] [hypervigilance, FEAR, hostility-biased, expect-attack, fear-other-agression, mental-ritual, safety-strategies, checking, primal-alarm, ✘.safety]
+- **Judge/Critic** – {{сувора оцінка, самоатака, сором і провина – Self-Blamer, Disciplinarian}} [self-attack, should, labeling, devaluation, self-right, Shame, Guilt, Regret, Contempt, ↙.Anger, ↙.Shame]
+- **Passive-one** – {{завмирання перед конфліктом, труднощі зі встановленням меж і словом «ні»}} [flow -3:-1] [ctrl -3:-1] [fear-other-agression, fear-of-disturbing, expect-attack, avoid-conflict, get-mute, masking, postpone, ✘.autonomy/freedom, ✘.mental, ✘.energy, ×.Anger]
+- **People-Pleaser** – {{пошук схвалення, активне догоджання, гіперопіка – Caretaker}} [i-must-please, expect-validation, expect-greeting, expect-change, fear-of-rejection, fear-of-disturbing, fawning, avoid-conflict, seek-validation, ✘.acceptance, ✘.emotional, ✘.energy]
+- **Perfectionist** – {{надмірні вимоги, мікроконтроль, перевірки – Controlling-one}} [perfectionism, it's-not-perfect, just-right, indecision-doubt, fear-of-failure, fear-of-losing-control, checking, re-doing, tinkering, washing, postpone, ✘.clarity/order]
+- **Pessimist** – {{тунельний фокус на недоліках, очікування негативного результату}} [valn -3:-1] [negative-glasses, catastrophysing, Discouragement, Hopelessness, Disappointment, Resignation, Foreboding-Joy, black-white]
+- **Stubborn-one** – {{глуха впертість, упирання змінам, небажання рухатися під тиском}} [flow -3:-2] [self-right, expect-fairness, fear-of-engulfment, defensiveness, get-mute, help-reject, passive-aggression, ✘.autonomy/freedom, ✘.respect]
 
 ### Firefighters
 
-- **Addicted-one** – {{звернення до речовин, сильних стимуляторів або компульсивних звичок}}
-- **Adrenaline-Seeker** – {{створення драматизму, кризи, ризику чи хаосу заради інтенсивності}}
-- **Aggressive-one** – {{захисна атака, злив гніву, вербальний чи фізичний тиск}}
-- **Escapist** – {{мріяння, пасивна фантазія, екрани, скролінг, колупання систем, цукор, відкладання сну}}
-- **Hyperactive-one** – {{гарячкова зайнятість і гіперактивність як втеча від болю – Over-working-one}}
-- **Impulsive-one** – {{нетерпіння, брак стимуляції, гострі потяги й миттєве відреагування}}
-- **Rebellious-one** – {{активний бунт проти правил, законів і обмежень, протестний опір}}
-- **Shutdown/Victim** – {{безсилля, відчай, апатія, ізоляція – Depressive-one, Hopeless-one}}
+- **Addicted-one** – {{звернення до речовин, сильних стимуляторів або компульсивних звичок}} [SEEK, LUST, ✘.sugar/junk, ✘.caffeine, ✘.sex, ✘.doom-scrolling, ✘.screens, restless, understimulated]
+- **Adrenaline-Seeker** – {{створення драматизму, кризи, ризику чи хаосу заради інтенсивності}} [arsl 3:5] [SEEK, PLAY, Boredom, understimulated, Excitement, frenzy-doing, acting-out, conflict, rush, creative-itch]
+- **Aggressive-one** – {{захисна атака, злив гніву, вербальний чи фізичний тиск}} [arsl 3:5] [RAGE, Anger, Hate, Contempt, blame-others, hostility-biased, self-right, venting, acting-out, mental-venting, passive-aggression, conflict, ↗.Anger, ↗.RAGE]
+- **Escapist** – {{мріяння, пасивна фантазія, екрани, скролінг, колупання систем, цукор, відкладання сну}} [mibo -3:-1] [Boredom, understimulated, tired, doom-scrolling, screens, fantasy, tinkering, sleep-procrastination, postpone, avoidance, sugar/junk, creative-itch, runaway-urge, ✘.play/expression]
+- **Hyperactive-one** – {{гарячкова зайнятість і гіперактивність як втеча від болю – Over-working-one}} [arsl 3:5] [restless, hurry-up!, try-harder, not-enough, frenzy-doing, tinkering, sleep-procrastination, pacing, leg-bouncing, avoidance, ✘.rest/sleep]
+- **Impulsive-one** – {{нетерпіння, брак стимуляції, гострі потяги й миттєве відреагування}} [arsl 3:5] [SEEK, restless, understimulated, hurry-up!, acting-out, creative-itch, runaway-urge, self-sabotage, sugar/junk, sex, ✘.comfort/ease, ✘.peace/calm]
+- **Rebellious-one** – {{активний бунт проти правил, законів і обмежень, протестний опір}} [flow -3:-1] [RAGE, Anger, Frustration, Resentment, fear-of-engulfment, expect-fairness, blame-others, acting-out, passive-aggression, self-sabotage, runaway-urge, ✘.autonomy/freedom]
+- **Shutdown/Victim** – {{безсилля, відчай, апатія, ізоляція – Depressive-one, Hopeless-one}} [awrs -5:-3] [arsl 0:1] [vitl 0:3] [Despair, Hopelessness, Resignation, Discouragement, Pity, victim-apathy, cant-endure, withdrawal, avoidance, help-reject, get-mute, tired, ◌.whole-body, ✘.support]
 
 ### Core & Open
 
-- **Healthy-Adult** – {{внутрішня опора, захист кордонів, присутність}}
-- **Happy-Child** – {{радість, легкість, гра, безпека}}
-- **Unknown-Part** – {{нова або неясна частина – розкрити в DayOne}}
+- **Healthy-Adult** – {{внутрішня опора, захист кордонів, присутність}} [awrs +2:+5] [flow +1:+3] [Calm, Self-Trust, Self-Compassion, Compassion, Gratitude, Trust, Humility, adaptive-reframe, find-support, proactive-action, conscious-pause, ✓.acceptance, ✓.physical, ✓.emotional, ✓.mental, ✓.energy]
+- **Happy-Child** – {{радість, легкість, гра, безпека}} [valn +2:+3] [PLAY, Joy, Amusement, Excitement, Wonder, Awe, Contentment, Love, Belonging, humor, sublimation, ✓.play/expression, ✓.warmth/closeness, ✓.comfort/ease]
+- **Unknown-Part** – {{нова або неясна частина – розкрити в DayOne}} [Confusion, unknown, emotional-lag, ◌.whole-body, get-mute, spontaneous-images, dream]
 
 
 
