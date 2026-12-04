@@ -2180,6 +2180,14 @@
             white-space: nowrap;
         }
 
+        .legend-prefix {
+            font-size: 11px;
+            color: var(--text-desc);
+            font-weight: 600;
+            font-style: normal;
+            opacity: 0.85;
+        }
+
         .legend-sym {
             color: var(--accent);
             font-weight: 800;
@@ -3068,24 +3076,60 @@ function renderInlineMarkdown(text) {
         commentDiv.className = `category-comment ${positionClass}`.trim();
 
         const hasPipes = text.includes('||');
-        const parts = (hasPipes ? text.split('||') : text.split(','))
+        let parts = (hasPipes ? text.split('||') : text.split(','))
             .map(p => p.trim())
             .filter(Boolean);
 
-        const symRegex = /^(?:\*{1,2})?([^\s\wа-яА-ЯіІїЇєЄґҐ(]+)(?:\*{1,2})?\s*(?:[-—–:]\s*)?(.*)$/;
-        const symbolPartsCount = parts.filter(p => symRegex.test(p)).length;
+        // Символи-модифікатори (виключаємо літери, цифри, пунктуацію та символи Markdown)
+        const SYM = '[^\\s\\wа-яА-ЯіІїЇєЄґҐ*_.,;:!?()\\[\\]{}"\'«»/\\\\\\-—–]';
+        const symFirstRegex = new RegExp('^\\*{0,2}(' + SYM + '+(?:\\s+' + SYM + '+)*)\\*{0,2}\\s*(?:[-—–:]\\s*)?(.+)$');
+        const symLastRegex = new RegExp('^(.+?)\\s*[-—–:]\\s*\\*{0,2}(' + SYM + '+(?:\\s+' + SYM + '+)*)\\*{0,2}$');
+
+        function parseLegendPart(rawPart) {
+            let clean = rawPart.trim();
+            // Знімаємо зовнішні **...**, якщо ними обгорнутий увесь пункт (напр. **✓ - hold**)
+            const outerBold = clean.match(/^\*\*((?:(?!\*\*).)+)\*\*$/);
+            if (outerBold) clean = outerBold[1].trim();
+
+            let m = clean.match(symFirstRegex);
+            if (m) {
+                return { order: 'sym-first', sym: m[1].trim(), lbl: m[2].trim().replace(/^\((.*)\)$/, '$1') };
+            }
+            m = clean.match(symLastRegex);
+            if (m) {
+                return { order: 'sym-last', sym: m[2].trim(), lbl: m[1].trim().replace(/^\((.*)\)$/, '$1') };
+            }
+            return null;
+        }
+
+        // Відокремлюємо спільний префікс перед першим пунктом (напр. "Рух енергії: **Outward**: ↗")
+        let prefixText = '';
+        if (parts.length > 0) {
+            const prefMatch = parts[0].match(/^([^:]+:)\s+(.+)$/);
+            if (prefMatch && parseLegendPart(prefMatch[2])) {
+                prefixText = prefMatch[1].trim();
+                parts[0] = prefMatch[2].trim();
+            }
+        }
+
+        const parsedParts = parts.map(p => ({ raw: p, parsed: parseLegendPart(p) }));
+        const symbolPartsCount = parsedParts.filter(x => x.parsed).length;
 
         if (hasPipes || (parts.length >= 2 && symbolPartsCount >= 2)) {
             commentDiv.classList.add('is-legend');
-            const itemsHtml = parts.map(part => {
-                const m = part.match(symRegex);
-                if (m && m[2]) {
-                    const sym = m[1].trim();
-                    let lbl = m[2].trim().replace(/^\((.*)\)$/, '$1');
-                    return `<span class="legend-item"><span class="legend-sym">${sym}</span><span class="legend-lbl">${renderInlineMarkdown(lbl)}</span></span>`;
+            let itemsHtml = '';
+            if (prefixText) {
+                itemsHtml += `<span class="legend-prefix">${renderInlineMarkdown(prefixText)}</span>`;
+            }
+            itemsHtml += parsedParts.map(({ raw, parsed }) => {
+                if (!parsed) {
+                    return `<span class="legend-item"><span class="legend-lbl">${renderInlineMarkdown(raw)}</span></span>`;
                 }
-                return `<span class="legend-item"><span class="legend-lbl">${renderInlineMarkdown(part)}</span></span>`;
+                const symSpan = `<span class="legend-sym">${parsed.sym}</span>`;
+                const lblSpan = `<span class="legend-lbl">${renderInlineMarkdown(parsed.lbl)}</span>`;
+                return `<span class="legend-item">${parsed.order === 'sym-first' ? symSpan + lblSpan : lblSpan + symSpan}</span>`;
             }).join('');
+
             commentDiv.innerHTML = `<div class="legend-list">${itemsHtml}</div>`;
         } else {
             commentDiv.innerHTML = renderInlineMarkdown(text);
