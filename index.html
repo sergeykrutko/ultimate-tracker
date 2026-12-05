@@ -664,7 +664,25 @@ function syncHistoryBackground() {
 
 
   function parseDatabase(text) {
-        const lines = text.split('\n');
+
+
+    
+        // Склеюємо багаторядкові блоки {{ ... }} в один рядок до основного парсингу
+        const normalizedText = text
+            .replace(/\r\n/g, '\n')
+            .replace(/(?:\n+[ \t]*)?\\?\{\\?\{([\s\S]*?)\\?\}\\?\}/g, (match, inner) => {
+                if (!match.includes('\n')) return match;
+                const packed = inner
+                    .trim()
+                    .split('\n')
+                    .map(l => l.trim())
+                    .filter(Boolean)
+                    .join(' ||BR|| ');
+                const prefix = match.startsWith('\n') ? ' ' : '';
+                return `${prefix}{{${packed}}}`;
+            });
+
+        const lines = normalizedText.split('\n');
         const blocks = [];
         let currentCat = null;
         let quoteBuffer = [];
@@ -885,11 +903,24 @@ function syncHistoryBackground() {
 
 function renderInlineMarkdown(text) {
         if (!text) return "";
-        return text
+        let html = text
             // Спочатку шукаємо подвійні зірочки для ЖИРНОГО шрифту
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
             // Потім одинарні зірочки для КУРСИВУ
             .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+        if (html.includes('||BR||')) {
+            html = html
+                .split(/\s*\|\|BR\|\|\s*/)
+                .map(line => {
+                    if (/^[-–—•]\s+/.test(line)) {
+                        return `<div class="proto-bullet">${line.replace(/^[-–—•]\s+/, '• ')}</div>`;
+                    }
+                    return `<div class="proto-line">${line}</div>`;
+                })
+                .join('');
+        }
+        return html;
     }
 
 
