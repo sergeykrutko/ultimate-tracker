@@ -2212,6 +2212,150 @@
             display: none !important;
         }
 
+
+
+        /* =========================================================
+           🎯 БЛОКИ РЕКОМЕНДАЦІЙ (Світла і приглушена темна тема)
+           ========================================================= */
+        .rec-box {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            grid-column: 1 / -1;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            overflow: visible !important;
+        }
+        .rec-box:has(.option-info.open) {
+            z-index: 80 !important;
+        }
+        .rec-box-title {
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .rec-box-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Теплий блок: 🎯 Ідеально для зараз */
+        .rec-box-warm {
+            background: #fff9f0;
+            border: 1px solid #e5c9a8;
+            box-shadow: 0 4px 12px rgba(212, 119, 36, 0.06);
+        }
+        .rec-box-warm .rec-box-title { color: #c96f1d; }
+
+        [data-theme="dark"] .rec-box-warm {
+            background: rgba(229, 159, 73, 0.06);
+            border-color: rgba(229, 159, 73, 0.22);
+            box-shadow: none;
+        }
+        [data-theme="dark"] .rec-box-warm .rec-box-title { color: #e5a960; }
+
+        /* Фіолетовий блок: 💡 Можливо, зараз активні */
+        .rec-box-parts {
+            background: rgba(112, 90, 158, 0.05);
+            border: 1px solid rgba(112, 90, 158, 0.18);
+            box-shadow: 0 4px 12px rgba(112, 90, 158, 0.03);
+        }
+        .rec-box-parts .rec-box-title { color: #705a9e; }
+
+        [data-theme="dark"] .rec-box-parts {
+            background: rgba(142, 124, 195, 0.07);
+            border-color: rgba(142, 124, 195, 0.25);
+            box-shadow: none;
+        }
+        [data-theme="dark"] .rec-box-parts .rec-box-title { color: #b7a6e0; }
+
+        /* Сама кнопка всередині блоку рекомендацій */
+        .rec-chip {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 6px 5px 11px;
+            border-radius: 14px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        .rec-chip:has(.option-info.open) {
+            z-index: 90 !important;
+        }
+        .rec-chip-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.2;
+        }
+        .rec-chip .unified-menu-btn {
+            font-size: 14px;
+            font-weight: 900;
+            opacity: 0.65;
+            padding: 2px 5px;
+            line-height: 1;
+            color: inherit;
+            cursor: pointer;
+            transition: opacity 0.2s, color 0.2s;
+        }
+        .rec-chip .unified-menu-btn:hover { opacity: 1; }
+
+        /* Кольори кнопок (теплий блок) */
+        .rec-chip.variant-warm {
+            background: rgba(212, 119, 36, 0.12);
+            border: 1px solid rgba(212, 119, 36, 0.35);
+            color: #9c5312;
+        }
+        [data-theme="dark"] .rec-chip.variant-warm {
+            background: rgba(229, 159, 73, 0.12);
+            border-color: rgba(229, 159, 73, 0.32);
+            color: #ecc896;
+        }
+
+        /* Кольори кнопок (блок частин) */
+        .rec-chip.variant-parts {
+            background: rgba(112, 90, 158, 0.1);
+            border: 1px solid rgba(112, 90, 158, 0.3);
+            color: #533f7d;
+        }
+        [data-theme="dark"] .rec-chip.variant-parts {
+            background: rgba(142, 124, 195, 0.14);
+            border-color: rgba(142, 124, 195, 0.35);
+            color: #d3c6f2;
+        }
+
+        /* Активний (обраний) стан кнопки */
+        .rec-chip.active {
+            background: var(--accent-light) !important;
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+        }
+
+        /* Гарантуємо, що опис у попапі показується в усіх 3 режимах (Хмарка / Сітка / Список) */
+        #app-container .rec-chip .option-info {
+            text-align: left;
+            font-weight: 400;
+            color: var(--text-desc);
+        }
+        #app-container .rec-chip .option-info .info-popup-desc {
+            display: block !important;
+        }
+        #app-container.search-compact-mode .rec-box {
+            display: none !important;
+        }
+
         
     </style>
 </head>
@@ -3778,7 +3922,204 @@ selectedItems[stateId] = {
 
 
 
+function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
+        const itemId = `${category}|${itemName}`;
+        const isSelected = !!selectedItems[itemId];
+        const itemData = (blockData && Array.isArray(blockData.items))
+            ? (blockData.items.find(i => i.type === 'item' && i.name === itemName) || {})
+            : {};
 
+        const chip = document.createElement('div');
+        chip.className = `rec-chip variant-${variant} ${isSelected ? 'active' : ''}`;
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'rec-chip-label';
+        labelSpan.innerHTML = `${renderInlineMarkdown(String(itemName))}${extraHtml}`;
+
+        const menuIcon = document.createElement('span');
+        menuIcon.className = 'unified-menu-btn';
+        menuIcon.innerHTML = '⋮';
+
+        chip.appendChild(labelSpan);
+        chip.appendChild(menuIcon);
+
+        chip.onclick = (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.option-info.open, .scale-info-block.open').forEach(el => {
+                el.classList.remove('open');
+                const icon = el.parentElement.querySelector('.unified-menu-btn');
+                if (icon) { icon.style.opacity = '0.6'; icon.style.color = ''; }
+            });
+            if (selectedItems[itemId]) {
+                delete selectedItems[itemId];
+            } else {
+                selectedItems[itemId] = {
+                    category: category,
+                    name: itemName,
+                    parent: itemData.parent || null,
+                    scale: null,
+                    mods: []
+                };
+            }
+            if (typeof haptic === 'function') haptic();
+            saveAndRender();
+        };
+
+        // Повноцінне спливаюче вікно (опис, інфо, модифікатори, шкала, Sync with, коментар)
+        const popupDiv = document.createElement('div');
+        popupDiv.className = 'option-info';
+        popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 25vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;';
+        popupDiv.onclick = (e) => e.stopPropagation();
+
+        let hasTop = false;
+
+        if (itemData.desc || itemData.info) {
+            const infoSection = document.createElement('div');
+            infoSection.style.marginBottom = '8px';
+            infoSection.innerHTML = `
+                ${itemData.desc ? `<div class="info-popup-desc" style="margin-bottom: ${itemData.info ? '4px' : '0'}; font-style: normal; line-height: 1.3; color: var(--text-main); font-weight: 500; font-size: 11.5px;">${renderInlineMarkdown(itemData.desc)}</div>` : ''}
+                ${itemData.info ? `<div class="info-popup-ext" style="font-style: normal; font-size: 11px; color: var(--text-desc); line-height: 1.3;">${renderInlineMarkdown(itemData.info)}</div>` : ''}
+            `;
+            popupDiv.appendChild(infoSection);
+            hasTop = true;
+        }
+
+        const scaleSection = document.createElement('div');
+        scaleSection.style.marginBottom = '8px';
+
+        if (itemData.mods && itemData.mods.length > 0) {
+            const modsRow = document.createElement('div');
+            modsRow.className = 'mods-row';
+            modsRow.style.marginBottom = '6px';
+            itemData.mods.forEach(modVal => {
+                const modBtn = document.createElement('div');
+                const isActive = isSelected && selectedItems[itemId].mods && selectedItems[itemId].mods.includes(modVal);
+                modBtn.className = `mod-btn ${isActive ? 'selected' : ''}`;
+                modBtn.innerText = modVal;
+                modBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleMod(itemId, category, itemName, modVal, itemData.parent);
+                };
+                modsRow.appendChild(modBtn);
+            });
+            scaleSection.appendChild(modsRow);
+        }
+
+        const scaleRow = document.createElement('div');
+        scaleRow.className = 'scale-row';
+        const tagsToUse = (blockData && blockData.tags) ? blockData.tags : [1, 2, 3, 4, 5];
+        const currentScale = isSelected ? selectedItems[itemId].scale : null;
+
+        tagsToUse.forEach(tagVal => {
+            const scaleBtn = document.createElement('div');
+            scaleBtn.className = `scale-btn ${currentScale === String(tagVal) ? 'selected' : ''}`;
+            if (isNaN(tagVal)) scaleBtn.classList.add('text-tag');
+            scaleBtn.innerText = tagVal;
+            scaleBtn.onclick = (e) => {
+                e.stopPropagation();
+                setScale(itemId, category, itemName, String(tagVal), itemData.parent);
+            };
+            scaleRow.appendChild(scaleBtn);
+        });
+        scaleSection.appendChild(scaleRow);
+        popupDiv.appendChild(scaleSection);
+        hasTop = true;
+
+        if (typeof buildSyncLinksHtml === 'function') {
+            const linksHtml = buildSyncLinksHtml(itemName);
+            if (linksHtml) {
+                const synSection = document.createElement('div');
+                synSection.style.marginBottom = '8px';
+                synSection.style.borderTop = '1px dashed var(--border)';
+                synSection.style.paddingTop = '8px';
+                synSection.innerHTML = linksHtml;
+                popupDiv.appendChild(synSection);
+            }
+        }
+
+        const currentNote = (selectedItems[itemId] && selectedItems[itemId].note) ? selectedItems[itemId].note : "";
+        const unifiedNoteWrap = document.createElement('div');
+        unifiedNoteWrap.style.cssText = `display:block; width:100%; border-top: ${hasTop ? '1px dashed var(--border)' : 'none'}; padding-top: ${hasTop ? '8px' : '0'};`;
+
+        const isSaved = currentNote.trim() !== '';
+        unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
+
+        const noteInput = unifiedNoteWrap.querySelector('input');
+        noteInput.value = currentNote;
+        noteInput.onclick = (e) => e.stopPropagation();
+        noteInput.onfocus = () => {
+            noteInput.style.opacity = '1';
+            noteInput.style.borderBottom = '1px solid var(--accent)';
+        };
+        noteInput.onblur = (e) => {
+            const val = e.target.value.trim();
+            noteInput.style.opacity = val ? '1' : '0.5';
+            noteInput.style.borderBottom = val ? '1px solid var(--accent)' : '1px solid transparent';
+            if (selectedItems[itemId]) {
+                selectedItems[itemId].note = val;
+                saveData();
+                setTimeout(() => { updateReport(); saveAndRender(); }, 100);
+            }
+        };
+        noteInput.oninput = (e) => {
+            if (!selectedItems[itemId]) {
+                selectedItems[itemId] = { category: category, name: itemName, parent: itemData.parent || null, scale: null, mods: [] };
+                chip.classList.add('active');
+            }
+            selectedItems[itemId].note = e.target.value;
+            saveData();
+            updateReport();
+        };
+
+        popupDiv.appendChild(unifiedNoteWrap);
+        chip.appendChild(popupDiv);
+
+        const menuId = `rec_${itemId}`;
+
+        function positionPopup() {
+            popupDiv.style.setProperty('left', '0', 'important');
+            popupDiv.style.setProperty('right', 'auto', 'important');
+            requestAnimationFrame(() => {
+                const rect = popupDiv.getBoundingClientRect();
+                const containerRect = document.getElementById('app-container').getBoundingClientRect();
+                if (rect.right > containerRect.right - 10 || rect.right > window.innerWidth - 10) {
+                    popupDiv.style.setProperty('left', 'auto', 'important');
+                    popupDiv.style.setProperty('right', '0', 'important');
+                }
+            });
+        }
+
+        if (window.activeUnifiedMenuId === menuId) {
+            popupDiv.classList.add('open');
+            menuIcon.style.opacity = '1';
+            menuIcon.style.color = 'var(--accent)';
+            positionPopup();
+        }
+
+        menuIcon.onclick = (e) => {
+            e.stopPropagation();
+            const isOpen = popupDiv.classList.contains('open');
+            document.querySelectorAll('.option-info.open, .scale-info-block.open').forEach(el => {
+                el.classList.remove('open');
+                const icon = el.parentElement.querySelector('.unified-menu-btn');
+                if (icon) { icon.style.opacity = '0.6'; icon.style.color = ''; }
+            });
+
+            if (isOpen) {
+                window.activeUnifiedMenuId = null;
+                menuIcon.style.opacity = '0.6';
+                menuIcon.style.color = '';
+            } else {
+                window.activeUnifiedMenuId = menuId;
+                popupDiv.classList.add('open');
+                menuIcon.style.opacity = '1';
+                menuIcon.style.color = 'var(--accent)';
+                positionPopup();
+            }
+        };
+
+        return chip;
+    }
 
 
 
@@ -4354,70 +4695,37 @@ if (category === 'Inbox') {
 
 
 
-            // 🟢 МАГІЯ: ХМАРКА ІДЕАЛЬНИХ ЗБІГІВ (Топ-5 практик)
+            // 🟢 МАГІЯ: ХМАРКА ІДЕАЛЬНИХ ЗБІГІВ (Топ-5 практик / Now)
             if (isSmartCat && isFilteringActive && currentTopItems.length > 0) {
                 const topMatchesWrap = document.createElement('div');
-                topMatchesWrap.style.cssText = 'padding: 10px 12px; background: #fff6e5; border-radius: 12px; border: 1px solid #d8b88e; margin-bottom: 8px; grid-column: 1 / -1; width: 100%; box-sizing: border-box; box-shadow: 0 4px 12px rgba(212, 119, 36, 0.08);';
-                topMatchesWrap.innerHTML = `<div style="font-size: 11px; font-weight: 800; color: #d47724; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">🎯 Ідеально для зараз</div>`;
+                topMatchesWrap.className = 'rec-box rec-box-warm';
+                topMatchesWrap.innerHTML = `<div class="rec-box-title">🎯 Ідеально для зараз</div>`;
 
                 const tagsCloud = document.createElement('div');
-                tagsCloud.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px;';
+                tagsCloud.className = 'rec-box-cloud';
 
                 currentTopItems.slice(0, 5).forEach(pName => {
-                    const itemId = `${category}|${pName}`;
-                    const isSelected = !!selectedItems[itemId];
-                    
-                    let tag = document.createElement('div');
-                    tag.className = 'custom-tag';
-                    tag.style.cssText = isSelected
-                        ? 'background: var(--accent); font-size: 11px; padding: 6px 12px; border-radius: 16px; box-shadow: 0 2px 6px rgba(72,94,80,0.2); transition: all 0.2s;'
-                        : 'background: #d47724; font-size: 11px; padding: 6px 12px; border-radius: 16px; box-shadow: 0 2px 6px rgba(212,119,36,0.2); transition: all 0.2s; cursor: pointer;';
-                    tag.innerHTML = renderInlineMarkdown(pName);
-
-                    tag.onclick = (e) => {
-                        e.stopPropagation();
-                        if (selectedItems[itemId]) delete selectedItems[itemId];
-                        else selectedItems[itemId] = { category: category, name: pName, parent: null, scale: null, mods: [] };
-                        saveAndRender();
-                    };
-                    tagsCloud.appendChild(tag);
+                    tagsCloud.appendChild(buildRecChip(category, blockData, pName, 'warm'));
                 });
 
                 topMatchesWrap.appendChild(tagsCloud);
                 currentGrid.appendChild(topMatchesWrap);
             }
 
-
-            // 🎭 МАГІЯ: ХМАРКА АКТИВНИХ ЧАСТИН (АВТОМАТИЧНО ДЛЯ БУДЬ-ЯКОЇ КАТЕГОРІЇ)
+            // 🎭 МАГІЯ: ХМАРКА АКТИВНИХ ЧАСТИН (Parts)
             let activePartsForThisCat = highlyActiveParts.filter(p => p.category === category);
             if (activePartsForThisCat.length > 0) {
                 const partsCloudWrap = document.createElement('div');
-                partsCloudWrap.style.cssText = 'padding: 10px 12px; background: rgba(112, 90, 158, 0.05); border-radius: 12px; border: 1px solid rgba(112, 90, 158, 0.15); margin-bottom: 8px; grid-column: 1 / -1; width: 100%; box-sizing: border-box; box-shadow: 0 4px 12px rgba(112, 90, 158, 0.03);';
-                partsCloudWrap.innerHTML = `<div style="font-size: 11px; font-weight: 800; color: #705a9e; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">💡 Можливо, зараз активні:</div>`;
+                partsCloudWrap.className = 'rec-box rec-box-parts';
+                partsCloudWrap.innerHTML = `<div class="rec-box-title">💡 Можливо, зараз активні:</div>`;
 
                 const pTagsCloud = document.createElement('div');
-                pTagsCloud.style.cssText = 'display: flex; flex-wrap: wrap; gap: 6px;';
+                pTagsCloud.className = 'rec-box-cloud';
 
                 activePartsForThisCat.slice(0, 4).forEach(part => {
-                    const itemId = `${category}|${part.name}`;
-                    const isSelected = !!selectedItems[itemId];
-                    
-                    let tag = document.createElement('div');
-                    tag.className = 'custom-tag';
-                    tag.style.cssText = isSelected
-                        ? 'background: var(--accent); font-size: 11px; padding: 6px 12px; border-radius: 16px; box-shadow: 0 2px 6px rgba(72,94,80,0.2); transition: all 0.2s;'
-                        : `background: ${part.score >= 60 ? '#705a9e' : 'rgba(112, 90, 158, 0.6)'}; font-size: 11px; padding: 6px 12px; border-radius: 16px; color: white; transition: all 0.2s; cursor: pointer; display: flex; align-items: center; gap: 6px;`;
-                    
-                    let intensityDots = '•'.repeat(Math.ceil(part.score / 30));
-                    tag.innerHTML = `${renderInlineMarkdown(String(part.name))} <span style="opacity: 0.7; font-size: 12px; letter-spacing: 1px;">${intensityDots}</span>`;
-
-                    tag.onclick = (e) => {
-                        e.stopPropagation();
-                        if (selectedItems[itemId]) delete selectedItems[itemId];
-                        else selectedItems[itemId] = { category: category, name: part.name, parent: null, scale: null, mods: [] };
-                        saveAndRender();
-                    };
-                    pTagsCloud.appendChild(tag);
+                    const intensityDots = '•'.repeat(Math.ceil(part.score / 30));
+                    const dotsHtml = `<span style="opacity: 0.65; font-size: 11px; letter-spacing: 1px;">${intensityDots}</span>`;
+                    pTagsCloud.appendChild(buildRecChip(category, blockData, part.name, 'parts', dotsHtml));
                 });
 
                 partsCloudWrap.appendChild(pTagsCloud);
@@ -4425,17 +4733,8 @@ if (category === 'Inbox') {
             }
 
 
-
-
-
-
-
-
             containerWrap.appendChild(currentGrid);
-
             let subheaderWraps = [];
-
-
 
             blockData.items.forEach((item, idx) => {
                 if (item.type === 'comment') {
