@@ -4584,27 +4584,28 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 if (!catStr.includes('practice') && !catStr.includes('практик') && !catStr.includes('part') && !catStr.includes('presence') && catStr !== 'now') {
                         let n = String(i.name).toLowerCase().replace(/["']/g, '').trim();
                         if (n) {
-                        // Якщо у картки є обрані модифікатори
-                        if (i.mods && i.mods.length > 0) {
-                            i.mods.forEach(mod => {
-                                globalRawTriggers.push(`${mod}.${n}`.toLowerCase());
-                            });
-                        } else {
-                            // Якщо модифікаторів немає - пушимо чисту назву
-                            globalRawTriggers.push(n);
-                        }
-                    }
-                        
-                        let block = parsedBlocks.find(b => b.title === i.category);
-                        if (block && Array.isArray(block.items)) {
-                            let itemData = block.items.find(item => item.name === i.name);
-                            if (itemData && Array.isArray(itemData.triggers)) {
-                                itemData.triggers.forEach(t => {
-                                    let tStr = String(t).toLowerCase().replace(/[\*\"']/g, '').trim();
-                                    if (tStr) globalRawTriggers.push(tStr);
-                                });
-                            }
-                        }
+    // Витягуємо чисте слово без початкового емодзі (щоб "🎥 filming" знаходило тег [filming])
+    const cleanWord = n.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0E\uFE0F\u200D\s\-:\u2013\u2014]+/u, '').trim();
+
+    if (i.mods && i.mods.length > 0) {
+        i.mods.forEach(mod => {
+            globalRawTriggers.push(`${mod}.${n}`.toLowerCase());
+            // Для body передаємо й сам символ відчуття (⚡, 🌀 тощо), щоб спрацьовували теги типу [⚡]
+            if (catStr.includes('body')) {
+                globalRawTriggers.push(mod);
+                const plainMod = String(mod).replace(/[\uFE0E\uFE0F]/g, '').trim();
+                if (plainMod && plainMod !== mod) globalRawTriggers.push(plainMod);
+            }
+        });
+        if (!catStr.includes('need') && !catStr.includes('boundar')) {
+            globalRawTriggers.push(n);
+            if (cleanWord.length > 2 && cleanWord !== n) globalRawTriggers.push(cleanWord);
+        }
+    } else {
+        globalRawTriggers.push(n);
+        if (cleanWord.length > 2 && cleanWord !== n) globalRawTriggers.push(cleanWord);
+    }
+}
                     }
                 }
             });
