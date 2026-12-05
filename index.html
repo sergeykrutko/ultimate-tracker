@@ -2356,6 +2356,259 @@
             display: none !important;
         }
 
+
+
+
+       /* =========================================================
+           ✨ СУЧАСНИЙ ТАКТИЛЬНИЙ ПОПАП КАРТКИ (⋮)
+           ========================================================= */
+        #app-container .grid-unified .option-info,
+        #app-container .grid-unified .option-info.open,
+        #app-container .option-info.open {
+            width: 232px !important;
+            min-width: 232px !important;
+            max-width: min(232px, calc(100vw - 32px)) !important;
+            box-sizing: border-box !important;
+        }
+
+        #app-container .option-info.open {
+            padding: 12px !important;
+            border-radius: 16px !important;
+            border: 1px solid var(--border) !important;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+        }
+        [data-theme="dark"] #app-container .option-info.open {
+            border-color: rgba(163, 191, 168, 0.25) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        /* 1. Типографіка опису */
+        .popup-info-card {
+            padding: 1px 0 2px 10px;
+            margin-bottom: 10px;
+            border-left: 2.5px solid var(--accent);
+            text-align: left;
+        }
+        .popup-desc-lead {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+        .popup-desc-body {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 400;
+            color: var(--text-desc);
+            line-height: 1.45;
+        }
+        .popup-desc-main.is-clamped {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .popup-more-btn {
+            background: none;
+            border: none;
+            padding: 4px 0 0 0;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--accent);
+            cursor: pointer;
+            opacity: 0.85;
+        }
+        .popup-more-btn:hover { opacity: 1; }
+        .popup-desc-ext {
+            display: none;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border);
+            font-size: 11px;
+            color: var(--text-desc);
+            line-height: 1.45;
+        }
+        .popup-desc-ext.open { display: block; }
+
+        /* 2. Модифікатори: сітка іконок */
+        #app-container .option-info .mods-row {
+            display: grid !important;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 5px !important;
+            margin-bottom: 8px !important;
+        }
+        #app-container .option-info .mods-row:has(> :nth-child(6)) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(3, 1fr);
+        }
+        #app-container .option-info .mods-row:has(> :nth-child(7)) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(4, 1fr);
+        }
+        #app-container .option-info .mods-row:has(> :nth-child(9)) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        #app-container .option-info .mod-btn {
+            flex: none !important;
+            height: 32px;
+            padding: 0 4px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-color);
+            border: 1.5px solid transparent !important;
+            border-radius: 9px !important;
+            font-size: 14px !important;
+            line-height: 1;
+            color: var(--text-main);
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        [data-theme="dark"] #app-container .option-info .mod-btn {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        #app-container .option-info .mod-btn:active {
+            transform: scale(0.92);
+        }
+        #app-container .option-info .mod-btn.selected {
+            background: var(--accent-light) !important;
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+            box-shadow: 0 2px 6px rgba(72, 94, 80, 0.12);
+        }
+
+        /* 3. Модифікатори: режим підписів (?) – рівне заповнення на всю ширину */
+        #app-container .option-info .mods-row.is-labeled {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 4px !important;
+            margin-bottom: 8px !important;
+        }
+        #app-container .option-info .mods-row.is-labeled .mod-btn {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            height: auto !important;
+            min-height: 26px !important;
+            padding: 4px 8px !important;
+            gap: 5px;
+            max-width: 100%;
+            text-transform: none !important;
+            justify-content: center;
+        }
+        #app-container .option-info .mods-row.is-labeled .mod-btn:has(.mod-btn-lbl) {
+            justify-content: flex-start;
+        }
+        .mod-btn-sym {
+            font-size: 13px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .mod-btn-lbl {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--text-desc);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .mod-btn-lbl.is-long {
+            white-space: normal;
+            text-align: left;
+        }
+        #app-container .option-info .mod-btn.selected .mod-btn-lbl {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* 4. Шкала 1–5 + кнопка ? в один рядок */
+        .scale-bar-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+            width: 100%;
+        }
+        .scale-bar-wrap .scale-row {
+            flex: 1;
+            width: auto !important;
+        }
+        #app-container .option-info .scale-row {
+            display: flex !important;
+            gap: 3px !important;
+            padding: 3px !important;
+            background: var(--bg-color) !important;
+            border: none !important;
+            border-radius: 10px !important;
+            overflow: visible !important;
+        }
+        [data-theme="dark"] #app-container .option-info .scale-row {
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        #app-container .option-info .scale-btn {
+            height: 28px !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 7px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            color: var(--text-desc);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        #app-container .option-info .scale-btn.selected {
+            background: var(--accent) !important;
+            color: var(--card-bg) !important;
+            transform: none !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+        }
+        .scale-bar-wrap .mods-help-btn {
+            flex-shrink: 0;
+            width: 34px;
+            border-radius: 10px;
+            border: 1.5px solid transparent;
+            background: var(--bg-color);
+            color: var(--text-desc);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.15s ease;
+        }
+        [data-theme="dark"] .scale-bar-wrap .mods-help-btn {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .scale-bar-wrap .mods-help-btn.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* 5. Поле коментаря */
+        #app-container .option-info > div:has(> input[placeholder="Comment..."]) {
+            border-top: none !important;
+            padding-top: 0 !important;
+            margin-top: 8px !important;
+        }
+        #app-container .option-info input[placeholder="Comment..."] {
+            background: var(--bg-color) !important;
+            border: 1px solid transparent !important;
+            border-radius: 9px !important;
+            padding: 7px 10px !important;
+            font-size: 12px !important;
+            opacity: 1 !important;
+        }
+        [data-theme="dark"] #app-container .option-info input[placeholder="Comment..."] {
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        #app-container .option-info input[placeholder="Comment..."]:focus {
+            background: var(--card-bg) !important;
+            border-color: var(--accent) !important;
+        }
+
         
     </style>
 </head>
@@ -3922,6 +4175,227 @@ selectedItems[stateId] = {
 
 
 
+    function normModSym(s) {
+        return String(s || '').replace(/[\uFE0E\uFE0F\s]/g, '').trim();
+    }
+
+    function parseLegendEntries(text) {
+        if (!text) return [];
+        let parts;
+        if (text.includes('||')) parts = text.split('||');
+        else if (text.includes('|')) parts = text.split('|');
+        else parts = text.split(/,(?![^(]*\))/);
+
+        parts = parts.map(p => p.trim()).filter(Boolean);
+
+        const SYM = '[^\\s\\wа-яА-ЯіІїЇєЄґҐ*_.,;:!?()\\[\\]{}"\'«»/\\\\\\-—–]';
+        const symFirstRegex = new RegExp('^\\*{0,2}(' + SYM + '+(?:\\s+' + SYM + '+)*)\\*{0,2}\\s*(?:[-—–:]\\s*)?(.+)$');
+        const symLastRegex = new RegExp('^(.+?)\\s*[-—–:]\\s*\\*{0,2}(' + SYM + '+(?:\\s+' + SYM + '+)*)\\*{0,2}$');
+
+        function parseOne(raw) {
+            let clean = raw.trim();
+            const outerBold = clean.match(/^\*\*((?:(?!\*\*).)+)\*\*$/);
+            if (outerBold) clean = outerBold[1].trim();
+
+            let m = clean.match(symFirstRegex);
+         if (m) return { sym: m[1].trim(), lbl: m[2].trim().replace(/^\((.*)\)$/, '$1').replace(/\*/g, '').trim() };
+
+         m = clean.match(symLastRegex);
+         if (m) return { sym: m[2].trim(), lbl: m[1].trim().replace(/^\((.*)\)$/, '$1').replace(/\*/g, '').trim() };
+
+            return null;
+        }
+
+        if (parts.length > 0) {
+            const prefMatch = parts[0].match(/^([^:]+:)\s+(.+)$/);
+            if (prefMatch && parseOne(prefMatch[2])) {
+                parts[0] = prefMatch[2].trim();
+            }
+        }
+
+        return parts.map(parseOne).filter(Boolean);
+    }
+
+    function getModsLegendMap(blockData, mods) {
+        const map = {};
+        if (!blockData || !Array.isArray(blockData.items) || !mods || mods.length === 0) return map;
+
+        const normMods = mods.map(normModSym);
+        let bestEntries = [];
+        let bestScore = 0;
+
+        blockData.items.forEach(entry => {
+            if (entry.type !== 'comment' || !entry.text) return;
+            const parsed = parseLegendEntries(entry.text);
+            if (parsed.length === 0) return;
+
+            let score = 0;
+            parsed.forEach(p => {
+                const tokens = p.sym.split(/\s+/).map(normModSym).filter(Boolean);
+                const fullNorm = normModSym(p.sym);
+                if (normMods.includes(fullNorm) || tokens.some(t => normMods.includes(t))) score++;
+            });
+
+            if (score > bestScore) {
+                bestScore = score;
+                bestEntries = parsed;
+            }
+        });
+
+        bestEntries.forEach(p => {
+            const tokens = p.sym.split(/\s+/).map(normModSym).filter(Boolean);
+            const fullNorm = normModSym(p.sym);
+            mods.forEach(m => {
+                const nm = normModSym(m);
+                if (fullNorm === nm || tokens.includes(nm)) {
+                    map[m] = p.lbl;
+                }
+            });
+        });
+
+        return map;
+    }
+
+    function buildModsAndScaleSection(blockData, itemId, category, itemName, itemParent, itemMods, tagsToUse, currentScale) {
+        const scaleSection = document.createElement('div');
+        scaleSection.style.marginBottom = '8px';
+
+        const isSelected = !!selectedItems[itemId];
+        const hasMods = Array.isArray(itemMods) && itemMods.length > 0;
+        const legendMap = hasMods ? getModsLegendMap(blockData, itemMods) : {};
+        const hasLegend = Object.keys(legendMap).length > 0;
+
+        let modsRow = null;
+
+        function renderModsContent() {
+            if (!modsRow) return;
+            const showLabels = hasLegend && !!window.isModsLegendOpen;
+            modsRow.className = `mods-row${showLabels ? ' is-labeled' : ''}`;
+            modsRow.innerHTML = '';
+
+            itemMods.forEach(modVal => {
+                const modBtn = document.createElement('div');
+                const isActive = isSelected && selectedItems[itemId].mods && selectedItems[itemId].mods.includes(modVal);
+                modBtn.className = `mod-btn ${isActive ? 'selected' : ''}`;
+                const lbl = legendMap[modVal] || '';
+
+                if (showLabels && lbl) {
+                    const isLong = lbl.length > 22;
+                    modBtn.innerHTML = `<span class="mod-btn-sym">${modVal}</span><span class="mod-btn-lbl${isLong ? ' is-long' : ''}">${renderInlineMarkdown(lbl)}</span>`;
+                } else {
+                    modBtn.innerText = modVal;
+                }
+
+                if (lbl) modBtn.title = lbl;
+                modBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleMod(itemId, category, itemName, modVal, itemParent);
+                };
+                modsRow.appendChild(modBtn);
+            });
+        }
+
+        if (hasMods) {
+            modsRow = document.createElement('div');
+            renderModsContent();
+            scaleSection.appendChild(modsRow);
+        }
+
+        const scaleBarWrap = document.createElement('div');
+        scaleBarWrap.className = 'scale-bar-wrap';
+
+        const scaleRow = document.createElement('div');
+        scaleRow.className = 'scale-row';
+        tagsToUse.forEach(tagVal => {
+            const scaleBtn = document.createElement('div');
+            scaleBtn.className = `scale-btn ${currentScale === String(tagVal) ? 'selected' : ''}`;
+            if (isNaN(tagVal)) scaleBtn.classList.add('text-tag');
+            scaleBtn.innerText = tagVal;
+            scaleBtn.onclick = (e) => {
+                e.stopPropagation();
+                setScale(itemId, category, itemName, String(tagVal), itemParent);
+            };
+            scaleRow.appendChild(scaleBtn);
+        });
+        scaleBarWrap.appendChild(scaleRow);
+
+        if (hasLegend) {
+            const helpBtn = document.createElement('button');
+            helpBtn.type = 'button';
+            helpBtn.className = `mods-help-btn ${window.isModsLegendOpen ? 'active' : ''}`;
+            helpBtn.title = 'Показати підписи';
+            helpBtn.innerText = '?';
+            helpBtn.onclick = (e) => {
+                e.stopPropagation();
+                window.isModsLegendOpen = !window.isModsLegendOpen;
+                helpBtn.classList.toggle('active', window.isModsLegendOpen);
+                renderModsContent();
+            };
+            scaleBarWrap.appendChild(helpBtn);
+        }
+
+        scaleSection.appendChild(scaleBarWrap);
+        return scaleSection;
+    }
+
+    function formatDescWithLead(text) {
+        if (!text) return '';
+        const colonIdx = text.indexOf(':');
+        if (colonIdx > 0 && colonIdx <= 45 && !text.slice(0, colonIdx).includes('http')) {
+            const lead = text.slice(0, colonIdx).trim();
+            const body = text.slice(colonIdx + 1).trim();
+            if (body) {
+                return `<span class="popup-desc-lead">${renderInlineMarkdown(lead)}</span><span class="popup-desc-body">${renderInlineMarkdown(body)}</span>`;
+            }
+        }
+        return `<span class="popup-desc-body">${renderInlineMarkdown(text)}</span>`;
+    }
+
+    function buildPopupInfoSection(desc, info) {
+        if (!desc && !info) return null;
+
+        const wrap = document.createElement('div');
+        wrap.className = 'popup-info-card';
+
+        if (desc && info) {
+            wrap.innerHTML = `
+                <div class="popup-desc-main">${formatDescWithLead(desc)}</div>
+                <button type="button" class="popup-more-btn">Детальніше ▾</button>
+                <div class="popup-desc-ext">${renderInlineMarkdown(info)}</div>
+            `;
+            const moreBtn = wrap.querySelector('.popup-more-btn');
+            const extDiv = wrap.querySelector('.popup-desc-ext');
+            moreBtn.onclick = (e) => {
+                e.stopPropagation();
+                const isOpen = extDiv.classList.toggle('open');
+                moreBtn.innerText = isOpen ? 'Згорнути ▴' : 'Детальніше ▾';
+            };
+            return wrap;
+        }
+
+        const singleText = desc || info;
+        if (singleText.length > 180) {
+            wrap.innerHTML = `
+                <div class="popup-desc-main is-clamped">${formatDescWithLead(singleText)}</div>
+                <button type="button" class="popup-more-btn">Читати повністю ▾</button>
+            `;
+            const mainDiv = wrap.querySelector('.popup-desc-main');
+            const moreBtn = wrap.querySelector('.popup-more-btn');
+            moreBtn.onclick = (e) => {
+                e.stopPropagation();
+                const expanded = !mainDiv.classList.toggle('is-clamped');
+                moreBtn.innerText = expanded ? 'Згорнути ▴' : 'Читати повністю ▾';
+            };
+        } else {
+            wrap.innerHTML = `<div class="popup-desc-main">${formatDescWithLead(singleText)}</div>`;
+        }
+
+        return wrap;
+    }
+
+
+
+
 function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
         const itemId = `${category}|${itemName}`;
         const isSelected = !!selectedItems[itemId];
@@ -3968,60 +4442,20 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
         // Повноцінне спливаюче вікно (опис, інфо, модифікатори, шкала, Sync with, коментар)
         const popupDiv = document.createElement('div');
         popupDiv.className = 'option-info';
-        popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 25vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;';
+        popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 55vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;';
         popupDiv.onclick = (e) => e.stopPropagation();
 
         let hasTop = false;
 
-        if (itemData.desc || itemData.info) {
-            const infoSection = document.createElement('div');
-            infoSection.style.marginBottom = '8px';
-            infoSection.innerHTML = `
-                ${itemData.desc ? `<div class="info-popup-desc" style="margin-bottom: ${itemData.info ? '4px' : '0'}; font-style: normal; line-height: 1.3; color: var(--text-main); font-weight: 500; font-size: 11.5px;">${renderInlineMarkdown(itemData.desc)}</div>` : ''}
-                ${itemData.info ? `<div class="info-popup-ext" style="font-style: normal; font-size: 11px; color: var(--text-desc); line-height: 1.3;">${renderInlineMarkdown(itemData.info)}</div>` : ''}
-            `;
+        const infoSection = buildPopupInfoSection(itemData.desc, itemData.info);
+        if (infoSection) {
             popupDiv.appendChild(infoSection);
             hasTop = true;
         }
 
-        const scaleSection = document.createElement('div');
-        scaleSection.style.marginBottom = '8px';
-
-        if (itemData.mods && itemData.mods.length > 0) {
-            const modsRow = document.createElement('div');
-            modsRow.className = 'mods-row';
-            modsRow.style.marginBottom = '6px';
-            itemData.mods.forEach(modVal => {
-                const modBtn = document.createElement('div');
-                const isActive = isSelected && selectedItems[itemId].mods && selectedItems[itemId].mods.includes(modVal);
-                modBtn.className = `mod-btn ${isActive ? 'selected' : ''}`;
-                modBtn.innerText = modVal;
-                modBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    toggleMod(itemId, category, itemName, modVal, itemData.parent);
-                };
-                modsRow.appendChild(modBtn);
-            });
-            scaleSection.appendChild(modsRow);
-        }
-
-        const scaleRow = document.createElement('div');
-        scaleRow.className = 'scale-row';
         const tagsToUse = (blockData && blockData.tags) ? blockData.tags : [1, 2, 3, 4, 5];
         const currentScale = isSelected ? selectedItems[itemId].scale : null;
-
-        tagsToUse.forEach(tagVal => {
-            const scaleBtn = document.createElement('div');
-            scaleBtn.className = `scale-btn ${currentScale === String(tagVal) ? 'selected' : ''}`;
-            if (isNaN(tagVal)) scaleBtn.classList.add('text-tag');
-            scaleBtn.innerText = tagVal;
-            scaleBtn.onclick = (e) => {
-                e.stopPropagation();
-                setScale(itemId, category, itemName, String(tagVal), itemData.parent);
-            };
-            scaleRow.appendChild(scaleBtn);
-        });
-        scaleSection.appendChild(scaleRow);
+        const scaleSection = buildModsAndScaleSection(blockData, itemId, category, itemName, itemData.parent, itemData.mods, tagsToUse, currentScale);
         popupDiv.appendChild(scaleSection);
         hasTop = true;
 
@@ -4098,6 +4532,7 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
         menuIcon.onclick = (e) => {
             e.stopPropagation();
+            window.isModsLegendOpen = false;
             const isOpen = popupDiv.classList.contains('open');
             document.querySelectorAll('.option-info.open, .scale-info-block.open').forEach(el => {
                 el.classList.remove('open');
@@ -5122,48 +5557,13 @@ if (trackerStats[item.name]) {
                     popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 25vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;'; 
                     popupDiv.onclick = (e) => e.stopPropagation();
 
-                    // --- А. ОПИС (Без дублювання лічильника!) ---
-                    if (item.desc || item.info) {
-                        const infoSection = document.createElement('div');
-                        infoSection.style.marginBottom = '8px';
-                        infoSection.innerHTML = `
-                            ${item.desc ? `<div class="info-popup-desc" style="margin-bottom: ${item.info ? '4px' : '0'}; font-style: normal; line-height: 1.3; color: var(--text-main); font-weight: 500; font-size: 11.5px;">${renderInlineMarkdown(item.desc)}</div>` : ''}
-                            ${item.info ? `<div class="info-popup-ext" style="font-style: normal; font-size: 11px; color: var(--text-desc); line-height: 1.3;">${renderInlineMarkdown(item.info)}</div>` : ''}
-                        `;
-                        popupDiv.appendChild(infoSection);
-                    }
+                    // --- А. ОПИС ---
+                    const infoSection = buildPopupInfoSection(item.desc, item.info);
+                    if (infoSection) popupDiv.appendChild(infoSection);
 
                     // --- Б. ШКАЛА ТА МОДИФІКАТОРИ ---
-                    const scaleSection = document.createElement('div');
-                    scaleSection.style.marginBottom = '8px';
-                    
-                    if (item.mods && item.mods.length > 0) {
-                        const modsRow = document.createElement('div');
-                        modsRow.className = 'mods-row';
-                        modsRow.style.marginBottom = '6px';
-                        item.mods.forEach(modVal => {
-                            const modBtn = document.createElement('div');
-                            const isActive = isSelected && selectedItems[itemId].mods && selectedItems[itemId].mods.includes(modVal);
-                            modBtn.className = `mod-btn ${isActive ? 'selected' : ''}`;
-                            modBtn.innerText = modVal;
-                            modBtn.onclick = () => toggleMod(itemId, category, item.name, modVal, item.parent);
-                            modsRow.appendChild(modBtn);
-                        });
-                        scaleSection.appendChild(modsRow);
-                    }
-
-                    const scaleRow = document.createElement('div');
-                    scaleRow.className = 'scale-row';
                     const tagsToUse = blockData.tags || [1, 2, 3, 4, 5];
-                    tagsToUse.forEach(tagVal => {
-                        const scaleBtn = document.createElement('div');
-                        scaleBtn.className = `scale-btn ${currentScale === String(tagVal) ? 'selected' : ''}`;
-                        if (isNaN(tagVal)) scaleBtn.classList.add('text-tag'); 
-                        scaleBtn.innerText = tagVal;
-                        scaleBtn.onclick = () => setScale(itemId, category, item.name, String(tagVal), item.parent);
-                        scaleRow.appendChild(scaleBtn);
-                    });
-                    scaleSection.appendChild(scaleRow);
+                    const scaleSection = buildModsAndScaleSection(blockData, itemId, category, item.name, item.parent, item.mods, tagsToUse, currentScale);
                     popupDiv.appendChild(scaleSection);
 
                     // --- В. СТАТИСТИКА ТА КОРЕЛЯЦІЇ ---
@@ -5281,6 +5681,7 @@ if (linksHtml) statsContent += linksHtml;
                                 menuIcon.style.color = 'var(--text-desc)';
                             } else {
                                 window.activeUnifiedMenuId = itemId;
+                                window.isModsLegendOpen = false;
                                 popupDiv.classList.add('open');
                                 menuIcon.style.opacity = '1';
                                 menuIcon.style.color = 'var(--accent)';
@@ -5513,7 +5914,7 @@ if (linksHtml) statsContent += linksHtml;
                     // --- 🟢 МАГІЯ 4: ПОВНОЦІННЕ ВІКНО НАЛАШТУВАНЬ (Шкали, модифікатори, коментар) ---
                     const popupDiv = document.createElement('div');
                     popupDiv.className = 'option-info'; 
-                    popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 25vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;'; 
+                    popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 55vh !important;; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;'; 
                     popupDiv.onclick = (e) => e.stopPropagation();
 
                     let hasTop = false;
