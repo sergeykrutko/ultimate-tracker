@@ -1,0 +1,2816 @@
+/* 🎨 ЕЛІТНА ПРИРОДНА ПАЛІТРА */
+        :root {
+            color-scheme: light;
+            /* Світла тема: "Алабастер та Хвоя" (Alabaster & Pine) */
+            --bg-color: #F2F1EB;       /* Натуральний невибілений папір (дуже м'який для очей) */
+            --card-bg: #FCFCFA;        /* Майже білий, але теплий відтінок для карток */
+            --text-main: #262927;      /* Глибокий графіт із ледь помітним зеленим підтоном */
+            --text-desc: #7D857F;      /* Спокійний попелястий */
+            --accent: #485E50;         /* Насичений хвойний/темна шавлія (дає чудовий контраст) */
+            --accent-light: rgba(72, 94, 80, 0.08); /* Легка прозора заливка */
+            --border: #E1E3DF;         /* Елегантні межі */
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            /* Темна тема: "Обсидіан та Матча" (Obsidian & Matcha) */
+            --bg-color: #0E100F;       /* Справжній глибокий темний (економить OLED-батарею) */
+            --card-bg: #161816;        /* Ледь світліший фон для відриву карток */
+            --text-main: #E4E7E5;      /* М'яка платина (не сліпить) */
+            --text-desc: #808A83;      /* Димчасто-моховий для описів */
+            --accent: #A3BFA8;         /* Світла, сяюча матча/шавлія */
+            --accent-light: rgba(163, 191, 168, 0.12);
+            --border: #252926;
+        }
+
+
+
+
+        /* =========================================================
+           🌟 УНІВЕРСАЛЬНЕ СПЛИВАЮЧЕ ВІКНО (POPUP) ДЛЯ ВСІХ КАРТОК
+           ========================================================= */
+        
+        .category-block:has(.option-info.open),
+        .category-block:has(.scale-info-block.open) {
+            overflow: visible !important;
+            z-index: 100 !important;
+            position: relative;
+        }
+        .grid-unified { overflow: visible !important; }
+
+        .option-btn, .global-scale-widget {
+            position: relative !important; 
+            z-index: 1;
+        }
+
+        .option-btn:has(.option-info.open),
+        .global-scale-widget:has(.scale-info-block.open) {
+            z-index: 50 !important; 
+        }
+
+        /* 🟢 Формуємо дизайн абсолютного спливаючого вікна */
+        .option-info, .scale-info-block {
+            position: absolute !important;
+            top: calc(100% + 6px) !important;
+            left: 0 !important; /* Базова позиція, JS її змінить за потреби */
+            width: 260px !important;
+            max-width: calc(100vw - 32px) !important; 
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            pointer-events: none; 
+            
+            background: var(--card-bg) !important;
+            border: 1px solid var(--accent) !important;
+            border-radius: 12px !important;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.08) !important;
+            z-index: 100 !important;
+            padding: 0 12px !important;
+            margin: 0 !important;
+            
+            font-size: 12px;
+            color: var(--text-desc);
+            line-height: 1.4;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            transform: translateY(-5px); 
+        }
+
+        .option-info.open, .scale-info-block.open {
+            max-height: 250px !important;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            padding: 12px !important;
+            overflow-y: auto !important; 
+            overscroll-behavior: contain;
+        }
+
+        /* Для великих карток (на всю ширину) вікно теж займає всю ширину */
+        .option-btn.parent-card .option-info.open,
+        [data-layout="list"] .option-btn .option-info.open {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+
+        
+
+
+        /* ✒️ ТИПОГРАФІКА ТА ШРИФТИ */
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif; 
+        }
+        body { background-color: var(--bg-color); margin: 0; padding-bottom: 80px; color: var(--text-main); transition: background-color 0.3s, color 0.3s; }
+        .wrapper { max-width: 650px; margin: 0 auto; }
+        
+.header-container { position: sticky; top: 0; z-index: 1000 !important; background: var(--bg-color); padding: 12px 14px 8px; border-bottom: 1px solid var(--border); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s; }
+        .header-container.header-hidden { transform: translateY(-100%); }
+                .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        h1 { 
+            margin: 0; 
+            font-family: 'Playfair Display', serif; 
+            font-weight: 800; 
+            font-style: italic; 
+            font-size: 24px; 
+            letter-spacing: -0.2px;
+        }
+        /* Заголовки текстових блоків Markdown */
+        .md-quote h1 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 22px; 
+            font-weight: 800; 
+            margin: 16px 0 6px 0;
+        }
+
+        /* Текст плашок головних категорій */
+        .category-header-left span:first-child {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.1px;
+            color: var(--text-main);
+            text-transform: capitalize; /* 🟢 ДОДАНО: Автоматично робить першу літеру великою (Factors, Affects) */
+        }
+        
+        .header-actions { display: flex; gap: 6px; align-items: center; }
+        .icon-btn { background: none; border: none; color: var(--text-main); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; transition: background 0.2s;}
+        .icon-btn:active { background: var(--border); }
+        .icon-btn.active-toggle { color: var(--accent); }
+        .clear-btn { color: var(--accent); background: none; border: none; font-size: 14px; font-weight: 700; cursor: pointer; padding: 4px 8px; }
+        
+        .search-wrapper { position: relative; width: 100%; }
+        /* --- ОНОВЛЕНИЙ ПОШУК --- */
+        .search-bar { 
+            width: 100%; 
+            background: var(--card-bg); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            padding: 10px 14px; 
+            font-size: 16px; /* 🟢 ФІКС: Суворо 16px, щоб iOS не робив зум! */
+            transform: translateZ(0); /* 🟢 ФІКС: Блокує графічні зсуви */
+            outline: none; 
+            font-weight: 500; 
+            color: var(--text-main); 
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+        }
+        .search-bar:focus { 
+            border-color: var(--accent); 
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.01), 0 0 0 3px rgba(95, 116, 100, 0.08); /* М'яке свічення навколо */
+        }
+        .search-bar::placeholder { font-weight: 500; color: var(--text-desc); }
+        .search-clear-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 16px; color: var(--text-desc); cursor: pointer; display: none; padding: 0;}
+
+        /* УЛЬТРАКОМПАКТНА СІТКА ДЛЯ КАТЕГОРІЙ */
+        #app-container { padding: 6px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+        /* Плашка Markdown (Простий текст) */
+        .md-quote { width: 100%; padding: 0 4px; font-size: 15px; line-height: 1.5; color: var(--text-main); margin-bottom: 12px; margin-top: 25px; text-align:center}
+        .md-quote h1 { font-size: 20px; margin: 12px 0 6px 0; font-weight: 800; color: var(--text-main);}
+        .md-quote h2 { font-size: 17px; margin: 10px 0 4px 0; font-weight: 800; color: var(--text-main);}
+        .md-quote h3 { font-size: 15px; margin: 8px 0 2px 0; font-weight: 700; color: var(--text-main);}
+        .md-quote p { margin: 0 0 8px 0; }
+        .md-quote p:last-child { margin: 0; }
+        .md-quote code { background: var(--border); padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 13px;}
+        
+        /* Акордеон Категорій (Компактний) */
+        .category-block { width: 100%; background: var(--card-bg); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); transition: background-color 0.3s, border-color 0.3s; }
+        .category-header { padding: 5px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+        .category-header-left { display: flex; align-items: center; gap: 8px; }
+        .category-badge { background: var(--accent); color: white; font-size: 12px; font-weight: bold; padding: 2px 6px; border-radius: 8px; display: none; }
+        .category-badge.has-items { display: block; }
+        
+        .category-header-right { display: flex; align-items: center; gap: 12px; }
+        .subgroups-toggle-btn { 
+    font-size: 16px; 
+    color: var(--accent); 
+    opacity: 0.8; 
+    padding: 4px; 
+    cursor: pointer !important; /* 🟢 ФІКС */
+    position: relative; /* 🟢 ФІКС */
+    z-index: 10; /* 🟢 ФІКС: щоб клік точно йшов у неї */
+}
+        .category-chevron { font-size: 13px; color: var(--text-desc); transition: transform 0.3s; }
+        
+        .category-content { display: none; padding: 0 12px 12px; border-top: 1px solid var(--border); }
+        .category-block.expanded .category-content { display: block; }
+        .category-block.expanded .category-chevron { transform: rotate(180deg); }
+
+
+
+        /* =========================================================
+           1. ДИНАМІЧНА ГУМОВА СІТКА (Хмарка тегів)
+           ========================================================= */
+        .grid-unified { 
+            display: flex !important; 
+            flex-wrap: wrap !important; 
+            gap: 6px !important; 
+            padding-top: 8px !important;
+            align-items: stretch !important; /* 🟢 ПОВЕРНУЛИ ФІКС ВИСОТИ: Тепер картки в одному ряду знову однакової висоти */
+        }
+
+        /* 🟢 МАГІЯ РОЗГОРТАННЯ: Коли відкрили ⓘ, вимикаємо розтягування, щоб сусіди не стали гігантами */
+        .grid-unified:has(.option-info.open) {
+            align-items: flex-start !important; 
+        }
+
+        /* 🟢 ДИНАМІЧНА ШИРИНА: Картки облягають контент. Короткі (4-5 в ряд), довгі (1-2 в ряд) */
+        .grid-unified .option-btn { 
+            width: auto !important;
+            max-width: 100% !important; /* Захист, щоб довгий текст не виліз за екран */
+            flex: 0 1 auto !important; /* Займає рівно стільки місця, скільки треба тексту */
+            height: auto !important; 
+            margin: 0 !important;
+        }
+
+        /* 2. 👻 МАГІЯ: Невидимий "привид", який забирає порожнечу лише в останньому рядку */
+#app-container .grid-unified::after {
+    content: "";
+    flex-grow: 999 !important; /* Привид забирає весь вільний простір на себе */
+    height: 0 !important;
+    display: block;
+}
+
+
+
+        /* 🟢 МАГІЯ РОЗГОРТАННЯ: Розгорнута картка плавно стає на 100% ширини */
+        .grid-unified .option-btn:has(.option-info.open) {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important; 
+            border-color: var(--accent) !important; 
+            margin-bottom: 4px !important; 
+        }
+
+        /* Шкали (Слайдери) завжди на всю ширину */
+        .grid-unified .global-scale-widget { 
+            flex: 1 1 100% !important; 
+            width: 100% !important; 
+            margin-bottom: 0 !important; 
+        }
+
+        /* =========================================================
+           2. ФІКСИ НАКЛАДАНЬ (Meditation та PRACTICES)
+           ========================================================= */
+        /* 🟢 Відсуваємо підпункти (antar.mauna) */
+        .sub-items-container {
+            margin-top: 8px !important;
+            padding-top: 4px !important;
+        }
+
+        /* 🟢 НЕ Дозволяємо іконкам у шапці (PRACTICES) переноситися */
+        .category-header {
+            flex-wrap: nowrap !important;
+            gap: 8px !important;
+        }
+        
+        .category-controls {
+            flex-wrap: wrap !important;
+            gap: 6px !important;
+        }
+
+
+        /* Підзаголовки (###) та Коментарі (####) */
+        .subheader-wrap { margin-top: 8px; grid-column: 1 / -1; }
+        .subheader-title { font-size: 13px; font-weight: 800; color: var(--text-desc); text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); margin-bottom: 4px; -webkit-tap-highlight-color: transparent; }
+        .subheader-chevron { transition: transform 0.3s; font-size: 11px; }
+        .subheader-wrap.collapsed .subheader-chevron { transform: rotate(-90deg); }
+        #app-container .subheader-wrap.collapsed .sub-content { display: none !important; }
+  
+        /* 💬 ЕСТЕТИЧНІ ПІДКАЗКИ (####) */
+        .category-comment { 
+            grid-column: 1 / -1; 
+            font-size: 11px; /* Робимо шрифт трохи меншим */
+            color: var(--text-desc); 
+            opacity: 0.8; /* Приглушуємо яскравість, щоб не відволікати */
+            font-style: normal; /* Курсив додає відчуття "нотатки на берегах" */
+            font-weight: 400; 
+            text-transform: none; 
+            
+            /* Створюємо ефект цитати (блоку >) */
+            padding: 4px 1px 0px 12px; 
+            margin: 2px 4px 4px 2px; 
+            border-left: 1px solid var(--border); /* Акуратна лінія зліва */
+            
+            line-height: 1.2; 
+            letter-spacing: 0.1px;
+        }
+        /* Стиль для описів між зірочками */
+
+
+
+/* 🟢 ВИПРАВЛЕНО: Дозволяємо курсиву бути курсивом! */
+        em {
+            font-style: italic !important;
+            color: var(--text-desc);
+        }
+
+
+
+        /* 🟢 ДОДАНО: Міні-заголовки (Текст без дефісів) */
+        .mini-header {
+            grid-column: 1 / -1 !important;
+            font-size: 12.5px !important; /* 🟢 Зменшили шрифт, щоб не кричав */
+            font-weight: 600 !important;
+            color: var(--text-desc);
+            margin: 6px 10px 2px 2px !important; /* 🟢 Зробили його більш компактним */
+            border-bottom: none; 
+            line-height: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Кнопки вибору */
+       /* --- ОНОВЛЕНА КАРТКА ОПЦІЇ --- */
+        .option-btn { 
+            background-color: var(--card-bg); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; /* Трохи м'якші округлі кути */
+            padding: 10px 12px; 
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start; 
+            /* М'яка паперова тінь: */
+            box-shadow: 0 1px 3px rgba(42, 46, 43, 0.04), 0 4px 12px rgba(42, 46, 43, 0.02);
+        }
+        
+        /* Ефект при наведенні або легкому дотику */
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Активний стан картки */
+        .option-btn.active { 
+            background-color: var(--accent-light); 
+            border-color: var(--accent); 
+            box-shadow: 0 2px 8px rgba(95, 116, 100, 0.08);
+        }
+       .option-clickable-area { 
+            cursor: pointer; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+	.option-name { 
+            font-size: 12px; 
+            font-weight: 700; 
+            color: var(--text-main); 
+            margin-bottom: 2px; 
+            line-height: 1.2;
+            letter-spacing: -0.2px; /* Робить англійські заголовки ще більш стильними і зібраними */
+        }
+        .option-btn.active .option-name { color: var(--accent); }
+        .option-desc { 
+            font-size: 11.5px; /* Трохи збільшили розмір, щоб кирилиця не злипалася */
+            color: var(--text-desc); 
+            line-height: 1.35; /* Додали простору між рядками */
+            font-weight: 400;
+            letter-spacing: 0.1px; /* Мікро-відступ між літерами знімає відчуття "костурбатості" */
+        }
+        /* --- ГОРИЗОНТАЛЬНА ШКАЛА (Компактна хмарка) --- */
+        .scale-container { 
+            display: none; 
+            margin-top: auto; 
+            padding-top: 8px; 
+            
+            /* 🟢 МАГІЯ: Тепер модифікатори і шкала будуть акуратно у два рядки! */
+            flex-direction: column !important; 
+            align-items: flex-start !important; 
+            gap: 8px !important; 
+        }
+        .option-btn.active .scale-container { display: flex; }
+
+
+
+       .scale-row { 
+            display: flex; 
+            width: 100%;
+            gap: 0 !important; /* 🟢 Жорстко прибираємо діри між кнопками */
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            overflow: hidden;
+        }
+
+        .mods-row { display: flex; justify-content: center; gap: 3px; flex-wrap: wrap; width: 100%; /* Займає всю ширину батьківського елемента */ }
+.mods-row .mod-btn { 
+    flex: 1 1 calc(33.33% - 4px); 
+    text-align: center;
+}
+        .mod-btn { background: var(--bg-color); border: 0.5px dashed var(--accent); color: var(--accent); border-radius: 8px; padding: 1px 4px; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.15s ease; text-transform: uppercase; }
+        .mod-btn.selected { background: var(--accent); color: white; border-style: solid; }
+
+
+/* --- СМАРТ-ФІЛЬТР ПРАКТИК --- */
+        .option-btn.recommended { background-color: #fff9f0; border-color: #e5c9a8; box-shadow: 0 2px 8px rgba(229, 201, 168, 0.2); }
+        
+        /* ДОДАНО: Чітке виділення, коли помаранчева практика НАТИСНУТА */
+        .option-btn.recommended.active { background-color: var(--accent-light); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+        
+        .option-btn.dimmed { opacity: 0.35; filter: grayscale(100%); }
+        [data-theme="dark"] .option-btn.recommended { background-color: rgba(229, 201, 168, 0.08); border-color: rgba(229, 201, 168, 0.3); box-shadow: none; }
+        [data-theme="dark"] .option-btn.recommended.active { background-color: var(--accent-light); border-color: var(--accent); }
+
+
+
+        
+        .smart-toggle { background: var(--card-bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 800; color: var(--text-desc); cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.05);}
+        .smart-toggle.active { color: #d48a49; border-color: #d48a49; background: #fffdfa;}
+        [data-theme="dark"] .smart-toggle.active { color: #e5b388; border-color: #e5b388; background: rgba(229, 179, 136, 0.1); }
+        
+        .practice-tags-wrap { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+        .p-tag { font-size: 8.5px; line-height: 1; font-family: monospace; background: var(--bg-color); padding: 2px 4px; border-radius: 4px; color: var(--text-desc); font-weight: 700; border: 1px solid var(--border); opacity: 0.8; letter-spacing: -0.2px; white-space: nowrap;}
+        /* Підсвічування активного тригеру (Снайперське влучання) */
+        /* Підсвічування активного тригеру (Снайперське влучання) - Благородний стиль */
+        .p-tag.active-trigger { 
+            background-color: var(--accent-light) !important; 
+            color: var(--accent) !important; 
+            border-color: rgba(72, 94, 80, 0.3) !important; 
+        }
+        [data-theme="dark"] .p-tag.active-trigger { 
+            background-color: var(--accent-light) !important; 
+            color: var(--accent) !important; 
+            border-color: rgba(163, 191, 168, 0.3) !important; 
+        }
+
+
+
+
+
+       /* ========================================= */
+        /* 👑 ДИЗАЙН БАТЬКІВСЬКИХ КАРТОК (SEEK, RAGE)*/
+        /* ========================================= */
+
+        /* 1. ТІЛЬКИ у Списку (☰) батьки ЗАВЖДИ на 100% ширини */
+        [data-layout="list"] #app-container .grid-unified .option-btn.parent-card {
+            grid-column: 1 / -1 !important; 
+            width: 100% !important;
+            
+            
+        }
+
+        /* 🟢 ФІКС: У Сітці (⊞) батьки стають звичайними картками, щоб не налазити один на одного */
+        [data-layout="grid"] #app-container .grid-unified .option-btn.parent-card {
+            grid-column: auto !important; /* Стають у звичайну колонку, як усі інші */
+            width: 100% !important;
+            margin: 0 !important; /* Обнуляємо марджини, щоб працював чистий інтервал сітки (gap) */
+        }
+
+        /* 2. У Хмарці (☁️) згорнуті батьки — це КОМПАКТНІ ТЕГИ */
+        [data-layout="cloud"] #app-container .grid-unified .option-btn.parent-card {
+            width: auto !important;
+            flex: 0 1 auto !important;
+            margin-top: 2px !important;
+            transition: all 0.3s ease; /* Плавне розширення */
+        }
+
+        /* 3. У Хмарці РОЗГОРНУТІ батьки розтягуються на 100%, щоб діти були під ними */
+        [data-layout="cloud"] #app-container .grid-unified .option-btn.parent-card.is-expanded {
+            width: 100% !important;
+            flex: 1 1 100% !important;
+            margin-top: 4px !important; /* Відбиваємо від верхніх сусідів */
+        }
+
+        /* Спільний візуальний стиль (зелена смужка зліва) */
+        #app-container .grid-unified .option-btn.parent-card {
+            border-left: 4px solid var(--accent) !important;
+            border-top-left-radius: 6px !important;
+            border-bottom-left-radius: 6px !important;
+        }
+
+
+        
+/* ========================================= */
+        /* 🚫 ФІКС ДУБЛЮВАННЯ ОПИСУ В РЕЖИМІ СПИСКУ  */
+        /* ========================================= */
+        
+        /* 1. Якщо у картки Є ТІЛЬКИ короткий опис — ховаємо кнопку ⓘ (текст і так видно) */
+        [data-layout="list"] #app-container .grid-unified .info-icon-btn.only-desc-btn {
+            display: none !important;
+        }
+
+        /* 2. Ховаємо дубль короткого опису всередині спливаючого віконця */
+        [data-layout="list"] #app-container .grid-unified .option-info .info-popup-desc,
+        [data-layout="grid"] #app-container .grid-unified .option-info .info-popup-desc {
+            display: none !important; 
+        }
+
+        /* 3. Прибираємо зайву пунктирну лінію над розширеним інфо */
+        [data-layout="list"] #app-container .grid-unified .option-info .info-popup-ext {
+            border-top: none !important; 
+            padding-top: 0 !important;
+        }
+
+
+
+
+
+        /* Маленькі квадратні кнопки з округлими краями */
+       .scale-btn { 
+            flex: 1; /* 🟢 Кнопки ділять ширину порівну */
+            height: 28px; /* Трохи вище для зручного кліку */
+            background: var(--card-bg); 
+            border: none; 
+            border-right: 1px solid var(--border); 
+            border-radius: 0; 
+            color: var(--text-desc); 
+            font-size: 11px; 
+            font-weight: 800; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            cursor: pointer;
+        }
+        .scale-btn:last-child { border-right: none; } 
+
+        .scale-btn.selected { 
+            background: var(--accent); 
+            color: white; 
+            border-color: var(--accent);
+            /* 🟢 ПРИБРАЛИ transform: scale(1.1), щоб рамка була ідеально рівною! */
+            box-shadow: none; 
+        }
+
+        
+        
+        .scale-btn.selected { 
+            background: var(--accent); 
+            color: white; 
+            border-color: var(--accent);
+            transform: scale(1.1); /* Легке збільшення при кліку */
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        /* Емодзі (теги) під шкалою */
+        .scale-btn.text-tag { 
+            width: auto; 
+            min-width: 26px; 
+            height: 26px; 
+            padding: 0 6px; 
+            font-size: 15px; 
+            border-radius: 6px; 
+            text-transform: lowercase; 
+            text-align: center;
+        }
+
+
+
+
+
+
+
+        /* Глобальні Шкали (2 в ряд для ширини > 400px, 1 в ряд для вузьких) */
+        .global-scale-widget { 
+            width: 100%; padding: 10px 12px; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border);
+        }
+
+/*
+        @media (min-width: 400px) {
+            .global-scale-widget { width: calc(50% - 3px); }
+        }  */
+
+
+	/* Якщо екранів багато (наприклад, альбомна орієнтація або планшет), ставимо 2 в ряд */
+        @media (min-width: 600px) {
+            .global-scale-widget { width: calc(50% - 4px); }
+        }
+        /* На телефоні шкали теж стають по 2 в ряд! */
+        @media (max-width: 599px) {
+            .global-scale-widget { width: calc(50% - 4px); }
+        }
+
+	/* Вбудовані шкали всередині категорій (Grid Override) */
+        .grid-unified .global-scale-widget { 
+            width: 100% !important; 
+            margin-bottom: 6px; 
+            grid-column: span 1 !important; /* Займає 1 колонку з 2-х доступних, тому лягає рівно 2 штуки в ряд */
+        }
+        
+        /* На зовсім крихітних екранах (мобільні телефони) розгортаємо на всю ширину для читабельності повзунка */
+        @media (max-width: 480px) { 
+            .grid-unified .global-scale-widget { grid-column: 1 / -1 !important; } 
+        }
+
+
+        /* 2 в ряд на широких екранах, 1 в ряд на телефоні */
+        @media (min-width: 600px) { .grid-unified .global-scale-widget { grid-column: span 2; } }
+        @media (max-width: 599px) { .grid-unified .global-scale-widget { grid-column: 1 / -1; } }
+        
+        /* Стиль для опису під назвою шкали */
+        .scale-desc { font-size: 12px; color: var(--text-desc); line-height: 1.2; margin-top: 4px; font-weight: 600; font-style: italic; white-space: normal; }
+
+        /* Додано min-height: 28px, щоб заголовок ніколи не стрибав по висоті */
+        .global-scale-header { display: flex; flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; min-height: 28px; }
+
+	.global-scale-header { display: flex; flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px;}
+        .global-scale-title { font-size: 14px; font-weight: 800; color: var(--text-main); margin: 0; white-space: nowrap; }
+        .global-scale-value-row { display: flex; justify-content: flex-end; width: auto; align-items: center; min-height: auto; gap: 6px; flex: 1;}
+        .global-scale-value { font-size: 13px; font-weight: 700; color: var(--accent); line-height: 1.1; text-align: right; }
+        .global-scale-value.empty { color: var(--text-desc); font-style: italic; font-weight: 600; font-size: 13px;}
+        
+        .slider-container { 
+            position: relative; 
+            padding-bottom: 22px; 
+            margin-top: -6px; /* ТУТ: Від'ємний відступ підтягує бігунок впритул до тексту */
+        }
+        /* --- АПГРЕЙД БІГУНКІВ ШКАЛ --- */
+        .global-slider { 
+            width: 100%; 
+            appearance: none; 
+            -webkit-appearance: none; 
+            height: 4px; /* Робимо лінію тоншою та витонченішою */
+            background: var(--border); 
+            border-radius: 2px; 
+            outline: none; 
+            margin-bottom: 8px; 
+            border: none; 
+        }
+        
+        /* Сам круглий бігунок */
+        .global-slider::-webkit-slider-thumb { 
+            appearance: none; 
+            -webkit-appearance: none; 
+            width: 17px; 
+            height: 17px; 
+            background: #FFFFFF; 
+            border: 2px solid var(--text-desc); /* Спокійний сірий обідок у пасивному стані */
+            border-radius: 70%; 
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08); 
+            cursor: pointer; 
+            transition: transform 0.1s ease, border-color 0.2s ease;
+        }
+
+        /* Коли шкала активна — бігунок отримує фірмовий колір шавлії */
+        /* Коли звичайна шкала активна — бігунок отримує фірмовий колір шавлії */
+        .global-scale-widget:not(.delta-widget).active .global-slider::-webkit-slider-thumb { 
+            border-color: var(--accent); 
+            background: #FFFFFF;
+        }
+        
+        /* Delta-шкали підсвічують кружечки ТІЛЬКИ коли вони індивідуально активні */
+        .global-slider.active-in::-webkit-slider-thumb { 
+            border-color: var(--text-desc) !important; 
+            background: #FFFFFF !important;
+        }
+        .global-slider.active-out::-webkit-slider-thumb { 
+            border-color: var(--accent) !important; 
+            background: #FFFFFF !important;
+        }
+        
+        /* 🟢 ДОДАНО: Якщо OUT ще не чіпали, його кружечок жорстко залишається пасивно-сірим */
+        .global-slider:not(.active-out)::-webkit-slider-thumb {
+            border-color: var(--border) !important;
+            background: var(--card-bg) !important;
+        }
+
+        .global-slider-labels { 
+            position: absolute; 
+            width: 100%; 
+            bottom: 0; 
+            left: 0;
+            height: 14px;
+            pointer-events: none;
+        }
+        .global-slider-labels span { 
+            position: absolute; 
+            font-size: 11px; 
+            font-weight: 700; 
+            color: var(--text-desc); 
+            transform: translateX(-50%); /* Центруємо текст відносно його власної осі */
+            white-space: nowrap;
+        }
+        .global-slider-labels span:first-child { 
+            left: 12px; /* 12px - це рівно половина бігунка. Ідеальний центр зліва! */
+        }
+        .global-slider-labels span:nth-child(2) { 
+            left: 50%; /* Ідеальний центр посередині */
+        }
+        .global-slider-labels span:last-child { 
+            left: calc(100% - 12px); /* Ідеальний центр справа! */
+        }
+
+
+
+
+/* --- НОВІ СТИЛІ ДЛЯ ШКАЛ (ОПТИМІЗОВАНІ) --- */
+        .category-block.global-scale-widget { 
+            overflow: visible; 
+            padding: 8px 12px; /* Трохи зменшили загальні відступи картки для компактності */
+        } 
+        
+        .global-scale-header {
+            margin-bottom: 0px !important; /* Прибрали зайвий пробіл під заголовком */
+        }
+
+        .slider-container { 
+            position: relative; 
+            padding-bottom: 16px; /* Відступ для нижніх цифр */
+            margin-top: 0px; /* Зробили меншим, рівно щоб влазив текст */
+        }
+        
+        /* Статичний текст рівно по центру над шкалою */
+        .floating-scale-value {
+            position: absolute;
+            bottom: 45px; /* ІДЕАЛЬНИЙ ВІДСТУП: підняли вище над бігунком */
+            left: 50%; /* Жорстко по центру шкали */
+            transform: translateX(-50%);
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--accent);
+            white-space: nowrap;
+            pointer-events: none;
+            text-align: center;
+            line-height: 1; /* Робить сам блок тексту максимально низьким */
+        }
+        .floating-scale-value.hidden { display: none; }
+
+        /* Ідеальне центрування нижніх цифр (-5, 0, +5) */
+        .global-slider-labels { 
+            position: absolute; width: 100%; bottom: 0; left: 0; height: 14px; pointer-events: none;
+        }
+        .global-slider-labels span { 
+            position: absolute; font-size: 11px; font-weight: 700; color: var(--text-desc); 
+            transform: translateX(-50%); white-space: nowrap;
+        }
+        .global-slider-labels span:first-child { left: 12px; } /* Рівно під стартом бігунка */
+        .global-slider-labels span:nth-child(2) { left: 50%; } /* Рівно по центру */
+        .global-slider-labels span:last-child { left: calc(100% - 12px); } /* Рівно під кінцем бігунка */
+
+
+
+
+
+
+
+        /* Поле "Свій варіант" у самому низу */
+        .custom-items-wrap input {
+            border-radius: 10px !important;
+            border: 1px solid var(--border) !important;
+            background: var(--card-bg) !important;
+            padding: 8px 12px !important;
+            font-size: 13px !important;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.01) !important;
+        }
+        .custom-tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .custom-tag { background: var(--accent); color: white; padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+        .custom-input-row { display: flex; gap: 6px; }
+        .custom-item-input { flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600; background: var(--bg-color); color: var(--text-main); outline: none;}
+        .add-custom-btn { background: var(--bg-color); border: 1px solid var(--border); border-radius: 10px; width: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-main); font-size: 16px;}
+
+
+
+
+
+        /* Запас прокрутки знизу, щоб останні категорії не ховалися під пігулкою */
+        #app-container {
+            padding-bottom: 96px;
+        }
+
+        /* --- ПАНЕЛЬ ЗВІТУ (По центру знизу, без перекриття стрілок категорій) --- */
+        .report-fab {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            right: auto;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(72, 94, 80, 0.22);
+            color: var(--text-main);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 0.2px;
+            padding: 9px 14px 9px 16px;
+            border-radius: 24px;
+            box-shadow: 0 6px 20px rgba(72, 94, 80, 0.12), 0 2px 6px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, background-color 0.25s ease;
+        }
+        .report-fab:active {
+            transform: translateX(-50%) scale(0.95) translateY(2px);
+        }
+        [data-theme="dark"] .report-fab {
+            background: rgba(24, 28, 25, 0.88);
+            color: var(--text-main);
+            border-color: rgba(163, 191, 168, 0.3);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .report-fab.hidden {
+            transform: translateX(-50%) translateY(100px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .report-panel {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            right: auto;
+            width: calc(100% - 32px);
+            max-width: 380px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+            z-index: 101;
+            display: flex;
+            flex-direction: column;
+            transform: translate(-50%, 150%);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+            pointer-events: none;
+        }
+        .report-panel.open {
+            transform: translate(-50%, 0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .panel-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 16px; font-weight: 800; color: var(--text-main); }
+        .panel-actions { display: flex; gap: 8px; align-items: center; }
+        .panel-icon-btn { background: var(--bg-color); border: 1px solid var(--border); color: var(--text-main); font-size: 14px; cursor: pointer; border-radius: 8px; padding: 6px 10px; font-weight: 700; }
+        .panel-icon-btn:active { background: var(--border); }
+        .panel-icon-btn.active-toggle { background: var(--accent); color: white; border-color: var(--accent); }
+
+        .report-area {
+            width: 100%; height: 160px; padding: 12px 16px; font-size: 13px; font-weight: 600;
+            background-color: var(--card-bg); color: var(--text-main); font-family: monospace;
+            overflow-y: auto; overflow-x: auto; white-space: pre; line-height: 1.4;
+            border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;
+        }
+
+        /* --- КОМПАКТНА КНОПКА ↑ (Ліворуч унизу, врівень із пігулкою) --- */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 16px;
+            right: auto;
+            width: 38px;
+            height: 38px;
+            background-color: rgba(255, 255, 255, 0.86);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            cursor: pointer;
+            z-index: 90;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px) scale(0.92);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        [data-theme="dark"] .scroll-top-btn {
+            background-color: rgba(24, 28, 25, 0.86);
+            border-color: rgba(163, 191, 168, 0.28);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .scroll-top-btn.visible {
+            opacity: 0.9;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+
+
+
+
+/* ========================================= */
+        /* ========================================= */
+        /* ФІНАЛЬНА ЧИСТА СІТКА (6 ВІРТУАЛЬНИХ КОЛОНОК) */
+        /* ========================================= */
+        
+        .grid-unified { 
+            display: grid !important; 
+            /* 🟢 МАГІЯ: Жорстко забороняємо колонкам розтягуватися за межі екрана */
+            grid-template-columns: repeat(6, minmax(0, 1fr)) !important; 
+            gap: 6px !important; 
+            padding-top: 8px !important;
+            align-items: start !important; /* 🟢 ГОЛОВНИЙ ФІКС: Забороняє порожнім карткам тягнутися за сусідами */
+        }
+
+        /* 1. БАЗОВО: всі картки займають 2 колонки (рівно 3 В РЯД) */
+        .grid-unified .option-btn { 
+            grid-column: span 2 !important; 
+            width: 100% !important;
+            margin: 0 !important;
+            align-self: start !important; /* 🟢 ФІКС: Забороняє карткам тягнутися у висоту за сусідами */
+        }
+
+        /* 2. ВЕЛИКІ КАРТКИ (Практики, Копінги, Емоції тощо) займають 3 колонки (рівно 2 В РЯД) */
+        /* Використовуємо розумні селектори, які самі знайдуть потрібні категорії */
+        [id*="practices" i] .option-btn,
+        [id*="copings" i] .option-btn,
+        [id*="emotions" i] .option-btn,
+        [id*="sub-parts" i] .option-btn,
+        [id*="ocd" i] .option-btn {
+            grid-column: span 3 !important;
+        }
+
+        /* 3. Вбудовані шкали завжди по 2 в ряд */
+        .grid-unified .global-scale-widget {
+            grid-column: span 3 !important;
+            width: 100% !important;
+            margin-bottom: 0 !important;
+        }
+
+        /* Режим списку (кнопка ⊞) */
+        [data-layout="list"] .grid-unified .option-btn { 
+            grid-column: 1 / -1 !important; 
+        }
+
+        /* 4. Адаптація для планшетів / телефонів (< 600px) */
+        @media (max-width: 600px) {
+            /* Базові картки стають по 2 в ряд */
+            .grid-unified .option-btn { grid-column: span 3 !important; } 
+            
+            /* Великі картки стають по 1 в ряд (на всю ширину) */
+            [id*="practices" i] .option-btn,
+            [id*="copings" i] .option-btn,
+            [id*="emotions" i] .option-btn,
+            [id*="sub-parts" i] .option-btn,
+            [id*="ocd" i] .option-btn { 
+                grid-column: 1 / -1 !important; 
+            }
+
+            /* ДОДАНО: Шкали на телефоні розтягуються на 100% (по 1 в ряд) */
+            .grid-unified .global-scale-widget { 
+                grid-column: 1 / -1 !important; 
+            }
+            .global-scale-widget { 
+                width: 100% !important; 
+            }
+        }
+
+
+
+        /* 🟢 УЛЬТРАЩІЛЬНА СІТКА ДЛЯ ОДНИХ ІКОНОК (ЕМOДЗІ) */
+        .grid-unified.icon-only-grid .option-name {
+            font-size: 22px !important; 
+            text-align: center !important;
+            width: 100% !important;
+            margin: 0 !important; /* 🟢 ФІКС: Прибрали зайвий відступ зверху */
+            padding-right: 0 !important; /* 🟢 ФІКС: Ігноруємо відступ під меню */
+            line-height: 1 !important;
+        }
+
+        /* 🟢 МАГІЯ: На емодзі-картках меню (⋮) акуратно висить у правому верхньому куті! */
+        .grid-unified.icon-only-grid .option-clickable-area > div:nth-child(2) {
+            top: 4px !important;
+            right: 4px !important;
+            transform: none !important;
+        }
+        
+       
+        /* 🟢 Жодна картка більше НІКОЛИ не розтягується (завжди 1 колонка) */
+        .grid-unified.icon-only-grid .option-btn {
+            grid-column: span 1 !important; 
+            padding: 8px 4px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-height: 46px !important;
+            align-self: start !important; /* 🟢 ФІКС: Щоб іконки не ставали довгими сосисками */
+        }
+
+        /* 🟢 Жодна картка більше НІКОЛИ не розтягується (завжди 1 колонка) */
+        .grid-unified.icon-only-grid .option-btn {
+            grid-column: span 1 !important; 
+            padding: 8px 4px !important;
+            align-items: center !important;
+            justify-content: center !important;
+            min-height: 46px !important;
+        }
+
+        /* 🟢 МЕГА-ФІКС UX: Якщо ми відкрили ⓘ, іконка тимчасово розтягується на всю ширину для читання! */
+        .grid-unified.icon-only-grid .option-btn:has(.option-info.open) {
+            grid-column: 0 !important; /* На весь ряд */
+            align-items: flex-start !important; /* Текст іконки притискається вліво */
+            /* padding: 8px 12px !important; /* Повертаємо комфортні відступи */
+        }
+        
+        .grid-unified.icon-only-grid .option-btn:has(.option-info.open) .option-name {
+            text-align: center !important; /* Емодзі стає зліва */
+            margin-bottom: 0px !important;
+        }
+
+        /* Робимо іконки ⓘ та ✏️ акуратними і притискаємо в самий кут, щоб не лізли на емодзі */
+        .grid-unified.icon-only-grid .option-clickable-area > div:nth-child(2) {
+            top: 2px !important;
+            right: 2px !important;
+        }
+        .grid-unified.icon-only-grid .info-icon-btn, 
+        .grid-unified.icon-only-grid .note-icon-btn {
+            font-size: 12px !important; 
+            padding: 4px !important;
+        }
+        
+        /* 🟢 МАГІЯ ДЛЯ ШКАЛИ: Вона сама стискається, щоб ідеально влізти в квадрат! */
+        .grid-unified.icon-only-grid .scale-container {
+            width: 100% !important;
+            justify-content: center !important;
+            padding-top: 6px !important;
+        }
+        .grid-unified.icon-only-grid .scale-row {
+            width: 100% !important; 
+            display: flex !important;
+        }
+        .grid-unified.icon-only-grid .scale-btn {
+            flex: 1 !important; /* Ділять ширину порівну, математично не можуть вилізти за межі! */
+            width: auto !important;
+            height: 20px !important; 
+            font-size: 11px !important; 
+            padding: 0 !important;
+        }
+
+        /* Адаптація для телефону: просто 4 ідеальні колонки */
+        @media (max-width: 600px) {
+            .grid-unified.icon-only-grid {
+                /* 🟢 МАГІЯ ДЛЯ ТЕЛЕФОНУ: 4 суворі колонки без розтягування */
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important; 
+            }
+        }
+
+
+/* === ДОДАНО: Окремий колір для Зірочок (Теплий Пісок) 
+.option-btn.starred { background-color: #fffcf5; border-color: #e8d5b5; box-shadow: 0 2px 8px rgba(232, 213, 181, 0.2); }
+.option-btn.starred .option-name { color: #b88645; font-weight: 800; }
+.option-btn.starred.active { background-color: var(--accent-light); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+[data-theme="dark"] .option-btn.starred { background-color: rgba(232, 213, 181, 0.08); border-color: rgba(232, 213, 181, 0.25); box-shadow: none; }
+[data-theme="dark"] .option-btn.starred .option-name { color: #d1ab75; }
+[data-theme="dark"] .option-btn.starred.active { background-color: var(--accent-light); border-color: var(--accent); } === */
+
+
+
+/* === ДОДАНО: Окремий колір для Зірочок (М'який Шавлієвий / Евкаліпт) === 
+.option-btn.starred { background-color: #f3f7f4; border-color: #c2d1c6; box-shadow: 0 2px 8px rgba(194, 209, 198, 0.2); }
+.option-btn.starred .option-name { color: #5a7561; font-weight: 800; }
+.option-btn.starred.active { background-color: var(--accent-light); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+[data-theme="dark"] .option-btn.starred { background-color: rgba(143, 169, 148, 0.08); border-color: rgba(143, 169, 148, 0.3); box-shadow: none; }
+[data-theme="dark"] .option-btn.starred .option-name { color: #8fa994; }
+[data-theme="dark"] .option-btn.starred.active { background-color: var(--accent-light); border-color: var(--accent); } */
+
+
+
+/* ========================================= */
+        /* 🎨 ЕЛЕГАНТНА СИСТЕМА ПІДСВІЧУВАННЯ ПРАКТИК */
+        /* ========================================= */
+
+        /* 1. ТІЛЬКИ СМАРТ-ФІЛЬТР (✨): Спокійний, ледь помітний теплий відтінок */
+        .option-btn.recommended { background-color: #fdfbf7; border-color: #e3dcd3; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .option-btn.recommended .option-name { color: #a87b51; font-weight: 700; }
+        .option-btn.recommended.active { background-color: var(--accent-light); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+        
+        /* 2. ТІЛЬКИ ЗІРОЧКИ (⭑): Твій улюблений оригінальний помаранчевий */
+        .option-btn.starred { background-color: #fff9f0; border-color: #e5c9a8; box-shadow: 0 2px 8px rgba(229, 201, 168, 0.2); }
+        .option-btn.starred .option-name { color: #d47724; font-weight: 800; }
+        .option-btn.starred.active { background-color: var(--accent-light); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+        
+        /* 3. ІДЕАЛЬНИЙ ЗБІГ (⭑ + ✨): Золота смужка зліва та глибший теплий фон */
+        .option-btn.super-match { 
+            border-bottom: 2px solid #d47724 !important; 
+            background-color: #fff6e5;
+            border-color: #d8b88e;
+            box-shadow: 0 3px 12px rgba(212, 119, 36, 0.12);
+        }
+        
+        /* Темна тема */
+        [data-theme="dark"] .option-btn.recommended { background-color: rgba(229, 201, 168, 0.04); border-color: rgba(229, 201, 168, 0.15); box-shadow: none; }
+        [data-theme="dark"] .option-btn.recommended .option-name { color: #b8926c; }
+        
+        [data-theme="dark"] .option-btn.starred { background-color: rgba(229, 201, 168, 0.08); border-color: rgba(229, 201, 168, 0.3); box-shadow: none; }
+        [data-theme="dark"] .option-btn.starred .option-name { color: #e59f49; }
+        
+        [data-theme="dark"] .option-btn.super-match {
+            border-bottom: 2px solid #e59f49 !important;
+            background-color: rgba(229, 159, 73, 0.12);
+            border-color: rgba(229, 159, 73, 0.35);
+        }
+
+
+/* ========================================= */
+        /* РОЗУМНІ ШКАЛИ (АВТОМАТИЧНА ШИРИНА)        */
+        /* ========================================= */
+        
+        /* 1. Глобальні шкали (Ті, що на скріншоті) */
+        .global-scale-widget { 
+            flex-grow: 1 !important; /* 🟢 МАГІЯ 1: Якщо шкала одна в ряді, вона займає весь вільний простір (100%) */
+            flex-basis: calc(50% - 10px) !important; /* 🟢 МАГІЯ 2: Намагається ставати по 2 в ряд */
+            min-width: 280px !important; /* 🟢 МАГІЯ 3: Якщо екран телефону вузький, вони автоматично стрибають по 1 в ряд */
+            width: auto !important; 
+        }
+
+        /* 2. Вбудовані шкали (Всередині категорій) */
+        .grid-unified .global-scale-widget {
+            grid-column: span 3 !important; /* Стандартно по 2 в ряд на планшетах/ПК */
+        }
+
+        /* 🟢 МАГІЯ 4: Якщо вбудована шкала опинилася сама в кінці списку - розтягуємо на всі 6 колонок (100%) 
+        .grid-unified .global-scale-widget:last-of-type:nth-of-type(odd) {
+            grid-column: 1 / -1 !important;
+        } */
+
+        /* На мобільних телефонах вбудовані шкали завжди по 1 в ряд для зручності */
+        @media (max-width: 600px) {
+            .grid-unified .global-scale-widget { 
+                grid-column: 1 / -1 !important; 
+            }
+        }
+
+
+
+
+
+
+
+        /* 🎨 КОЛЬОРОВЕ КОДУВАННЯ КАТЕГОРІЙ (ЗА 6-КРОКОВОЮ АРХІТЕКТУРОЮ) */
+
+/* 1. 📊 МЕТРИКИ ТА КЛІМАТ (metrics, climate, scales) — Сонячний / Пісочний (Базовий замір) */
+[id*="metrics" i] .category-header, 
+[id*="climate" i] .category-header, 
+[id*="scales" i] .category-header {
+    border-left: 4px solid #cde3e6 !important;
+}
+[data-theme="dark"] [id*="metrics" i] .category-header, 
+[data-theme="dark"] [id*="climate" i] .category-header, 
+[data-theme="dark"] [id*="scales" i] .category-header {
+    border-left: 4px solid #decea4 !important;
+}
+
+/* 2. 🔍 КОНТЕКСТ (factors, food) — Нейтрально-сірий / Графітовий (Об'єктивна реальність) */
+[id*="factors" i] .category-header, 
+[id*="food" i] .category-header {
+    border-left: 4px solid #f0c827 !important;
+}
+[data-theme="dark"] [id*="factors" i] .category-header, 
+[data-theme="dark"] [id*="food" i] .category-header {
+    border-left: 4px solid #d0d009 !important;
+}
+
+/* 3. 🫀 ТІЛО ТА СЕРЦЕ (somatic, affects, emotions, needs, boundaries) 
+   Тіло залишаємо синім/водяним, а почуття — теплим теракотовим */
+[id*="somatic" i] .category-header {
+    border-left: 4px solid #5a9cb8 !important;
+}
+[data-theme="dark"] [id*="somatic" i] .category-header {
+    border-left: 4px solid #7cb0c9 !important;
+}
+
+[id*="affects" i] .category-header, 
+[id*="emotions" i] .category-header,
+[id*="needs" i] .category-header,
+[id*="boundaries" i] .category-header {
+    border-left: 4px solid #e54709 !important; /* Насичений коралово-червоний */
+}
+[data-theme="dark"] [id*="affects" i] .category-header, 
+[data-theme="dark"] [id*="emotions" i] .category-header,
+[data-theme="dark"] [id*="needs" i] .category-header,
+[data-theme="dark"] [id*="boundaries" i] .category-header {
+    border-left: 4px solid #c45b43 !important; /* Приглушений теракотовий для темної теми */
+}
+
+/* 4. ⚡ ІСКРИ РОЗУМУ (thoughts, obsessions, urges) — Глибокий лавандовий / Індиго (Електрика мозку) */
+[id*="thoughts" i] .category-header, 
+[id*="obsessions" i] .category-header, 
+[id*="now" i] .category-header {
+    border-left: 4px solid #8c76c3 !important;
+}
+[data-theme="dark"] [id*="thoughts" i] .category-header, 
+[data-theme="dark"] [id*="obsessions" i] .category-header, 
+[data-theme="dark"] [id*="now" i] .category-header {
+    border-left: 4px solid #8e7cc3 !important;
+}
+
+/* 5. 🛡 РЕАКЦІЇ (actions) — Динамічний бурштиновий / Охра (Енергія дії) */
+[id*="actions" i] .category-header {
+    border-left: 4px solid #d92b9f !important;
+}
+[data-theme="dark"] [id*="actions" i] .category-header {
+    border-left: 4px solid #a62079 !important;
+}
+
+/* 6. ⚓ ВІДНОВЛЕННЯ (parts, practices) — Фірмова шавлія (Зцілення та інтеграція) */
+[id*="parts" i] .category-header, 
+[id*="practices" i] .category-header {
+    border-left: 4px solid #95085f !important;
+}
+
+        /* Загальний стиль для ліній: робимо їх округлими та красивими */
+.category-header {
+    border-left: 4.5px solid transparent;
+    
+    /* 🛡️ ЖОРСТКЕ заокруглення верхніх кутів (лікує вилізання смужки) */
+    border-top-left-radius: 11px !important;
+    border-top-right-radius: 11px !important;
+    
+    /* Нижні кути залишаємо гострими, вони там не потрібні */
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+
+
+
+
+
+
+        /* 🎭 ЕСТЕТИЧНЕ КОЛЬОРОВЕ КОДУВАННЯ КАТЕГОРІЙ (ЛІВА ГРАНЬ) */
+        
+        .category-header {
+            border-left: 4.5px solid transparent;
+            border-top-left-radius: 4px;
+            border-bottom-left-radius: 4px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        /* 1. Навколишній контекст (FACTORS / TASKS) — Спокійний землисто-сірий */
+        [id*="factors" i] .category-header, [id*="tasks" i] .category-header {
+            border-left-color: #909692 !important;
+        }
+        
+        /* 2. Соматика та споживання (BODY / INTAKE) — Глибокий затишний індиго/синій */
+        [id*="body" i] .category-header, [id*="intake" i] .category-header {
+            border-left-color: #4A6FA5 !important;
+        }
+        [data-theme="dark"] [id*="body" i] .category-header, [data-theme="dark"] [id*="intake" i] .category-header {
+            border-left-color: #6B8EBF !important;
+        }
+
+        /* 3. Внутрішній світ та емоції (MIND / EMOTIONS / TRIGGERS) — Складна теракота / приглушений бордо */
+        [id*="mind" i] .category-header, [id*="emotions" i] .category-header, [id*="triggers" i] .category-header {
+            border-left-color: #e62630 !important;
+        }
+        [data-theme="dark"] [id*="mind" i] .category-header, [data-theme="dark"] [id*="emotions" i] .category-header, [data-theme="dark"] [id*="triggers" i] .category-header {
+            border-left-color: #9d242a !important;
+        }
+
+        /* 4. Практики та трансформація (PRACTICES / SELF / COPINGS) — Твоя фірмова насичена шавлія */
+        [id*="practices" i] .category-header, [id*="self" i] .category-header, [id*="copings" i] .category-header {
+            border-left-color: var(--accent) !important;
+        }
+        
+        /* 5. Шкали вимірювання (SCALSE / SCALES) — Шляхетне старе золото / пісок */
+        [id*="scalse" i] .category-header, [id*="scales" i] .category-header {
+            border-left-color: #C2A670 !important;
+        }
+        [data-theme="dark"] [id*="scalse" i] .category-header, [data-theme="dark"] [id*="scales" i] .category-header {
+            border-left-color: #D6BE8D !important;
+        }
+
+
+
+
+
+
+
+        /* 📊 СТАТИСТИКА (Бейджі та Кнопка) */
+        .stats-mode-btn { 
+            background: transparent; border: 1px dashed var(--border); color: var(--text-desc); 
+            font-size: 8px; font-weight: 800; padding: 4px 8px; border-radius: 8px; cursor: pointer; transition: 0.2s;
+        }
+        .stats-mode-btn.active-toggle { color: var(--accent); border-color: var(--accent); background: var(--accent-light);}
+        
+        .stats-badge {
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--text-desc);
+            background: var(--bg-color);
+            border: 0.5px solid var(--border);
+            border-radius: 6px;
+            padding: 2px 4px;
+            margin-left: 7px;
+            opacity: 0.7;
+            vertical-align: middle;
+            display: inline-block;
+        }
+
+        /* 🟢 ДОДАНО: Стиль для статистично значущої кількості трекінгів */
+        .stats-badge.high-volume {
+            color: var(--accent);
+            background: var(--accent-light);
+            border-color: rgba(72, 94, 80, 0.3);
+            opacity: 1;
+        }
+        [data-theme="dark"] .stats-badge.high-volume {
+            border-color: rgba(163, 191, 168, 0.3);
+        }
+        
+        /* Для емодзі-карток бейдж красиво висить у лівому верхньому кутку */
+        .grid-unified.icon-only-grid .stats-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            margin: 0;
+            font-size: 7px;
+        }
+
+
+
+
+
+
+        /* 📊 МІКРО-БАР "РОЗПОДІЛ ФОКУСУ" У ЗАГОЛОВКАХ */
+        .cat-analytic-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 8px;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+        .category-header:hover .cat-analytic-wrap {
+            opacity: 1;
+        }
+        .cat-analytic-bar-bg {
+            width: 40px; /* Дуже компактна лінія */
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            display: flex;
+        }
+        .cat-analytic-bar-fill {
+            height: 100%;
+            background: var(--text-desc); /* Спокійний колір, який не кричить */
+            border-radius: 2px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .cat-analytic-text {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-desc);
+            font-family: monospace; /* Робить цифри рівними та "технічними" */
+        }
+
+
+
+
+
+
+
+        /* 🔗 КОРЕЛЯЦІЇ (СИНАПСИ) В ІНФО-БЛОЦІ */
+        .synapses-wrap {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border); /* Делікатна лінія-розділювач */
+        }
+        .synapses-wrap.no-border { 
+            border-top: none; padding-top: 0; margin-top: 0; 
+        }
+        .synapses-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .synapse-item {
+            font-size: 11px;
+            color: var(--text-desc);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start; /* 🟢 ФІКС: Вирівнює текст по верху при переносі */
+            gap: 6px; /* 🟢 ФІКС: Задає безпечну відстань між текстом і відсотком */
+            padding: 3px 0 3px 14px;
+            position: relative;
+        }
+        .synapse-item::before {
+            content: "•";
+            position: absolute;
+            left: 4px;
+            top: 4px; /* 🟢 ФІКС: Жорстко фіксує крапку зверху, якщо текст в 2 рядки */
+            color: var(--accent); 
+            opacity: 0.8;
+        }
+        .synapse-item span:first-child {
+            flex: 1; /* 🟢 ФІКС: Текст займає весь вільний простір... */
+            word-break: break-word; /* ...і акуратно переноситься, якщо не влазить */
+            line-height: 1.2;
+        }
+        .synapse-percent {
+            font-family: monospace;
+            opacity: 0.6;
+            font-size: 10px;
+            flex-shrink: 0; /* 🟢 ФІКС: Жорстко забороняє відсотку здавлюватися */
+            margin-top: 1px;
+        }
+
+
+
+
+
+
+      /* =========================================================
+           👑 ТРИ РЕЖИМИ ВІДОБРАЖЕННЯ 
+           ========================================================= */
+
+        /* --- 1. РЕЖИМ СІТКИ (⊞) --- */
+        [data-layout="grid"] .grid-unified:not(.icon-only-grid) {
+            display: grid !important;
+            grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+            align-items: stretch !important; /* 🟢 ФІКС: Змушує картки в ряду тягнутися до найвищої */
+        }
+        [data-layout="grid"] .grid-unified:not(.icon-only-grid) .option-btn {
+            grid-column: span 2 !important; width: 100% !important; height: 100% !important; align-self: stretch !important; /* 🟢 ФІКС: Заповнює висоту */
+        }
+        [data-layout="grid"] .grid-unified:not(.icon-only-grid) .option-btn.parent-card { grid-column: 1 / -1 !important; }
+        [data-layout="grid"] [id*="practices" i] .option-btn,
+        [data-layout="grid"] [id*="copings" i] .option-btn,
+        [data-layout="grid"] [id*="emotions" i] .option-btn,
+        [data-layout="grid"] [id*="sub-parts" i] .option-btn,
+        [data-layout="grid"] [id*="ocd" i] .option-btn { grid-column: span 3 !important; }
+        
+        @media (max-width: 600px) {
+            [data-layout="grid"] .grid-unified:not(.icon-only-grid) .option-btn { grid-column: span 3 !important; }
+            [data-layout="grid"] [id*="practices" i] .option-btn,
+            [data-layout="grid"] [id*="copings" i] .option-btn,
+            [data-layout="grid"] [id*="emotions" i] .option-btn,
+            [data-layout="grid"] [id*="sub-parts" i] .option-btn,
+            [data-layout="grid"] [id*="ocd" i] .option-btn { grid-column: 1 / -1 !important; }
+        }
+
+        /* --- 2. РЕЖИМ СПИСКУ (☰) --- */
+        [data-layout="list"] .grid-unified:not(.icon-only-grid) {
+            display: grid !important; grid-template-columns: 1fr !important; align-items: start !important;
+        }
+        [data-layout="list"] .grid-unified:not(.icon-only-grid) .option-btn { width: 100% !important; grid-column: 1 / -1 !important; }
+
+        /* --- 3. РЕЖИМ ХМАРКИ (☁️) --- */
+        [data-layout="cloud"] .grid-unified:not(.icon-only-grid) {
+            display: flex !important; flex-wrap: wrap !important; align-items: flex-start !important;
+        }
+        [data-layout="cloud"] .grid-unified:not(.icon-only-grid) .option-btn {
+            width: auto !important; max-width: 100% !important; flex: 1 1 auto !important; height: auto !important;
+        }
+        [data-layout="cloud"] .grid-unified:not(.icon-only-grid) .option-btn div[style*="justify-content:space-between"] {
+            justify-content: flex-start !important; gap: 8px !important;
+        }
+        [data-layout="cloud"] .grid-unified:not(.icon-only-grid) .option-btn.parent-card { width: 100% !important; flex: 1 1 100% !important; }
+
+        /* 🟢 МАГІЯ ОПИСІВ: Опис після тире показується ТІЛЬКИ коли картка АКТИВНА або в режимі СПИСКУ */
+        .option-desc { display: none !important; margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--border); }
+        .option-btn.active .option-desc { display: block !important; }
+        [data-layout="list"] .option-desc { display: block !important; }
+
+        /* 🟢 МАГІЯ РОЗДІЛЕННЯ: Вставки (міні-заголовки, коментарі) гарантовано розривають ряд */
+        .category-comment, body .grid-unified > div[style*="grid-column: 1 / -1"] {
+            flex: 1 1 100% !important; width: 100% !important;
+        }
+
+        /* --- 🟢 ІЗОЛЬОВАНА СІТКА ЕМОДЗІ repeat(# контролює кількість колонок) --- */
+        [data-layout] .grid-unified.icon-only-grid { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+        @media (max-width: 600px) { [data-layout] .grid-unified.icon-only-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+        [data-layout] .grid-unified.icon-only-grid .option-btn { width: 100% !important; grid-column: span 1 !important; flex: none !important; min-height: 46px !important; }
+
+        /* --- 🟢 ФІКС МІНІ-ЗАГОЛОВКІВ --- */
+        .mini-header { font-size: 12px !important; margin: 6px 6px 2px !important; padding: 0 !important; line-height: 1.2 !important; }
+
+
+        /* 🟢 ФІКС: Вбудовані шкали (суб-шкали) по 2 в ряд у режимі Хмарки */
+        [data-layout="cloud"] .grid-unified .global-scale-widget {
+            flex: 1 1 calc(50% - 6px) !important; /* Намагається стати на 50% мінус відступ */
+            min-width: 280px !important; /* Захист: на вузьких екранах телефонів стануть по 1 */
+            width: auto !important;
+        }
+
+
+        
+
+/* 🟢 МАГІЯ: Спливаюча шкала в режимі Хмарки (без стрибків інтерфейсу) */
+        
+        [data-layout="cloud"] .category-block:has(.option-btn.active) {
+            overflow: visible !important;
+        }
+
+        /* 1. За замовчуванням ховаємо шкалу активної картки в хмарці */
+        [data-layout="cloud"] .option-btn.active .scale-container {
+            display: none !important;
+        }
+
+        /* 2. Показуємо ТІЛЬКИ для картки, по якій клікнули щойно (.show-cloud-popup) */
+        [data-layout="cloud"] .option-btn.active.show-cloud-popup .scale-container {
+            display: flex !important;
+            position: absolute !important;
+            top: calc(100% + 6px) !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            background: var(--card-bg) !important;
+            border: 1px solid var(--accent) !important;
+            border-radius: 12px !important;
+            padding: 8px 12px !important;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.08) !important;
+            z-index: 101 !important;
+            width: max-content !important;
+        }
+
+        /* Піднімаємо саму картку, щоб шкала не ховалася під іншими */
+        [data-layout="cloud"] .option-btn.active.show-cloud-popup {
+            z-index: 100 !important;
+        }
+
+        [data-layout="cloud"] .option-btn.active .option-desc { display: none !important; }
+
+
+
+
+       /* 🟢 ФІКС 1: Розумні батьківські картки (Meditation, Pranayama) */
+        
+        /* У сітці (⊞) та списку (☰): батьківська картка розтягується на всю ширину і розриває ряд */
+        [data-layout="grid"] #app-container .grid-unified .option-btn.parent-card,
+        [data-layout="list"] #app-container .grid-unified .option-btn.parent-card {
+            grid-column: 1 / -1 !important; /* Займає всі колонки, скидаючи сусідів вниз */
+            width: 100% !important;
+           
+        }
+
+        /* У хмарці (☁️): залишаємо твій ідеальний компактний розмір (НЕ розтягуємо) */
+        [data-layout="cloud"] #app-container .grid-unified .option-btn.parent-card {
+            width: auto !important;
+            padding-right: 20px !important; 
+            grid-column: auto !important;
+            margin-top: 0px !important;
+        }
+
+        /* Спільний візуальний стиль (зелена смужка зліва) */
+        #app-container .grid-unified .option-btn.parent-card {
+            margin-bottom: 4px !important;
+            border-left: 4px solid var(--accent) !important;
+            border-top-left-radius: 10px !important;
+            border-bottom-left-radius: 10px !important;
+        }
+
+        /* 🟢 ФІКС 2: Дизайн опису всередині картки (як у "Нудота") */
+        .option-desc { 
+            display: none !important; 
+            margin-top: 6px; 
+            padding-top: 6px; 
+            border-top: 1px dashed var(--border); 
+            color: var(--text-desc); 
+            font-size: 11.5px; 
+            line-height: 1.35; 
+            font-style: normal !important; /* Прямий шрифт, а не курсив */
+            white-space: normal !important; 
+            word-wrap: break-word !important;
+            max-width: 250px !important; /* 🟢 МАГІЯ: Жорстко забороняє опису розтягувати картку на весь екран! */
+        }
+        
+/* 🟢 ФІКС 2: Дизайн опису всередині картки */
+        .option-desc { 
+            display: none !important; 
+            margin-top: 6px; 
+            padding-top: 6px; 
+            border-top: 1px dashed var(--border); 
+            color: var(--text-desc); 
+            font-size: 10.5px; 
+            line-height: 1.35; 
+            font-style: normal !important; 
+            white-space: normal !important; 
+            word-wrap: break-word !important;
+            max-width: 150px !important; /* Обмеження для хмарки/сітки */
+        }
+        
+        /* В повному режимі (список ☰) текст розтягується на всю ширину екрана! */
+        [data-layout="list"] .option-desc {
+            max-width: 100% !important;
+        }
+
+        /* Гарантуємо, що опис завжди показується, коли картка активна */
+        .option-btn.active .option-desc { display: block !important; }
+        [data-layout="list"] .option-desc { display: block !important; }
+        [data-layout="cloud"] .option-desc { display: none !important; }
+        [data-layout="cloud"] .option-btn.active .option-desc { display: none !important; } /* 🟢 ФІКС: Жорстко ховаємо в хмарці! */
+        
+
+/* 🟢 МАГІЯ: Ховаємо меню шкали, коли відкрита довідка ⓘ, щоб вони не накладалися */
+        .option-btn:has(.option-info.open) .scale-container {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transition: opacity 0.2s ease;
+        }
+
+
+
+
+        /* ========================================= */
+        /* 📝 ДИЗАЙН ПОЛЯ КОМЕНТАРЯ (Компактний)     */
+        /* ========================================= */
+        
+        /* Робимо обгортку гнучкою */
+        .card-note-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-input-field {
+            width: 0px !important;  /* 🟢 МАГІЯ: Обнуляємо заводську ширину, щоб не розпирало меню! */
+            min-width: 100% !important; /* 🟢 Але розтягуємо на ширину кнопок */
+            box-sizing: border-box; 
+            
+            /* Забороняємо довгому тексту ламати поле */
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            
+            background: var(--bg-color); 
+            border: 1px dashed var(--border); 
+            border-radius: 6px; 
+            padding: 4px 8px; 
+            font-size: 10px; 
+            color: var(--text-main); 
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        
+        .note-input-field:focus {
+            background: var(--card-bg) !important;
+            border: 1px dashed var(--accent) !important;
+            color: var(--text-main) !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        /* Ефект збереженого коментаря */
+        .note-input-field.saved {
+            background: var(--card-bg) !important;
+            border: 1px solid var(--accent) !important;
+            color: var(--text-main) !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+
+
+
+/* ========================================= */
+        /* 📋 РЕЖИМ СПИСКУ (☰) ТА ІКОНКА НАЛАШТУВАНЬ */
+        /* ========================================= */
+        
+        /* Ховаємо опис за замовчуванням (щоб не ламати Хмарку) */
+        .list-mode-desc {
+            display: none;
+        }
+
+        /* 🟢 Показуємо опис ТІЛЬКИ в режимі списку та сітки */
+        [data-layout="list"] #app-container .list-mode-desc,
+        [data-layout="grid"] #app-container .grid-unified:not(.icon-only-grid) .list-mode-desc {
+            display: block;
+            margin-top: 6px;
+            font-size: 11.5px;
+            color: var(--text-desc);
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        /* Анімація при наведенні на ✎ */
+        .note-icon-btn:hover {
+            opacity: 1 !important;
+            color: var(--accent) !important;
+            transform: scale(1.15);
+        }
+        
+
+        /* ========================================= */
+        /* 📱 ФІКС: ІНФО-ВІКНО (ⓘ) ЯК ТУЛТИП НА МОБІЛЬНОМУ */
+        /* ========================================= */
+        @media (max-width: 768px) {
+            #app-container .grid-unified .option-info.open {
+                position: absolute !important; /* Відв'язуємо від екрану, прив'язуємо до самої картки */
+                top: 100% !important;          /* Змушуємо вистрибувати знизу, як олівець */
+                bottom: auto !important;
+                transform: none !important;    /* Відміняємо жорстке центрування */
+                
+                width: 150px !important;       /* Робимо компактним, а не на весь екран */
+                max-width: calc(100vw - 32px) !important; /* Захист, щоб не вилізло за краї на дуже вузьких екранах */
+                
+                margin-top: 6px !important;    /* Акуратний відступ вниз від картки */
+                z-index: 100 !important;       /* Щоб завжди було поверх інших карток */
+            }
+        }
+
+    /* ========================================= */
+        /* 📱 ФІКС: ЕМОДЗІ-КАРТКИ НА МОБІЛЬНОМУ (ХМАРКА) */
+        /* ========================================= */
+        @media (max-width: 768px) {
+            /* 1. Робимо картки ширшими ТІЛЬКИ для категорій з емодзі */
+            [data-layout="cloud"] #app-container .grid-unified.icon-only-grid .option-btn:not(.parent-card) {
+                min-width: 85px !important; 
+                flex: 1 1 calc(33% - 8px) !important; 
+            }
+
+            /* 2. Центруємо ТІЛЬКИ емодзі, щоб не ламати звичайний текст і не перекривати іконки ⓘ */
+            [data-layout="cloud"] #app-container .grid-unified.icon-only-grid .option-btn .option-name {
+                padding-right: 0 !important; 
+                text-align: center !important;
+                width: 100% !important;
+            }
+
+            /* 3. Щоб іконки ⓘ та ✎ не зливалися з фоном емодзі */
+            [data-layout="cloud"] #app-container .grid-unified.icon-only-grid .option-btn > div:nth-child(2) {
+                background: var(--card-bg); 
+                border-radius: 4px;
+                padding-left: 2px;
+            }
+        }
+
+        /* ========================================= */
+        /* 📱 ФІКС: IPHONE ЗУМ ТА БЛОКУВАННЯ ЗСУВУ   */
+        /* ========================================= */
+        
+        /* 1. Блокуємо випадковий горизонтальний зсув всієї сторінки */
+        body, html {
+            overflow-x: clip !important; 
+        }
+
+        /* 2. Захист від авто-зуму на iPhone при кліку на поле коментаря */
+        @media (max-width: 768px) {
+            .note-input-field { 
+                font-size: 10px !important; 
+            }
+        }
+
+
+
+        /* ========================================= */
+        /* 🛠 ФІКС: РОЗУМНА ШИРИНА ВІКОНЦЯ (ⓘ)       */
+        /* ========================================= */
+        
+        /* 1. Ширина підлаштовується під текст (ніякого зайвого простору) */
+        #app-container .grid-unified .option-info,
+        #app-container .grid-unified .scale-info-block {
+            width: max-content !important; 
+            max-width: 200px !important;   /* Захист від надто довгих текстів */
+            min-width: 100px !important;   
+        }
+
+        /* 2. Мобільна адаптація */
+        @media (max-width: 768px) {
+            #app-container .grid-unified .option-info,
+            #app-container .grid-unified .scale-info-block {
+                max-width: calc(100vw - 32px) !important;
+            }
+        }
+
+ 
+
+
+        /* ========================================= */
+        /* 🛠 ФІКС: РОЗУМНА І КОМПАКТНА ШИРИНА ВІКНА */
+        /* ========================================= */
+        
+        #app-container .grid-unified .option-info,
+        #app-container .grid-unified .option-info.open {
+            width: max-content !important; /* Облягає контент (цифри/текст) */
+            min-width: 160px !important;   /* Мінімально можлива ширина (щоб влізли кнопки 1-5) */
+            max-width: 240px !important;   /* Максимальна ширина для довгого тексту */
+            white-space: normal !important;
+        }
+
+        /* На телефоні діють ті ж самі ідеальні пропорції */
+        @media (max-width: 768px) {
+            #app-container .grid-unified .option-info.open {
+                width: max-content !important; 
+                min-width: 100px !important; 
+                max-width: 180px !important; 
+            }
+        }
+
+
+
+        /* ========================================= */
+        /* 🧹 ФІКС: ПРИБИРАЄМО ЛІНІЮ ПРИ ЗАКРИТТІ ⓘ  */
+        /* ========================================= */
+        
+        #app-container .option-info:not(.open), 
+        #app-container .scale-info-block:not(.open) {
+            border-color: transparent !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+
+
+
+
+        /* ========================================= */
+        /* 🎯 ФІКС: ВЕРТИКАЛЬНЕ ЦЕНТРУВАННЯ БЕДЖІВ   */
+        /* ========================================= */
+        
+        /* Змушуємо кнопки та заголовки шкал ідеально вирівнювати свій вміст по центру */
+        .global-scale-title, 
+        .option-name {
+            display: inline-flex !important;
+            align-items: center !important;
+            flex-wrap: wrap !important;
+        }
+        
+        /* Зберігаємо центрування для сітки з одними емодзі */
+        .grid-unified.icon-only-grid .option-name {
+            display: flex !important;
+            justify-content: center !important;
+        }
+
+        /* Налаштування самого лічильника */
+        .stats-badge {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin-top: 0 !important;
+            transform: translateY(-1px) !important; /* Мікро-зсув для ідеального збігу з великими літерами */
+        }
+
+        /* ========================================= */
+        /* 🎯 ФІКС: ВИРІВНЮВАННЯ ВМІСТУ КАРТОК       */
+        /* ========================================= */
+        
+        /* 1. За замовчуванням притискаємо вміст карток до ВЕРХУ (щоб назви були на одному рівні) */
+        #app-container .option-btn {
+            justify-content: flex-start !important;
+        }
+        
+        #app-container .option-clickable-area {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-start !important; 
+            flex: 1 !important; 
+        }
+
+        /* 2. АЛЕ для сітки з одними іконками (емодзі) залишаємо ідеальне центрування по центру */
+        #app-container .grid-unified.icon-only-grid .option-btn,
+        #app-container .grid-unified.icon-only-grid .option-clickable-area {
+            justify-content: center !important;
+        }
+
+
+
+        /* ========================================= */
+        /* 🛑 ФІКС: БЛОКУВАННЯ СТРИБКА КАРТКИ        */
+        /* ========================================= */
+        
+        /* Якщо ми натискаємо на відкрите меню, повзунки шкали або кнопку ⋮, 
+           забороняємо головній картці реагувати анімацією "фізичного натискання" */
+        #app-container .option-btn:has(.option-info:active):active,
+        #app-container .option-btn:has(.unified-menu-btn:active):active,
+        #app-container .category-block:has(.scale-info-block:active):active,
+        #app-container .category-block:has(.unified-menu-btn:active):active,
+        #app-container .category-block:has(.slider-container:active):active {
+            transform: none !important;
+        }
+
+
+
+        /* ========================================= */
+        /* 🔍 ФІКС: УЛЬТРА-КОМПАКТНИЙ ПОШУК (ОНОВЛЕНО)*/
+        /* ========================================= */
+
+        /* 1. Блоки категорій: робимо стабільний, красивий відступ між групами (PRACTICES -> SOMATIC) */
+        #app-container.search-compact-mode .category-block {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            margin: 0 0 12px 0 !important; /* 🟢 ФІКС 1: Зменшили відступ для компактності (було 24px) */
+            padding: 0 !important;
+            overflow: visible !important; /* 🟢 ФІКС 2: Скасовує обрізання літер на невидимих кутах */
+        }
+
+        #app-container.search-compact-mode .category-content {
+            padding: 0 !important;
+            border: none !important;
+        }
+
+        /* 2. Міні-заголовки: відсуваємо їх від кнопок, щоб не лізли на голову */
+        #app-container.search-compact-mode .category-header {
+            padding: 0 0 6px 4px !important; /* Відступ ЗНИЗУ, щоб кнопки "дихали" */
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            min-height: auto !important;
+            pointer-events: none !important; /* 🟢 ФІКС 3: Блокуємо випадковий клік по заголовку в режимі пошуку */
+        }
+        
+        #app-container.search-compact-mode .category-header-left span:first-child {
+            font-family: 'Manrope', -apple-system, sans-serif !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 1px !important;
+            color: var(--text-desc) !important;
+            opacity: 0.7 !important;
+            line-height: 1 !important;
+        }
+
+        /* Ховаємо все зайве з шапки */
+        #app-container.search-compact-mode .cat-analytic-wrap,
+        #app-container.search-compact-mode .category-badge,
+        #app-container.search-compact-mode .category-header-right,
+        #app-container.search-compact-mode .subheader-title {
+            display: none !important;
+        }
+
+        /* 3. ЗНИЩУЄМО ПОРОЖНЕЧІ: Вбиваємо відступи прихованих підзаголовків */
+        #app-container.search-compact-mode .subheader-wrap {
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+
+        /* 4. Ідеальна хмарка: змушуємо різні підгрупи виглядати як єдине ціле */
+        #app-container.search-compact-mode .grid-unified {
+            display: flex !important; 
+            flex-wrap: wrap !important;
+            gap: 6px !important; /* Горизонтальний і вертикальний відступ всередині */
+            padding: 0 !important;
+            margin: 0 0 6px 0 !important; /* Імітуємо такий самий відступ (gap) між різними підгрупами */
+        }
+        
+        #app-container.search-compact-mode .grid-unified:empty {
+            display: none !important;
+            margin: 0 !important;
+        }
+
+        /* 5. Кнопки: акуратні, не розтягуються */
+        #app-container.search-compact-mode .option-btn {
+            width: auto !important;
+            flex: 0 1 auto !important;
+            margin: 0 !important;
+        }
+
+
+
+        /* 🧹 ОЧИЩЕННЯ ВІЗУАЛЬНОГО ШУМУ ПІД ЧАС ПОШУКУ */
+#app-container.search-compact-mode .list-mode-desc,
+#app-container.search-compact-mode .practice-tags-wrap,
+/* #app-container.search-compact-mode .stats-badge, */
+#app-container.search-compact-mode .category-comment {
+    display: none !important;
+}
+
+/* Робимо картки ще компактнішими, щоб на екран влазило більше результатів */
+#app-container.search-compact-mode .option-btn {
+    padding: 6px 10px !important;
+    min-height: auto !important;
+}
+
+
+
+
+
+
+        /* ========================================= */
+        /* 🟢 МАГІЯ ТИМЧАСОВИХ КАРТОК (БРОНЕБІЙНИЙ ФІКС) */
+        /* ========================================= */
+        
+        /* Дизайн самої тимчасової картки (пунктир) */
+        .custom-added-card {
+            border: 1px dashed var(--accent) !important;
+            background-image: linear-gradient(135deg, rgba(72,94,80,0.03) 0%, rgba(72,94,80,0) 100%) !important;
+        }
+        .custom-added-card.active {
+            border-style: solid !important;
+            background-color: var(--accent-light) !important;
+        }
+
+        /* 1. СТАНДАРТНІ КАТЕГОРІЇ */
+        #app-container .grid-unified .add-card-btn {
+            border: 1px dashed var(--border) !important;
+            background: transparent !important;
+            color: var(--text-desc) !important;
+            box-shadow: none !important;
+            cursor: pointer;
+            
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            
+            /* 🎯 ЖОРСТКО ФІКСУЄМО РОЗМІР (вбиваємо спадкові min-width) */
+            flex: 0 0 32px !important; 
+            width: 32px !important;
+            min-width: 32px !important; 
+            max-width: 32px !important;
+            
+            height: 26px !important; 
+            min-height: 26px !important;
+            max-height: 26px !important;
+            
+            padding: 0 !important;
+            border-radius: 8px !important; 
+            
+            /* 🎯 ФІКС ПОЗИЦІЇ: центруємо по висоті ряду, ставимо зліва */
+            align-self: center !important; 
+            margin: 0 0 0 4px !important; 
+            
+           
+            /* 🎯 ПОВЕРТАЄМО ORDER: відправляємо кнопку в самий кінець! */
+            order: 999 !important; 
+            
+            opacity: 0.5;
+            transition: all 0.2s ease !important;
+        }
+        
+        /* Гарантуємо, що привид сітки завжди йде після кнопки + */
+        #app-container .grid-unified::after {
+            order: 1000 !important;
+        } 
+        
+        /* 2. ФАКТОРИ (icon-only-grid) */
+        #app-container .grid-unified.icon-only-grid .add-card-btn {
+            flex: 0 0 54px !important; 
+            width: 54px !important;
+            min-width: 54px !important;
+            max-width: 54px !important;
+            
+            height: 44px !important; 
+            min-height: 44px !important;
+            max-height: 44px !important;
+            
+            border-radius: 12px !important;
+            margin: 0 !important; 
+        }
+
+        /* 3. РЕЖИМ ХМАРИНКИ (Cloud mode) */
+        [data-layout="cloud"] #app-container .grid-unified .add-card-btn {
+            flex: 0 0 36px !important;
+            width: 36px !important;
+            min-width: 36px !important;
+            max-width: 36px !important;
+            
+            height: 30px !important;
+            min-height: 30px !important;
+            max-height: 30px !important;
+            
+            border-radius: 10px !important;
+            margin: 0 0 0 4px !important;
+        }
+
+        /* Анімації та іконка */
+        #app-container .grid-unified .add-card-btn:hover, 
+        #app-container .grid-unified .add-card-btn:active {
+            opacity: 1;
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+            background: var(--bg-color) !important;
+            transform: scale(0.96);
+        }
+        
+        #app-container .grid-unified .add-card-btn .plus-icon {
+            font-size: 20px !important; 
+            font-weight: 400 !important;
+            line-height: 0 !important; 
+            display: block !important;
+            margin: 0 !important;
+        }
+
+        /* Ховаємо під час пошуку */
+        #app-container.search-compact-mode .add-card-btn {
+            display: none !important;
+        }
+
+
+
+#app-container .grid-unified .custom-input-active {
+            order: 999 !important; 
+            grid-column: auto !important; 
+            width: auto !important;
+            min-width: 80px !important; 
+            max-width: 100% !important; 
+            flex: 0 1 auto !important;
+            
+            /* 🟢 ГОЛОВНІ ФІКСИ ВИСОТИ ТА ФОРМИ: */
+            padding: 10px 12px !important; /* Точнісінько такі ж відступи, як у звичайних карток */
+            border-radius: 12px !important; /* Плавні кути, як у сусідів (було 8px) */
+            align-self: stretch !important; /* Змушує поле тягнутися на всю висоту поточного ряду */
+            
+            border: 1px solid var(--accent) !important;
+            background: var(--card-bg) !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            margin: 0 0 0 4px !important;
+        }
+
+
+
+        /* 🟢 МАГІЯ: Елегантний та мінімалістичний Inbox (Трей) */
+        #app-container #cat-Inbox { 
+            margin-top: 24px !important; 
+            background: transparent !important; 
+            border: 1px dashed var(--accent) !important; 
+            box-shadow: none !important; 
+        }
+        
+        #app-container #cat-Inbox .category-header {
+            border: none !important;
+            padding-bottom: 0 !important;
+            background: transparent !important;
+        }
+
+        /* Ховаємо стрілочку ▼, бо він не згортається */
+        #app-container #cat-Inbox .category-chevron {
+            display: none !important;
+        }
+
+        /* 🛡️ Бронебійний захист: контент ЗАВЖДИ видимий */
+        #app-container #cat-Inbox .category-content {
+            border-top: none !important;
+            padding: 4px 12px 12px !important;
+            display: block !important; 
+        }
+
+        /* Приховуємо технічне слово "ІНШЕ" */
+        #app-container #cat-Inbox .subheader-title { display: none !important; }
+        #app-container #cat-Inbox .subheader-wrap { margin: 0 !important; padding: 0 !important; border: none !important; }
+        
+        /* Змушуємо картки показуватися, навіть якщо скрипт вішає статус "згорнуто" */
+        #app-container #cat-Inbox .subheader-wrap.collapsed .sub-content { display: flex !important; }
+        [data-layout="grid"] #app-container #cat-Inbox .subheader-wrap.collapsed .sub-content,
+        [data-layout="list"] #app-container #cat-Inbox .subheader-wrap.collapsed .sub-content { display: grid !important; }
+        
+
+
+/* =========================================================
+           ✨ СТИЛІ ДЛЯ ХАБУ РЕКОМЕНДАЦІЙ ТА ПЛАВАЮЧОЇ КНОПКИ
+           ========================================================= */
+       
+
+        /* Стилі для верхньої панелі рекомендацій */
+        .assistant-hub-container {
+            width: 100% !important;
+            border: none;
+            background: transparent !important;
+            margin-bottom: 12px !important;
+            padding: 12px !important;
+            border-radius: 12px !important;
+            box-sizing: border-box !important;
+            box-shadow: 0 4px 16px rgba(72, 94, 80, 0.04) !important;
+        }
+
+        /* Адаптивність для кнопки на маленьких екранах */
+        @media (max-width: 480px) {
+            #assistant-toggle-btn {
+                right: 155px !important; /* Трохи притискаємо на iPhone */
+                bottom: 24px !important;
+            }
+        }
+
+        @keyframes pulse-glow {
+    0% { box-shadow: 0 0 0 0 rgba(229, 160, 0, 0.4); }
+    70% { box-shadow: 0 0 0 6px rgba(229, 160, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(229, 160, 0, 0); }
+}
+
+.fab-has-recommendations {
+    animation: pulse-glow 2s infinite;
+    border: 1px solid rgba(229, 160, 0, 0.5) !important;
+}
+
+
+
+
+/* Вимикаємо "привид" у сітках, де є лише шкали (без звичайних карток) */
+#app-container .grid-unified:has(.global-scale-widget):not(:has(.option-btn))::after {
+    display: none !important;
+}
+
+/* На мобільних екранах у режимі Хмарки шкали завжди на 100% ширини */
+@media (max-width: 600px) {
+    [data-layout="cloud"] .grid-unified .global-scale-widget {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+}
+
+
+/* Типографічна легенда-коментар (без рамок і фону кнопок) */
+        .category-comment.is-legend {
+            margin: 6px 2px 4px 2px !important;
+            padding: 2px 0 2px 10px !important;
+            border-left: 2px solid var(--border) !important;
+            opacity: 0.9 !important;
+        }
+
+        .category-comment.comment-footer {
+            margin: 12px 2px 2px 2px !important;
+            padding: 8px 0 0 0 !important;
+            border-left: none !important;
+            border-top: 1px dashed var(--border) !important;
+        }
+
+        .legend-list {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 4px 14px;
+            line-height: 1.4;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .legend-prefix {
+            font-size: 11px;
+            color: var(--text-desc);
+            font-weight: 600;
+            font-style: normal;
+            opacity: 0.85;
+        }
+
+        .legend-sym {
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 11.5px;
+        }
+
+        .legend-lbl {
+            color: var(--text-desc);
+            font-weight: 400;
+            font-style: italic;
+        }
+
+
+                /* Підзаголовки (** **) у режимі Хмарки завжди з нового рядка на всю ширину */
+        #app-container .grid-unified > div:has(> .mini-header) {
+            flex: 0 0 100% !important;
+            width: 100% !important;
+        }
+
+        /* У режимі пошуку ховаємо й саму обгортку, щоб не лишала порожніх прогалин */
+        #app-container.search-compact-mode .grid-unified > div:has(> .mini-header) {
+            display: none !important;
+        }
+
+
+
+        /* =========================================================
+           🎯 БЛОКИ РЕКОМЕНДАЦІЙ (Світла і приглушена темна тема)
+           ========================================================= */
+        .rec-box {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            grid-column: 1 / -1;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            overflow: visible !important;
+        }
+        .rec-box:has(.option-info.open) {
+            z-index: 80 !important;
+        }
+        .rec-box-title {
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .rec-box-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        /* Теплий блок: 🎯 Ідеально для зараз */
+        .rec-box-warm {
+            background: #fff9f0;
+            border: 1px solid #e5c9a8;
+            box-shadow: 0 4px 12px rgba(212, 119, 36, 0.06);
+        }
+        .rec-box-warm .rec-box-title { color: #c96f1d; }
+
+        [data-theme="dark"] .rec-box-warm {
+            background: rgba(229, 159, 73, 0.06);
+            border-color: rgba(229, 159, 73, 0.22);
+            box-shadow: none;
+        }
+        [data-theme="dark"] .rec-box-warm .rec-box-title { color: #e5a960; }
+
+        /* Фіолетовий блок: 💡 Можливо, зараз активні */
+        .rec-box-parts {
+            background: rgba(112, 90, 158, 0.05);
+            border: 1px solid rgba(112, 90, 158, 0.18);
+            box-shadow: 0 4px 12px rgba(112, 90, 158, 0.03);
+        }
+        .rec-box-parts .rec-box-title { color: #705a9e; }
+
+        [data-theme="dark"] .rec-box-parts {
+            background: rgba(142, 124, 195, 0.07);
+            border-color: rgba(142, 124, 195, 0.25);
+            box-shadow: none;
+        }
+        [data-theme="dark"] .rec-box-parts .rec-box-title { color: #b7a6e0; }
+
+        /* Сама кнопка всередині блоку рекомендацій */
+        .rec-chip {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 6px 5px 11px;
+            border-radius: 14px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        .rec-chip:has(.option-info.open) {
+            z-index: 90 !important;
+        }
+        .rec-chip-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            line-height: 1.2;
+        }
+        .rec-chip .unified-menu-btn {
+            font-size: 14px;
+            font-weight: 900;
+            opacity: 0.65;
+            padding: 2px 5px;
+            line-height: 1;
+            color: inherit;
+            cursor: pointer;
+            transition: opacity 0.2s, color 0.2s;
+        }
+        .rec-chip .unified-menu-btn:hover { opacity: 1; }
+
+        /* Кольори кнопок (теплий блок) */
+        .rec-chip.variant-warm {
+            background: rgba(212, 119, 36, 0.12);
+            border: 1px solid rgba(212, 119, 36, 0.35);
+            color: #9c5312;
+        }
+        [data-theme="dark"] .rec-chip.variant-warm {
+            background: rgba(229, 159, 73, 0.12);
+            border-color: rgba(229, 159, 73, 0.32);
+            color: #ecc896;
+        }
+
+        /* Кольори кнопок (блок частин) */
+        .rec-chip.variant-parts {
+            background: rgba(112, 90, 158, 0.1);
+            border: 1px solid rgba(112, 90, 158, 0.3);
+            color: #533f7d;
+        }
+        [data-theme="dark"] .rec-chip.variant-parts {
+            background: rgba(142, 124, 195, 0.14);
+            border-color: rgba(142, 124, 195, 0.35);
+            color: #d3c6f2;
+        }
+
+        /* Активний (обраний) стан кнопки */
+        .rec-chip.active {
+            background: var(--accent-light) !important;
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+        }
+
+        /* Гарантуємо, що опис у попапі показується в усіх 3 режимах (Хмарка / Сітка / Список) */
+        #app-container .rec-chip .option-info {
+            text-align: left;
+            font-weight: 400;
+            color: var(--text-desc);
+        }
+        #app-container .rec-chip .option-info .info-popup-desc {
+            display: block !important;
+        }
+        #app-container.search-compact-mode .rec-box {
+            display: none !important;
+        }
+
+
+
+
+       /* =========================================================
+           ✨ СУЧАСНИЙ ТАКТИЛЬНИЙ ПОПАП КАРТКИ (⋮)
+           ========================================================= */
+        #app-container .grid-unified .option-info,
+        #app-container .grid-unified .option-info.open,
+        #app-container .option-info.open {
+            width: 232px !important;
+            min-width: 232px !important;
+            max-width: min(232px, calc(100vw - 32px)) !important;
+            box-sizing: border-box !important;
+        }
+
+        #app-container .option-info.open {
+            padding: 12px !important;
+            border-radius: 16px !important;
+            border: 1px solid var(--border) !important;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+        }
+        [data-theme="dark"] #app-container .option-info.open {
+            border-color: rgba(163, 191, 168, 0.25) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
+        }
+
+        /* 1. Типографіка опису */
+        .popup-info-card {
+            padding: 1px 0 2px 10px;
+            margin-bottom: 10px;
+            border-left: 2.5px solid var(--accent);
+            text-align: left;
+        }
+        .popup-desc-lead {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1.3;
+            margin-bottom: 2px;
+        }
+        .popup-desc-body {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 400;
+            color: var(--text-desc);
+            line-height: 1.45;
+        }
+        .popup-desc-main.is-clamped {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .popup-more-btn {
+            background: none;
+            border: none;
+            padding: 4px 0 0 0;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--accent);
+            cursor: pointer;
+            opacity: 0.85;
+        }
+        .popup-more-btn:hover { opacity: 1; }
+        .popup-desc-ext {
+            display: none;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border);
+            font-size: 11px;
+            color: var(--text-desc);
+            line-height: 1.45;
+        }
+        .popup-desc-ext.open { display: block; }
+
+        /* 2. Модифікатори: сітка іконок */
+        #app-container .option-info .mods-row {
+            display: grid !important;
+            grid-auto-flow: column;
+            grid-auto-columns: 1fr;
+            gap: 5px !important;
+            margin-bottom: 8px !important;
+        }
+        #app-container .option-info .mods-row:has(> :nth-child(6)) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(3, 1fr);
+        }
+        #app-container .option-info .mods-row:has(> :nth-child(7)) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(4, 1fr);
+        }
+        #app-container .option-info .mods-row:has(> :nth-child(9)) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        #app-container .option-info .mod-btn {
+            flex: none !important;
+            height: 32px;
+            padding: 0 4px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-color);
+            border: 1.5px solid transparent !important;
+            border-radius: 9px !important;
+            font-size: 14px !important;
+            line-height: 1;
+            color: var(--text-main);
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        [data-theme="dark"] #app-container .option-info .mod-btn {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        #app-container .option-info .mod-btn:active {
+            transform: scale(0.92);
+        }
+        #app-container .option-info .mod-btn.selected {
+            background: var(--accent-light) !important;
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+            box-shadow: 0 2px 6px rgba(72, 94, 80, 0.12);
+        }
+
+        /* 3. Модифікатори: режим підписів (?) – рівне заповнення на всю ширину */
+        #app-container .option-info .mods-row.is-labeled {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 4px !important;
+            margin-bottom: 8px !important;
+        }
+        #app-container .option-info .mods-row.is-labeled .mod-btn {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            height: auto !important;
+            min-height: 26px !important;
+            padding: 4px 8px !important;
+            gap: 5px;
+            max-width: 100%;
+            text-transform: none !important;
+            justify-content: center;
+        }
+        #app-container .option-info .mods-row.is-labeled .mod-btn:has(.mod-btn-lbl) {
+            justify-content: flex-start;
+        }
+        .mod-btn-sym {
+            font-size: 13px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .mod-btn-lbl {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--text-desc);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .mod-btn-lbl.is-long {
+            white-space: normal;
+            text-align: left;
+        }
+        #app-container .option-info .mod-btn.selected .mod-btn-lbl {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* 4. Шкала 1–5 + кнопка ? в один рядок */
+        .scale-bar-wrap {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+            width: 100%;
+        }
+        .scale-bar-wrap .scale-row {
+            flex: 1;
+            width: auto !important;
+        }
+        #app-container .option-info .scale-row {
+            display: flex !important;
+            gap: 3px !important;
+            padding: 3px !important;
+            background: var(--bg-color) !important;
+            border: none !important;
+            border-radius: 10px !important;
+            overflow: visible !important;
+        }
+        [data-theme="dark"] #app-container .option-info .scale-row {
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        #app-container .option-info .scale-btn {
+            height: 28px !important;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 7px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            color: var(--text-desc);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        #app-container .option-info .scale-btn.selected {
+            background: var(--accent) !important;
+            color: var(--card-bg) !important;
+            transform: none !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+        }
+        .scale-bar-wrap .mods-help-btn {
+            flex-shrink: 0;
+            width: 34px;
+            border-radius: 10px;
+            border: 1.5px solid transparent;
+            background: var(--bg-color);
+            color: var(--text-desc);
+            font-size: 13px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.15s ease;
+        }
+        [data-theme="dark"] .scale-bar-wrap .mods-help-btn {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .scale-bar-wrap .mods-help-btn.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* 5. Поле коментаря */
+        #app-container .option-info > div:has(> input[placeholder="Comment..."]) {
+            border-top: none !important;
+            padding-top: 0 !important;
+            margin-top: 8px !important;
+        }
+        #app-container .option-info input[placeholder="Comment..."] {
+            background: var(--bg-color) !important;
+            border: 1px solid transparent !important;
+            border-radius: 9px !important;
+            padding: 7px 10px !important;
+            font-size: 12px !important;
+            opacity: 1 !important;
+        }
+        [data-theme="dark"] #app-container .option-info input[placeholder="Comment..."] {
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        #app-container .option-info input[placeholder="Comment..."]:focus {
+            background: var(--card-bg) !important;
+            border-color: var(--accent) !important;
+        }
+
+
+
+
+
+        /* =========================================================
+           ☁️ ЕРГОНОМІЧНА ХМАРИНКА (ЛЕГШИЙ ФОН + ІНДИКАТОР ДЕТАЛЕЙ)
+           ========================================================= */
+        [data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) {
+            gap: 6px 7px !important;
+        }
+
+        /* 1. Природна ширина кнопок із м'яким, неважким фоном */
+        [data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) {
+            flex: 0 1 auto !important;
+            width: auto !important;
+            padding: 7px 10px !important;
+            border-radius: 10px !important;
+            background-color: rgba(72, 94, 80, 0.032);
+            border-color: rgba(72, 94, 80, 0.09);
+            box-shadow: none;
+        }
+        [data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) {
+            background-color: rgba(255, 255, 255, 0.022);
+            border-color: rgba(255, 255, 255, 0.055);
+        }
+
+        /* Активний стан */
+        [data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.active {
+            background-color: var(--accent-light) !important;
+            border-color: var(--accent) !important;
+        }
+
+        /* Текст із комфортним відступом до ⋮ */
+        [data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) .option-name {
+            margin-bottom: 0 !important;
+            padding-right: 22px !important;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: -0.1px;
+        }
+
+        /* 2. Тиха ⋮ із широкою зоною дотику */
+        [data-layout="cloud"] #app-container .option-btn .unified-menu-btn {
+            opacity: 0.35 !important;
+            padding: 6px 6px 6px 8px !important;
+            margin-right: -4px;
+            border-left: 1px solid rgba(125, 133, 127, 0.14);
+        }
+        [data-layout="cloud"] #app-container .option-btn:hover .unified-menu-btn,
+        [data-layout="cloud"] #app-container .option-btn.active .unified-menu-btn,
+        [data-layout="cloud"] #app-container .option-btn:has(.option-info.open) .unified-menu-btn {
+            opacity: 0.85 !important;
+        }
+
+        /* 3. Чіткий ритм для підзаголовків */
+        [data-layout="cloud"] #app-container .grid-unified > div:has(> .mini-header) {
+            margin-top: 14px !important;
+            margin-bottom: 2px !important;
+        }
+        [data-layout="cloud"] #app-container .grid-unified > div:has(> .mini-header):first-child {
+            margin-top: 2px !important;
+        }
+        [data-layout="cloud"] #app-container .mini-header {
+            font-size: 10.5px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            opacity: 0.65;
+            margin: 0 0 0 2px !important;
+        }
+
+        /* 4. Лічильник статистики без рамки */
+        [data-layout="cloud"] #app-container .option-name .stats-badge {
+            background: transparent;
+            border: none;
+            padding: 0 2px;
+            margin-left: 5px;
+            font-size: 10px;
+            opacity: 0.45;
+            font-family: monospace;
+        }
+        [data-layout="cloud"] #app-container .option-name .stats-badge.high-volume {
+            color: var(--accent);
+            opacity: 0.85;
+        }
+
+        /* 5. Індикатор обраних деталей (модифікатори · сила · коментар) на активній кнопці */
+        .active-meta-badge::after {
+            content: attr(data-meta);
+        }
+        .active-meta-badge {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 6px;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: var(--card-bg);
+            border: 1px solid rgba(72, 94, 80, 0.22);
+            color: var(--accent);
+            font-size: 10.5px;
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: 0;
+            white-space: nowrap;
+        }
+        [data-theme="dark"] .active-meta-badge {
+            background: rgba(14, 16, 15, 0.55);
+            border-color: rgba(163, 191, 168, 0.28);
+        }
+        .option-btn.active:has(.active-meta-badge) .option-name .stats-badge {
+            display: none !important;
+        }
+        .grid-unified.icon-only-grid .active-meta-badge {
+            position: absolute;
+            bottom: 3px;
+            right: 4px;
+            margin: 0;
+            padding: 0 4px;
+            font-size: 9px;
+        }
+
+
+
+
+        /* Захист від системного виділення тексту на iOS під час long-press */
+.option-btn,
+.rec-chip {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+.option-info,
+.option-info input {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+
+/* Компактна кнопка ↑ ліворуч унизу – з'являється лише при скролі вгору */
+#scrollBtn {
+    left: 16px !important;
+    right: auto !important;
+    bottom: 20px !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    font-size: 15px !important;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.92);
+    transition: opacity 0.2s ease, transform 0.2s ease !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+#scrollBtn.is-visible {
+    opacity: 0.85;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
