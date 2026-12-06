@@ -779,11 +779,6 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     color: #a87b51;
     font-weight: 700;
 }
-.option-btn.recommended.active {
-    background-color: var(--accent-light);
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-}
 
 /* 2. Лише зірочки (⭑) */
 .option-btn.starred {
@@ -795,43 +790,66 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     color: #d47724;
     font-weight: 800;
 }
-.option-btn.starred.active {
-    background-color: var(--accent-light);
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
-}
 
 /* 3. Ідеальний збіг (⭑ + ✨) */
-.option-btn.super-match {
+.option-btn.super-match:not(.active) {
     border-bottom: 2px solid #d47724 !important;
     background-color: #fff6e5;
     border-color: #d8b88e;
     box-shadow: 0 3px 12px rgba(212, 119, 36, 0.12);
 }
 
+/* Активний стан перекриває підсвічування рекомендацій та зірочок (світла тема) */
+.option-btn.recommended.active,
+.option-btn.starred.active,
+.option-btn.super-match.active {
+    background-color: var(--accent-light);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+.option-btn.recommended.active .option-name,
+.option-btn.starred.active .option-name,
+.option-btn.super-match.active .option-name {
+    color: var(--accent);
+}
+
+/* Темна тема: рекомендації та зірочки (теплі відтінки) */
 [data-theme="dark"] .option-btn.recommended {
-    background-color: rgba(229, 201, 168, 0.04);
-    border-color: rgba(229, 201, 168, 0.15);
+    background-color: rgba(229, 201, 168, 0.05);
+    border-color: rgba(229, 201, 168, 0.22);
     box-shadow: none;
 }
 [data-theme="dark"] .option-btn.recommended .option-name {
-    color: #b8926c;
-}
-[data-theme="dark"] .option-btn.recommended.active {
-    background-color: var(--accent-light);
-    border-color: var(--accent);
+    color: #d1a679;
 }
 [data-theme="dark"] .option-btn.starred {
-    background-color: rgba(229, 201, 168, 0.08);
-    border-color: rgba(229, 201, 168, 0.3);
+    background-color: rgba(229, 179, 118, 0.09);
+    border-color: rgba(229, 179, 118, 0.34);
     box-shadow: none;
 }
 [data-theme="dark"] .option-btn.starred .option-name {
-    color: #e59f49;
+    color: #e8a554;
 }
-[data-theme="dark"] .option-btn.starred.active {
-    background-color: var(--accent-light);
+[data-theme="dark"] .option-btn.super-match:not(.active) {
+    border-bottom: 2px solid #e59f49 !important;
+    background-color: rgba(229, 159, 73, 0.13);
+    border-color: rgba(229, 159, 73, 0.38);
+}
+
+/* Темна тема: чіткий контрастний активний стан (перебиває і звичайні, і рекомендовані картки) */
+[data-theme="dark"] .option-btn.active,
+[data-theme="dark"] .option-btn.recommended.active,
+[data-theme="dark"] .option-btn.starred.active,
+[data-theme="dark"] .option-btn.super-match.active {
+    background-color: rgba(163, 191, 168, 0.22);
     border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(163, 191, 168, 0.45), 0 2px 10px rgba(0, 0, 0, 0.28);
+}
+[data-theme="dark"] .option-btn.active .option-name,
+[data-theme="dark"] .option-btn.recommended.active .option-name,
+[data-theme="dark"] .option-btn.starred.active .option-name,
+[data-theme="dark"] .option-btn.super-match.active .option-name {
+    color: #D8ECDB;
 }
 [data-theme="dark"] .option-btn.super-match {
     border-bottom: 2px solid #e59f49 !important;
@@ -972,11 +990,13 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     width: auto;
     padding: 7px 10px;
     border-radius: 10px;
-    background-color: rgba(72, 94, 80, 0.032);
-    border-color: rgba(72, 94, 80, 0.09);
     box-shadow: none;
 }
-[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) {
+[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card):not(.active):not(.recommended):not(.starred):not(.super-match) {
+    background-color: rgba(72, 94, 80, 0.032);
+    border-color: rgba(72, 94, 80, 0.09);
+}
+[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card):not(.active):not(.recommended):not(.starred):not(.super-match) {
     background-color: rgba(255, 255, 255, 0.022);
     border-color: rgba(255, 255, 255, 0.055);
 }
@@ -984,6 +1004,11 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 [data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.active {
     background-color: var(--accent-light);
     border-color: var(--accent);
+}
+[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.active {
+    background-color: rgba(163, 191, 168, 0.22);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(163, 191, 168, 0.45), 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 /* Батьківські картки в Хмарці: компактні у згорнутому стані, 100% у розгорнутому */
@@ -1864,10 +1889,20 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     color: #d3c6f2;
 }
 
-.rec-chip.active {
+.rec-chip.active,
+.rec-chip.variant-warm.active,
+.rec-chip.variant-parts.active {
     background: var(--accent-light);
     border-color: var(--accent);
     color: var(--accent);
+}
+[data-theme="dark"] .rec-chip.active,
+[data-theme="dark"] .rec-chip.variant-warm.active,
+[data-theme="dark"] .rec-chip.variant-parts.active {
+    background: rgba(163, 191, 168, 0.24);
+    border-color: var(--accent);
+    color: #D8ECDB;
+    box-shadow: inset 0 0 0 1px rgba(163, 191, 168, 0.45);
 }
 
 #app-container .rec-chip .option-info {

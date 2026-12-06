@@ -722,9 +722,17 @@ function syncHistoryBackground() {
                 nextH1IsCategory = false;
                 let catTitle = line.substring(2).trim();
                 let isScale = false; let isDelta = false; let tags = null; let mods = null;
+                let headerHiddenInfo = "";
                 currentScale = null;
                 currentSubMods = [];
                 currentParentItem = null;
+
+                const headerInfoRegex = /\{\{([\s\S]*?)\}\}/g;
+                let hInfoMatch;
+                while ((hInfoMatch = headerInfoRegex.exec(catTitle)) !== null) {
+                    headerHiddenInfo += (headerHiddenInfo ? "<br>" : "") + `{{${hInfoMatch[1].trim()}}}`;
+                }
+                catTitle = catTitle.replace(headerInfoRegex, '').trim();
 
                 if (catTitle.toLowerCase().includes('[scale]')) {
                     isScale = true; catTitle = catTitle.replace(/\[scale\]/gi, '').trim();
@@ -745,7 +753,7 @@ function syncHistoryBackground() {
                 }
 
                 catTitle = catTitle.replace(/\*/g, '').trim();
-                currentCat = { type: isDelta ? 'delta-category' : (isScale ? 'scale-category' : 'category'), title: catTitle, items: [], tags: tags, mods: mods || [], desc: "" };
+                currentCat = { type: isDelta ? 'delta-category' : (isScale ? 'scale-category' : 'category'), title: catTitle, items: [], tags: tags, mods: mods || [], desc: isScale ? headerHiddenInfo : "" };
                 blocks.push(currentCat);
                 return;
             }
@@ -758,7 +766,14 @@ function syncHistoryBackground() {
             }
 
             if (line.match(/^#{1,3}\s+/)) { // 🟢 4. Було #{2,3} – тепер # всередині категорії працює як toggle (###)
-                let cleanTitle = line.replace(/^#{1,3}\s+/, '').replace(/\*/g, '').trim();
+                let rawSubTitle = line.replace(/^#{1,3}\s+/, '').trim();
+                let subHiddenInfo = "";
+                const subInfoRegex = /\{\{([\s\S]*?)\}\}/g;
+                let sInfoMatch;
+                while ((sInfoMatch = subInfoRegex.exec(rawSubTitle)) !== null) {
+                    subHiddenInfo += (subHiddenInfo ? "<br>" : "") + `{{${sInfoMatch[1].trim()}}}`;
+                }
+                let cleanTitle = rawSubTitle.replace(subInfoRegex, '').replace(/\*/g, '').trim();
                 currentSubMods = [];
                 currentScale = null;
                 currentParentItem = null;
@@ -771,11 +786,11 @@ function syncHistoryBackground() {
 
                 if (cleanTitle.toLowerCase().includes('[scale]')) {
                     let scaleTitle = cleanTitle.replace(/\[scale\]/gi, '').trim();
-                    currentScale = { type: 'inline-scale', title: scaleTitle, items: [], desc: "" };
+                    currentScale = { type: 'inline-scale', title: scaleTitle, items: [], desc: subHiddenInfo };
                     currentCat.items.push(currentScale);
                 } else if (cleanTitle.toLowerCase().includes('[delta]')) {
                     let scaleTitle = cleanTitle.replace(/\[delta\]/gi, '').trim();
-                    currentScale = { type: 'inline-delta', title: scaleTitle, items: [], desc: "" };
+                    currentScale = { type: 'inline-delta', title: scaleTitle, items: [], desc: subHiddenInfo };
                     currentCat.items.push(currentScale);
                 } else {
                     currentScale = null;
@@ -791,17 +806,25 @@ function syncHistoryBackground() {
             let content = hasBullet ? rawLine.replace(/^(\s*)\\?[-*—–−•\+]\s+/, '').replace(/\\/g, '').trim() : line;
             if(!content) return;
 
-           // Топова шкала та Вбудована шкала
+            // Топова шкала та Вбудована шкала
             if (currentCat.type === 'scale-category' || currentCat.type === 'delta-category') {
                 const scaleMatch = content.match(/^([+\-−]?\d+)(?:[\s:—–-]*(.+))?$/);
-                if (scaleMatch) currentCat.items.push({ type: 'scale-item', number: parseInt(scaleMatch[1].replace('−', '-')), label: scaleMatch[2] ? scaleMatch[2].trim() : "" });
-                else if (currentCat.items.length === 0) currentCat.desc = (currentCat.desc ? currentCat.desc + "<br>" : "") + content;
+                if (scaleMatch) {
+                    const cleanLbl = scaleMatch[2] ? scaleMatch[2].replace(/\{\{[\s\S]*?\}\}/g, '').trim() : "";
+                    currentCat.items.push({ type: 'scale-item', number: parseInt(scaleMatch[1].replace('−', '-')), label: cleanLbl });
+                } else if (currentCat.items.length === 0 || /\{\{[\s\S]*?\}\}/.test(content)) {
+                    currentCat.desc = (currentCat.desc ? currentCat.desc + "<br>" : "") + content;
+                }
                 return;
             }
             if (currentScale) {
                 const scaleMatch = content.match(/^([+\-−]?\d+)(?:[\s:—–-]*(.+))?$/);
-                if (scaleMatch) currentScale.items.push({ type: 'scale-item', number: parseInt(scaleMatch[1].replace('−', '-')), label: scaleMatch[2] ? scaleMatch[2].trim() : "" });
-                else if (currentScale.items.length === 0) currentScale.desc = (currentScale.desc ? currentScale.desc + "<br>" : "") + content;
+                if (scaleMatch) {
+                    const cleanLbl = scaleMatch[2] ? scaleMatch[2].replace(/\{\{[\s\S]*?\}\}/g, '').trim() : "";
+                    currentScale.items.push({ type: 'scale-item', number: parseInt(scaleMatch[1].replace('−', '-')), label: cleanLbl });
+                } else if (currentScale.items.length === 0 || /\{\{[\s\S]*?\}\}/.test(content)) {
+                    currentScale.desc = (currentScale.desc ? currentScale.desc + "<br>" : "") + content;
+                }
                 return;
             }
 
@@ -1053,8 +1076,8 @@ function buildSyncLinksHtml(statKey) {
         let desc = ""; let infoText = "";
         if (rawDesc) {
             const infoRegex = /\{\{([\s\S]*?)\}\}/g; let infoMatch; let tempDesc = rawDesc;
-            while ((infoMatch = infoRegex.exec(tempDesc)) !== null) infoText += (infoText ? " " : "") + infoMatch[1].trim();
-            desc = tempDesc.replace(infoRegex, '').trim();
+            while ((infoMatch = infoRegex.exec(tempDesc)) !== null) infoText += (infoText ? "<br>" : "") + infoMatch[1].trim();
+            desc = tempDesc.replace(infoRegex, '').replace(/^(?:\s*<br>\s*)+|(?:\s*<br>\s*)+$/gi, '').trim();
         }
 
         widget.dataset.searchText = scaleItems.map(i => i.label ? i.label.toLowerCase() : '').join(' ') + ' ' + title.toLowerCase() + ' ' + (desc ? desc.toLowerCase() : '') + ' ' + (infoText ? infoText.toLowerCase() : '');
@@ -1230,8 +1253,8 @@ const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(per
         let desc = ""; let infoText = "";
         if (rawDesc) {
             const infoRegex = /\{\{([\s\S]*?)\}\}/g; let infoMatch; let tempDesc = rawDesc;
-            while ((infoMatch = infoRegex.exec(tempDesc)) !== null) infoText += (infoText ? " " : "") + infoMatch[1].trim();
-            desc = tempDesc.replace(infoRegex, '').trim();
+            while ((infoMatch = infoRegex.exec(tempDesc)) !== null) infoText += (infoText ? "<br>" : "") + infoMatch[1].trim();
+            desc = tempDesc.replace(infoRegex, '').replace(/^(?:\s*<br>\s*)+|(?:\s*<br>\s*)+$/gi, '').trim();
         }
 
         const stateId = `deltaCat_${title}`;
@@ -4578,9 +4601,17 @@ window.addEventListener('scroll', () => {
 
 
     function scrollToActive() {
-        const expandedBlock = document.querySelector('.category-block.expanded');
-        if (expandedBlock) {
-            const y = expandedBlock.getBoundingClientRect().top + window.scrollY - 80;
+        const headerEl = document.querySelector('.header-container');
+        const headerOffset = headerEl ? headerEl.offsetHeight + 12 : 80;
+
+        // Шукаємо відкриті розділи, чий заголовок зараз вище верхнього краю
+        const expandedBlocks = Array.from(document.querySelectorAll('#app-container .category-block.expanded'))
+            .filter(el => el.offsetParent !== null && el.getBoundingClientRect().top < headerOffset - 10);
+
+        if (expandedBlocks.length > 0) {
+            // Найнижчий із них – саме той відкритий розділ, який зараз перед очима
+            const currentBlock = expandedBlocks[expandedBlocks.length - 1];
+            const y = Math.max(0, currentBlock.getBoundingClientRect().top + window.scrollY - headerOffset);
             window.scrollTo({ top: y, behavior: 'smooth' });
         } else {
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4952,8 +4983,8 @@ document.addEventListener('pointerdown', (e) => {
                 if (typeof collapseAllCategories === 'function') collapseAllCategories();
                 lastTapTime = 0;
             } else {
-                // Одинарний тап – плавно вгору
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                // Одинарний тап – до початку відкритого розділу (повторний – на самий верх)
+                scrollToActive();
                 lastTapTime = now;
             }
         };
