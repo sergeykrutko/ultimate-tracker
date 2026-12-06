@@ -623,7 +623,6 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 .grid-unified .option-btn:has(.option-info.open) {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     border-color: var(--accent);
-    margin-bottom: 4px;
 }
 
 /* Блокування стрибка картки при кліку на відкрите меню, ⋮ або повзунок */
@@ -714,15 +713,17 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 .active-meta-badge {
     display: inline-flex;
     align-items: center;
-    margin-left: 6px;
-    padding: 1px 6px;
+    justify-content: center;
+    height: 16px;
+    margin: -1px 0 -1px 6px;
+    padding: 0 5px;
     border-radius: 6px;
     background: var(--card-bg);
     border: 1px solid rgba(72, 94, 80, 0.22);
     color: var(--accent);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1;
     letter-spacing: 0;
     white-space: nowrap;
 }
@@ -1118,13 +1119,6 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     line-height: 1;
 }
 
-.grid-unified.icon-only-grid .option-btn:has(.option-info.open) {
-    align-items: flex-start;
-}
-.grid-unified.icon-only-grid .option-btn:has(.option-info.open) .option-name {
-    text-align: center;
-    margin-bottom: 0;
-}
 
 /* Меню (⋮) у верхньому правому куті емодзі-картки (перебиває інлайн із JS) */
 .grid-unified.icon-only-grid .option-clickable-area > div:nth-child(2) {
@@ -1229,15 +1223,27 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     }
 }
 
-/* Фікс iOS/Safari: стабільна фіксована ширина попапа карток .option-info */
+/* Фікс iOS/Safari: жорстка фіксована ширина попапа карток .option-info */
+#app-container .option-info,
+#app-container .option-info.open,
 #app-container .grid-unified .option-info,
-#app-container .grid-unified .option-info.open,
-#app-container .option-info.open {
+#app-container .grid-unified .option-info.open {
     width: 232px !important;
     min-width: 232px !important;
-    max-width: min(232px, calc(100vw - 32px)) !important;
+    max-width: 232px !important;
     box-sizing: border-box !important;
     white-space: normal !important;
+}
+
+@media (max-width: 264px) {
+    #app-container .option-info,
+    #app-container .option-info.open,
+    #app-container .grid-unified .option-info,
+    #app-container .grid-unified .option-info.open {
+        width: calc(100vw - 32px) !important;
+        min-width: 0 !important;
+        max-width: calc(100vw - 32px) !important;
+    }
 }
 
 #app-container .option-info.open {
@@ -1257,6 +1263,14 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     margin-bottom: 10px;
     border-left: 2.5px solid var(--accent);
     text-align: left;
+}
+.popup-info-card,
+.popup-desc-main,
+.popup-desc-ext {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-break: break-word;
 }
 .popup-desc-lead {
     display: block;
@@ -2326,12 +2340,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 
-/* Розширення попапу, коли розгорнуто покроковий протокол (Детальніше) */
-#app-container .grid-unified .option-info.open:has(.popup-desc-ext.open),
-#app-container .option-info.open:has(.popup-desc-ext.open) {
-    width: min(320px, calc(100vw - 32px)) !important;
-    max-width: min(320px, calc(100vw - 32px)) !important;
-}
+
 
 .popup-desc-ext .proto-line {
     margin-bottom: 6px;

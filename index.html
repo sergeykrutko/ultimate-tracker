@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -2984,29 +2984,27 @@ let isPartsCat = String(category).toLowerCase().includes('parts');
 try {
     // 🎭 ЛОГІКА ДЛЯ ЧАСТИН
     if (isPartsCat && Array.isArray(item.triggers) && item.triggers.length > 0) {
-                        let allTags = [];
-                        item.triggers.forEach(t => {
-                            let tLower = String(t).toLowerCase().replace(/[\*\"']/g, '').trim();
-                            let isHit = false;
-                            if (tLower.length > 1 || tLower.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu)) {
-                                isHit = globalRawTriggers.some(gt => gt === tLower || (gt.length > 2 && tLower.includes(gt)) || (tLower.length > 2 && gt.includes(tLower)));
-                            }
-                            if (isHit) {
-                                allTags.push(`<span class="p-tag active-trigger" style="background: rgba(112, 90, 158, 0.1) !important; color: #705a9e !important; border-color: rgba(112, 90, 158, 0.25) !important;">[${t}]</span>`);
-                            } else {
-                                allTags.push(`<span class="p-tag">[${t}]</span>`);
-                            }
-                        });
-                        if (allTags.length > 0) {
-                            tagsHtml = `<div class="practice-tags-wrap">${allTags.join('')}</div>`;
-                        }
+        let allTags = [];
+        item.triggers.forEach(t => {
+            let tLower = String(t).toLowerCase().replace(/[\*\"']/g, '').trim();
+            let isHit = false;
+            if (tLower.length > 1 || tLower.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu)) {
+                isHit = globalRawTriggers.some(gt => gt === tLower || (gt.length > 2 && tLower.includes(gt)) || (tLower.length > 2 && gt.includes(tLower)));
+            }
+            if (isHit) {
+                allTags.push(`<span class="p-tag active-trigger" style="background: rgba(112, 90, 158, 0.1) !important; color: #705a9e !important; border-color: rgba(112, 90, 158, 0.25) !important;">[${t}]</span>`);
+            }
+        });
+        if (allTags.length > 0) {
+            tagsHtml = `<div class="practice-tags-wrap">${allTags.join('')}</div>`;
+        }
 
-                        if (highlyActiveParts.length > 0) {
-                            let score = activePartsMap[item.name] || 0;
-                            if (maxPartScore >= 60 && score === 0 && !isSelected) isDimmedCard = true;
-                            if (score >= 30) smartClass = 'recommended'; 
-                        }
-                    }
+        if (highlyActiveParts.length > 0) {
+            let score = activePartsMap[item.name] || 0;
+            if (maxPartScore >= 60 && score === 0 && !isSelected) isDimmedCard = true;
+            if (score >= 30) smartClass = 'recommended';
+        }
+    }
 
                     // ✨ ЛОГІКА ДЛЯ ПРАКТИК
                     if (isFilteringActive && isSmartCat) {
