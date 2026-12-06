@@ -40,9 +40,10 @@
     </div>
 </div>
 
-<div id="report-fab" class="report-fab" style="padding: 6px 12px; min-width: 110px;"> 
+<div id="report-fab" class="report-fab" style="padding: 6px 12px; min-width: 110px;">
     <span onclick="toggleReportPanel()" style="flex:1; text-align: center; padding: 0 8px 0 4px;">📝 (<span id="fab-count">0</span>)</span>
-    <button class="panel-icon-btn" onclick="copyAndSendToCloud(event)" title="Скопіювати та Відправити" style="background: transparent; border: none; font-size: 18px; padding: 4px; box-shadow: none;">📋</button>
+    <button class="panel-icon-btn send-cloud-btn-mini" onclick="sendToCloud(event)" title="Тихо зберегти в Таблицю (без DayOne)" style="background: transparent; border: none; border-left: 1px solid rgba(125, 133, 127, 0.25); border-radius: 0; font-size: 17px; font-weight: 900; padding: 4px 8px; box-shadow: none; color: inherit;">✓</button>
+    <button class="panel-icon-btn" onclick="copyAndSendToCloud(event)" title="Скопіювати та Відправити в DayOne" style="background: transparent; border: none; font-size: 17px; padding: 4px 4px; box-shadow: none;">📋</button>
 </div>
 
 <div id="report-panel" class="report-panel">
@@ -50,10 +51,10 @@
         <span>Report</span>
         <div class="panel-actions">
             <button class="panel-icon-btn" onclick="restoreBackup()" title="Відновити після очищення">↩️</button>
-            <button class="panel-icon-btn send-cloud-btn" onclick="sendToCloud(event)" title="Відправити в Таблицю">🚀</button>
+            <button class="panel-icon-btn send-cloud-btn" onclick="sendToCloud(event)" title="Зберегти в Таблицю (без DayOne)">✓</button>
             <button class="panel-icon-btn" id="align-toggle" onclick="toggleAlign(event)" title="Вирівняти">⇥</button>
-            <button class="panel-icon-btn" id="shortcut-toggle" onclick="toggleShortcut(event)" title="Автоматизація iOS">⚡</button>
-            <button class="panel-icon-btn copy-btn-panel" onclick="copyReport(event)" title="Скопіювати">📋</button>
+            <!-- <button class="panel-icon-btn" id="shortcut-toggle" onclick="toggleShortcut(event)" title="Автоматизація iOS">⚡</button> -->
+            <!-- <button class="panel-icon-btn copy-btn-panel" onclick="copyReport(event)" title="Скопіювати">📋</button> -->
             <button class="panel-icon-btn" onclick="toggleReportPanel()">▼</button>
         </div>
     </div>
@@ -154,6 +155,7 @@ document.addEventListener('click', (e) => {
                                 !e.target.closest('.header-actions') &&
                                 !e.target.closest('.report-fab') &&
                                 !e.target.closest('.report-panel') &&
+                                !e.target.closest('.quick-undo-toast') &&
                                 !e.target.closest('.scroll-top-btn');
                                 
 
@@ -250,24 +252,32 @@ function syncStatsBackground() {
 
 let historyDepth = 0; // Лічильник глибини історії
 
-
-
-
 let isEdited = false; // 🟢 НОВЕ: Відстежує, чи вносив ти зміни
 
 
 
 // 🟢 ЛОГІКА ДАТИ ТА ЧАСУ
 let logDateOffset = 0; // 0 = сьогодні, -1 = вчора
-let logTimeValue = ""; 
+let logTimeValue = "";
+let isTimeManuallySet = localStorage.getItem('trackerManualTime_v7') === 'true';
 
 function getFormattedTime() {
     const now = new Date();
     return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 }
 
+function syncAutoTime() {
+    if (isTimeManuallySet) return;
+    logDateOffset = 0;
+    logTimeValue = getFormattedTime();
+    const timeInput = document.getElementById('log-time');
+    if (timeInput) timeInput.value = logTimeValue;
+    updateDateDisplay();
+}
+
 function updateDateDisplay() {
     const display = document.getElementById('date-display');
+    if (!display) return;
     if (logDateOffset === 0) display.innerText = "today";
     else if (logDateOffset === -1) display.innerText = "yesterday";
     else {
@@ -275,16 +285,20 @@ function updateDateDisplay() {
         display.innerText = d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' });
     }
 }
- 
+
 function changeDateOffset(delta) {
     logDateOffset += delta;
     if (logDateOffset > 0) logDateOffset = 0; // Забороняємо ставити дату в майбутнє
+    isTimeManuallySet = true;
+    localStorage.setItem('trackerManualTime_v7', 'true');
     updateDateDisplay();
     saveAndRender();
 }
 
 function updateLogTime(val) {
     logTimeValue = val;
+    isTimeManuallySet = true;
+    localStorage.setItem('trackerManualTime_v7', 'true');
     localStorage.setItem('trackerTime_v7', logTimeValue);
     saveAndRender();
 }
@@ -329,8 +343,9 @@ function syncHistoryBackground() {
     
    
     // Змінна для запам'ятовування стану кнопки ⚡ (УВІМКНЕНО за замовчуванням)
-    let savedShortcut = localStorage.getItem('trackerShortcut');
-    let isShortcutEnabled = savedShortcut === null ? true : (savedShortcut === 'true');
+    // let savedShortcut = localStorage.getItem('trackerShortcut');
+// let isShortcutEnabled = savedShortcut === null ? true : (savedShortcut === 'true');
+let isShortcutEnabled = true;
 
 
     function toggleShortcut(event) {
@@ -615,9 +630,11 @@ function syncHistoryBackground() {
         
         // 🎯 ГОЛОВНИЙ ФІКС: Якщо трекер чистий (немає обраних карток), ЗАВЖДИ беремо ПОТОЧНИЙ час, ігноруючи старий
         if (Object.keys(selectedItems).length === 0) {
-            savedTime = getFormattedTime();
-            logDateOffset = 0;
-        } else if (!savedTime || savedTime.includes('T')) {
+    isTimeManuallySet = false;
+    localStorage.setItem('trackerManualTime_v7', 'false');
+    savedTime = getFormattedTime();
+    logDateOffset = 0;
+} else if (!savedTime || savedTime.includes('T')) {
             savedTime = getFormattedTime();
         }
 
@@ -948,11 +965,14 @@ function renderInlineMarkdown(text) {
 
 
     function buildCommentEl(text, positionClass = '') {
+        const isCollapsible = /^comment\s*:\s*/i.test(text);
+        const cleanText = isCollapsible ? text.replace(/^comment\s*:\s*/i, '').trim() : text;
+
         const commentDiv = document.createElement('div');
         commentDiv.className = `category-comment ${positionClass}`.trim();
 
-        const hasPipes = text.includes('||');
-        let parts = (hasPipes ? text.split('||') : text.split(','))
+        const hasPipes = cleanText.includes('||');
+        let parts = (hasPipes ? cleanText.split('||') : cleanText.split(','))
             .map(p => p.trim())
             .filter(Boolean);
 
@@ -963,7 +983,6 @@ function renderInlineMarkdown(text) {
 
         function parseLegendPart(rawPart) {
             let clean = rawPart.trim();
-            // Знімаємо зовнішні **...**, якщо ними обгорнутий увесь пункт (напр. **✓ - hold**)
             const outerBold = clean.match(/^\*\*((?:(?!\*\*).)+)\*\*$/);
             if (outerBold) clean = outerBold[1].trim();
 
@@ -978,7 +997,6 @@ function renderInlineMarkdown(text) {
             return null;
         }
 
-        // Відокремлюємо спільний префікс перед першим пунктом (напр. "Рух енергії: **Outward**: ↗")
         let prefixText = '';
         if (parts.length > 0) {
             const prefMatch = parts[0].match(/^([^:]+:)\s+(.+)$/);
@@ -991,6 +1009,7 @@ function renderInlineMarkdown(text) {
         const parsedParts = parts.map(p => ({ raw: p, parsed: parseLegendPart(p) }));
         const symbolPartsCount = parsedParts.filter(x => x.parsed).length;
 
+        let innerHtml = '';
         if (hasPipes || (parts.length >= 2 && symbolPartsCount >= 2)) {
             commentDiv.classList.add('is-legend');
             let itemsHtml = '';
@@ -1006,10 +1025,43 @@ function renderInlineMarkdown(text) {
                 return `<span class="legend-item">${parsed.order === 'sym-first' ? symSpan + lblSpan : lblSpan + symSpan}</span>`;
             }).join('');
 
-            commentDiv.innerHTML = `<div class="legend-list">${itemsHtml}</div>`;
+            innerHtml = `<div class="legend-list">${itemsHtml}</div>`;
         } else {
-            commentDiv.innerHTML = renderInlineMarkdown(text);
+            innerHtml = renderInlineMarkdown(cleanText);
         }
+
+        if (!isCollapsible) {
+            commentDiv.innerHTML = innerHtml;
+            return commentDiv;
+        }
+
+        // Режим згорнутого коментаря (?) – не закривається під час кліків по картках
+        window.openComments = window.openComments || new Set();
+        const isOpen = window.openComments.has(cleanText);
+
+        commentDiv.classList.add('is-collapsible');
+        if (isOpen) commentDiv.classList.add('is-open');
+        commentDiv.onclick = (e) => e.stopPropagation();
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'comment-toggle-btn';
+        toggleBtn.title = 'Коментар';
+        toggleBtn.innerText = '?';
+
+        const bodyDiv = document.createElement('div');
+        bodyDiv.className = 'comment-collapse-body';
+        bodyDiv.innerHTML = innerHtml;
+
+        toggleBtn.onclick = (e) => {
+            e.stopPropagation();
+            const nowOpen = commentDiv.classList.toggle('is-open');
+            if (nowOpen) window.openComments.add(cleanText);
+            else window.openComments.delete(cleanText);
+        };
+
+        commentDiv.appendChild(toggleBtn);
+        commentDiv.appendChild(bodyDiv);
         return commentDiv;
     }
 
@@ -1639,6 +1691,7 @@ selectedItems[stateId] = {
 
     function parseLegendEntries(text) {
         if (!text) return [];
+        text = text.replace(/^comment\s*:\s*/i, '').trim();
         let parts;
         if (text.includes('||')) parts = text.split('||');
         else if (text.includes('|')) parts = text.split('|');
@@ -2289,10 +2342,10 @@ if (catNameLower.includes('parts')) {
                 const widget = buildScaleDOM(category, scaleItems, true, blockData.desc);
 
                 comments.forEach(c => {
-                    const cDiv = document.createElement('div');
-                    cDiv.className = 'category-comment'; cDiv.innerText = c.text; cDiv.style.marginBottom = '8px';
-                    widget.insertBefore(cDiv, widget.children[1]);
-                });
+    const cDiv = buildCommentEl(c.text);
+    cDiv.style.marginBottom = '8px';
+    widget.insertBefore(cDiv, widget.children[1]);
+});
 
                 container.appendChild(widget);
                 return;
@@ -2309,10 +2362,10 @@ if (catNameLower.includes('parts')) {
                 const widget = buildDeltaScaleDOM(category, scaleItems, true, blockData.desc);
 
                 comments.forEach(c => {
-                    const cDiv = document.createElement('div');
-                    cDiv.className = 'category-comment'; cDiv.innerText = c.text; cDiv.style.marginBottom = '8px';
-                    widget.insertBefore(cDiv, widget.children[1]);
-                });
+    const cDiv = buildCommentEl(c.text);
+    cDiv.style.marginBottom = '8px';
+    widget.insertBefore(cDiv, widget.children[1]);
+});
 
                 container.appendChild(widget);
                 return;
@@ -3770,7 +3823,7 @@ function saveAndRender() {
     function saveData() { 
         localStorage.setItem('trackerData_v7', JSON.stringify(selectedItems)); 
         localStorage.setItem('trackerTime_v7', document.getElementById('log-time').value);
-        isEdited = true; // 🟢 Фіксуємо, що ти щось змінив
+        if (Object.keys(selectedItems).length > 0) isEdited = true;
     }
 
     function toggleAlign(event) {
@@ -3909,7 +3962,7 @@ function updateReport() {
             const d = new Date(); d.setDate(d.getDate() + logDateOffset);
             datePrefix = d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' }) + " ";
         }
-        
+        syncAutoTime();
         // 🟢 БЕРЕМО СВІЖИЙ ЧАС ПРЯМО З ГОДИННИКА
         const timeInput = document.getElementById('log-time');
         let timeStr = (timeInput && timeInput.value) ? timeInput.value : (logTimeValue || getFormattedTime());
@@ -4398,10 +4451,14 @@ function filterItems() {
         const isOpen = panel.classList.toggle('open');
         
         if (isOpen) {
-            fab.classList.add('hidden');
-        } else {
+    syncAutoTime();
+    updateReport();
+    fab.classList.add('hidden');
+} else {
             fab.classList.remove('hidden');
         }
+
+        
     }
     
     function clearData() { 
@@ -4427,6 +4484,11 @@ function filterItems() {
         window.expandedDeltas = new Set();
         window.collapsedDeltas = new Set();
         
+
+        isTimeManuallySet = false;
+localStorage.setItem('trackerManualTime_v7', 'false');
+
+
         // 🟢 Скидаємо годинник на "Сьогодні" та поточний час
         logDateOffset = 0;
         logTimeValue = getFormattedTime();
@@ -4477,6 +4539,11 @@ function filterItems() {
             if (timeInput) timeInput.value = logTimeValue;
             updateDateDisplay();
         }
+
+
+        isTimeManuallySet = true;
+localStorage.setItem('trackerManualTime_v7', 'true');
+
 
         historyDepth++; 
         saveAndRender();
@@ -4591,9 +4658,7 @@ window.addEventListener('scroll', () => {
     const currentScrollY = window.scrollY;
     lastScrollY = currentScrollY;
     
-    // Кнопка "Вгору"
-    if (currentScrollY > 300) { scrollBtn.classList.add('visible'); } 
-    else { scrollBtn.classList.remove('visible'); }
+
 });
 
 
@@ -4620,21 +4685,12 @@ window.addEventListener('scroll', () => {
 
     const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwoqHUNfFEFXRJ6bzNjLyFaaHLXEKjJqQi6zvMHzajFzpDw1THCWTbpJjfjqabGXH6DHQ/exec';
 
- function sendToCloud(event) {
-        if (event) event.stopPropagation();
-        
-        const btn = event.currentTarget;
-        if (!btn) return;
-        
-        const reportEl = document.getElementById('report');
-        const reportText = reportEl.dataset.copyText || "";
-        // 🟢 МАГІЯ: Перед відправкою перевіряємо, чи це тимчасова картка, і непомітно додаємо мітку
+function prepareRawDataForCloud() {
         let dataToSend = JSON.parse(JSON.stringify(selectedItems));
         let customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
-        
+
         for (let key in dataToSend) {
             let item = dataToSend[key];
-            // Перевіряємо тільки звичайні картки (ігноруємо шкали)
             if (!key.startsWith('scaleCat_') && !key.startsWith('deltaCat_') && !key.startsWith('custom_')) {
                 let isCustom = false;
                 if (customCards[item.category]) {
@@ -4644,30 +4700,77 @@ window.addEventListener('scroll', () => {
                         }
                     }
                 }
-                // Якщо це твоя створена картка і ти не залишив коментар — ставимо ярлик!
                 if (isCustom && (!item.note || item.note.trim() === "")) {
                     item.note = "add-note📝";
                 }
             }
         }
-        const rawData = JSON.stringify(dataToSend);
-        
-        if (!reportText) {
+        return JSON.stringify(dataToSend);
+    }
+
+    let quickUndoTimer = null;
+    function showQuickUndoToast(labelText = "Збережено") {
+        const panel = document.getElementById('report-panel');
+        if (panel && panel.classList.contains('open')) return; // У відкритій панелі вже є кнопка ↩️
+
+        let toast = document.getElementById('quick-undo-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'quick-undo-toast';
+            toast.className = 'quick-undo-toast';
+            toast.onclick = (e) => e.stopPropagation();
+            document.body.appendChild(toast);
+        }
+
+        toast.innerHTML = `<span>${labelText}</span><button type="button" class="quick-undo-btn">↩️ Доповнити</button>`;
+        toast.querySelector('.quick-undo-btn').onclick = (e) => {
+            e.stopPropagation();
+            clearTimeout(quickUndoTimer);
+            toast.classList.remove('visible');
+            if (typeof haptic === 'function') haptic();
+            restoreBackup();
+        };
+
+        clearTimeout(quickUndoTimer);
+        requestAnimationFrame(() => toast.classList.add('visible'));
+        quickUndoTimer = setTimeout(() => toast.classList.remove('visible'), 4000);
+    }
+
+    function sendToCloud(event) {
+        if (event) event.stopPropagation();
+
+        const btn = event ? event.currentTarget : null;
+        if (!btn) return;
+
+        if (Object.keys(selectedItems).length === 0) {
             alert("Звіт порожній. Спочатку обери стани!");
             return;
         }
 
+        if (typeof haptic === 'function') haptic();
+
+        if (!isTimeManuallySet) {
+    syncAutoTime();
+    updateReport();
+}
+
+        const reportEl = document.getElementById('report');
+        const reportText = reportEl.dataset.copyText || "";
+        const rawData = prepareRawDataForCloud();
+        const sentSessionId = currentSessionId;
+        const sentLogTime = getFullLogDateTimeForSheets();
+
         const isMini = btn.classList.contains('send-cloud-btn-mini');
         const origText = btn.innerHTML;
-        
-        btn.innerHTML = isMini ? "⏳" : "⏳ ...";
+
+        btn.innerHTML = "⏳";
         btn.disabled = true;
 
         const formData = new FormData();
         formData.append('report', reportText);
         formData.append('rawData', rawData);
-        formData.append('sessionId', currentSessionId); 
-        formData.append('logTime', getFullLogDateTimeForSheets()); // 🟢 Ідеальний час
+        formData.append('sessionId', sentSessionId);
+        formData.append('logTime', sentLogTime);
 
         fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
@@ -4676,148 +4779,129 @@ window.addEventListener('scroll', () => {
         .then(res => res.text())
         .then(text => {
             if (text.startsWith("Error")) { throw new Error(text); }
-            
-            btn.innerHTML = isMini ? "✅" : "✅";
+
+            btn.innerHTML = "✅";
             btn.style.backgroundColor = isMini ? "transparent" : "#34c759";
             btn.style.color = isMini ? "#34c759" : "white";
             if (!isMini) btn.style.borderColor = "#34c759";
-            
-            clearData(); // Очищуємо екран (і генеруємо новий Session ID всередині clearData)
-            
-            setTimeout(() => { 
-                btn.innerHTML = origText; 
-                btn.style.backgroundColor = ""; 
-                btn.style.color = ""; 
+
+            isEdited = true; // Гарантуємо збереження сесії в історію для ↩️
+            clearData();
+            showQuickUndoToast("✓ Збережено в Таблицю");
+            syncStatsBackground(); // Тихо оновлюємо цифри на кнопках
+
+            setTimeout(() => {
+                btn.innerHTML = origText;
+                btn.style.backgroundColor = "";
+                btn.style.color = "";
                 btn.style.borderColor = "";
                 btn.disabled = false;
-            }, 2500); // 2.5 секунди, щоб ти встиг побачити зелену галочку успіху
+            }, 2000);
         })
-        .catch(err => {
-            // Зберігаємо в офлайн-чергу замість того, щоб втрачати!
-            saveToOfflineQueue({ report: reportText, rawData: rawData, sessionId: currentSessionId, logTime: getFullLogDateTimeForSheets() });
-            
+        .catch(() => {
+            saveToOfflineQueue({ report: reportText, rawData: rawData, sessionId: sentSessionId, logTime: sentLogTime });
+
             btn.innerHTML = isMini ? "☁️" : "☁️ В черзі";
             btn.style.backgroundColor = isMini ? "transparent" : "#d48a49";
             btn.style.color = isMini ? "#d48a49" : "white";
-            
-            clearData(); // Очищуємо екран, дані вже в безпеці!
-            
-            setTimeout(() => { 
-                btn.innerHTML = origText; 
-                btn.style.backgroundColor = ""; 
-                btn.style.color = ""; 
-                btn.disabled = false; 
-            }, 2500);
+
+            isEdited = true;
+            clearData();
+            showQuickUndoToast("☁️ В офлайн-черзі");
+
+            setTimeout(() => {
+                btn.innerHTML = origText;
+                btn.style.backgroundColor = "";
+                btn.style.color = "";
+                btn.disabled = false;
+            }, 2000);
         });
     }
 
     function copyAndSendToCloud(event) {
         if (event) event.stopPropagation();
-        
-        const btn = event.currentTarget;
-        const reportEl = document.getElementById('report');
-        const textToCopy = reportEl.dataset.copyText || "";
-        // 🟢 МАГІЯ: Перед відправкою перевіряємо, чи це тимчасова картка, і непомітно додаємо мітку
-        let dataToSend = JSON.parse(JSON.stringify(selectedItems));
-        let customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
-        
-        for (let key in dataToSend) {
-            let item = dataToSend[key];
-            // Перевіряємо тільки звичайні картки (ігноруємо шкали)
-            if (!key.startsWith('scaleCat_') && !key.startsWith('deltaCat_') && !key.startsWith('custom_')) {
-                let isCustom = false;
-                if (customCards[item.category]) {
-                    for (let sub in customCards[item.category]) {
-                        if (customCards[item.category][sub].includes(item.name)) {
-                            isCustom = true; break;
-                        }
-                    }
-                }
-                // Якщо це твоя створена картка і ти не залишив коментар — ставимо ярлик!
-                if (isCustom && (!item.note || item.note.trim() === "")) {
-                    item.note = "add-note📝";
-                }
-            }
-        }
-        const rawData = JSON.stringify(dataToSend);
-        
-        if (!textToCopy) {
+
+        if (Object.keys(selectedItems).length === 0) {
             alert("Звіт порожній. Спочатку обери стани!");
             return;
         }
 
+        if (typeof haptic === 'function') haptic();
+
+        const btn = event.currentTarget;
+        if (!isTimeManuallySet) {
+    syncAutoTime();
+    updateReport();
+}
+        const reportEl = document.getElementById('report');
+        const textToCopy = reportEl.dataset.copyText || "";
+        const rawData = prepareRawDataForCloud();
+        const sentSessionId = currentSessionId;
+        const sentLogTime = getFullLogDateTimeForSheets();
+
         const origText = btn.innerHTML;
         btn.innerHTML = "⏳";
 
-        // 1. Копіюємо текст у буфер обміну
         navigator.clipboard.writeText(textToCopy).catch(err => console.error("Помилка копіювання", err));
 
         const formData = new FormData();
         formData.append('report', textToCopy);
         formData.append('rawData', rawData);
-        formData.append('sessionId', currentSessionId); 
-        formData.append('logTime', getFullLogDateTimeForSheets()); // 🟢 Ідеальний час
+        formData.append('sessionId', sentSessionId);
+        formData.append('logTime', sentLogTime);
 
-        // 2. ВІДПРАВЛЯЄМО В GOOGLE З ПРАПОРЦЕМ KEEPALIVE (Фоновий режим гарантовано)
         fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
             body: formData,
-            keepalive: true // 🟢 МАГІЯ: iOS не вб'є цей запит при переході в Шорткати
-        }).catch(err => console.error("Помилка фонової відправки", err));
+            keepalive: true
+        })
+        .then(res => res.text())
+        .then(text => {
+            if (text.startsWith("Error")) throw new Error(text);
+            syncStatsBackground();
+        })
+        .catch(() => {
+            saveToOfflineQueue({ report: textToCopy, rawData: rawData, sessionId: sentSessionId, logTime: sentLogTime });
+        });
 
-       
-        // 3. БЛИСКАВИЧНИЙ ЗАПУСК ШОРТКАТУ (Розділяємо iOS та Mac)
         if (isShortcutEnabled) {
-            // Точно визначаємо, з якого пристрою ми сидимо
             const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             const isMac = /Mac/i.test(navigator.platform) && !isIOS;
 
             let targetShortcut = "";
-            if (isIOS) {
-                targetShortcut = "u-track-log";
-            } else if (isMac) {
-                targetShortcut = "u-track-log-mac";
-            }
+            if (isIOS) targetShortcut = "u-track-log";
+            else if (isMac) targetShortcut = "u-track-log-mac";
 
-            // Якщо це пристрій Apple, запускаємо відповідну команду
             if (targetShortcut) {
-                const shortcutName = encodeURIComponent(targetShortcut); 
+                const shortcutName = encodeURIComponent(targetShortcut);
                 window.location.href = `shortcuts://run-shortcut?name=${shortcutName}`;
-            } else {
-                console.log("Запуск пропущено: шорткати підтримуються тільки на Apple");
             }
         }
 
-        // 4. Миттєво очищуємо трекер
-        btn.innerHTML = "✅"; 
+        btn.innerHTML = "✅";
         btn.style.color = "#34c759";
-        clearData(); 
+        isEdited = true;
+        clearData();
 
-        // Повертаємо іконку назад
-        setTimeout(() => { 
-            btn.innerHTML = origText; 
-            btn.style.color = ""; 
+        setTimeout(() => {
+            btn.innerHTML = origText;
+            btn.style.color = "";
         }, 1000);
     }
 
     // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону)
     function wakeUpTime() {
-        // Якщо трекер чистий (без обраних станів), ставимо актуальний поточний час!
-        if (Object.keys(selectedItems).length === 0 && !isEdited) {
-            logDateOffset = 0;
-            logTimeValue = getFormattedTime();
-            const timeInput = document.getElementById('log-time');
-            if (timeInput) timeInput.value = logTimeValue;
-            updateDateDisplay();
-            updateReport();
-        }
+    if (!isTimeManuallySet) {
+        syncAutoTime();
+        updateReport();
     }
+}
 
-    document.addEventListener("visibilitychange", function() {
-        if (document.visibilityState === 'visible') wakeUpTime();
-    });
-    // 🎯 ФІКС ДЛЯ iOS: iPhone часто ігнорує visibilitychange, але ідеально реагує на 'focus'
-    window.addEventListener("focus", wakeUpTime);
+document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === 'visible') wakeUpTime();
+});
+window.addEventListener("focus", wakeUpTime);
+window.addEventListener("pageshow", wakeUpTime);
     
 
 // 🟢 МАГІЯ: Активація пошуку при "відтягуванні" екрану вниз (Pull-to-search)
@@ -4870,7 +4954,9 @@ window.addEventListener('scroll', () => {
     // 🟢 МАГІЯ ОФЛАЙН-ЧЕРГИ
     function saveToOfflineQueue(payload) {
         let queue = JSON.parse(localStorage.getItem('trackerOfflineQueue') || '[]');
-        queue.push(payload);
+        const existingIdx = queue.findIndex(item => item.sessionId && item.sessionId === payload.sessionId);
+        if (existingIdx > -1) queue[existingIdx] = payload;
+        else queue.push(payload);
         localStorage.setItem('trackerOfflineQueue', JSON.stringify(queue));
         console.log("Збережено в офлайн-чергу! Записів:", queue.length);
     }

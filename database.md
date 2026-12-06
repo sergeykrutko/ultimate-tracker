@@ -123,7 +123,7 @@
 
 \- - - - -
 
-# now [mods: ❚❚, ▶, ♥]
+# now [mods: ⏸, ▶, ♥]
 
 **Sensory Channels**
 
@@ -159,7 +159,7 @@
 
 
 
-*♥ (Great / Shift) || ❚❚ (Pause – зробив у зупинці) || ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
+*comment: ♥ (Great / Shift) ||* ⏸ *(Pause – зробив у зупинці) || ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
 
 \- - - - -
 
@@ -288,7 +288,7 @@
 
 
 
-*tension: ⚡, pain: 💢, heavy/pressure: 🪨,* pulling/viscous: 🕸️, *pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, wellbeing: 💚*
+*comment: tension: ⚡, pain: 💢, heavy/pressure: 🪨,* pulling/viscous: 🕸️, *pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, wellbeing: 💚*
 
 \- - - - -
 
@@ -418,7 +418,7 @@
 
 
 
-*Рух енергії: **Outward**: ↗ , **Inward**: ↙, **Contained**: ⊡, **Suppressed**: ×, **Expressed**: ≈*
+*comment: Рух енергії: **Outward**: ↗ , **Inward**: ↙, **Contained**: ⊡, **Suppressed**: ×, **Expressed**: ≈*
 
 \- - - - -
 
@@ -637,7 +637,7 @@
 
 
 
-*⊡ **Contained** (помітив імпульс і зупинив) || ✘ **Auto/Looped** (пішов на автопілоті / зірвався) || ✓ **Conscious** (свідомо обрав)*
+*comment:  ⊡ **Contained** (помітив імпульс і зупинив) || ✘ **Auto/Looped** (пішов на автопілоті / зірвався) || ✓ **Conscious** (свідомо обрав)*
 
 \- - - - -
 
@@ -677,7 +677,7 @@
 
 
 
-*✓ Met-needs || ✘ Un-met-needs*
+*comment: ✓ Met-needs || ✘ Un-met-needs*
 
 \- - - - -
 
@@ -691,7 +691,7 @@
 
 
 
-*✓ - hold || ✘ - violated*
+*comment: ✓ - hold || ✘ - violated*
 
 \- - - - -
 
@@ -912,6 +912,6 @@
 
 
 
-*♥ (Great / Shift), ✓ (Helped), ✘ (No effect), ↯ (Worse / Backfired)*
+*comment: ♥ (Great / Shift), ✓ (Helped), ✘ (No effect), ↯ (Worse / Backfired)*
 
 > 🪷
