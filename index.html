@@ -5145,11 +5145,19 @@ function prepareRawDataForCloud() {
 
     // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону)
     function wakeUpTime() {
-    if (Object.keys(selectedItems).length === 0 && !glyphText.trim()) {
-            alert("Звіт порожній. Спочатку обери стани або додай символи!");
-            return;
+        if (Object.keys(selectedItems).length === 0 && !glyphText.trim() && !isEdited) {
+            if (typeof syncAutoTime === 'function') {
+                syncAutoTime();
+            } else {
+                logDateOffset = 0;
+                logTimeValue = getFormattedTime();
+                const timeInput = document.getElementById('log-time');
+                if (timeInput) timeInput.value = logTimeValue;
+                updateDateDisplay();
+            }
+            updateReport();
         }
-}
+    }
 
 document.addEventListener("visibilitychange", function() {
     if (document.visibilityState === 'visible') wakeUpTime();
