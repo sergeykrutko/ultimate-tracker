@@ -433,12 +433,10 @@ em {
 }
 
 [id*="thoughts" i] .category-header,
-[id*="obsessions" i] .category-header,
 [id*="now" i] .category-header {
     border-left: 4px solid #8c76c3;
 }
 [data-theme="dark"] [id*="thoughts" i] .category-header,
-[data-theme="dark"] [id*="obsessions" i] .category-header,
 [data-theme="dark"] [id*="now" i] .category-header {
     border-left: 4px solid #8e7cc3;
 }
@@ -2466,4 +2464,210 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 .category-comment.is-collapsible.is-open .comment-collapse-body {
     display: block;
+}
+
+
+/* =========================================================
+   15. PRE-VERBAL GLYPH PAD (ТАКТИЛЬНА ПАНЕЛЬ СИМВОЛІВ)
+   ========================================================= */
+
+/* Кнопка-перемикач ◌ у верхній панелі */
+.glyph-toggle-btn {
+    position: relative;
+    font-size: 19px;
+    line-height: 1;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.glyph-toggle-btn.is-open {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-color: rgba(72, 94, 80, 0.25);
+}
+[data-theme="dark"] .glyph-toggle-btn.is-open {
+    border-color: rgba(163, 191, 168, 0.35);
+}
+
+/* Індикація заповненого довербального поля */
+.glyph-toggle-btn.has-content {
+    color: var(--accent);
+    border-color: rgba(72, 94, 80, 0.35);
+    background: var(--accent-light);
+}
+[data-theme="dark"] .glyph-toggle-btn.has-content {
+    border-color: rgba(163, 191, 168, 0.42);
+    background: rgba(163, 191, 168, 0.16);
+}
+.glyph-toggle-btn.has-content::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+/* Компактний bottom sheet поверх екрана */
+.glyph-pad-panel {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 50%;
+    width: calc(100% - 24px);
+    max-width: 400px;
+    padding: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.06);
+    z-index: 105;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease;
+}
+[data-theme="dark"] .glyph-pad-panel {
+    border-color: rgba(163, 191, 168, 0.24);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+}
+.glyph-pad-panel.open {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Поле попереднього перегляду (моноширинне, мін. 2 рядки) */
+.glyph-preview {
+    width: 100%;
+    min-height: 58px;
+    max-height: 118px;
+    padding: 8px 12px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 18px;
+    line-height: 1.35;
+    letter-spacing: 1px;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: break-all;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    user-select: text;
+    -webkit-user-select: text;
+}
+.glyph-preview:empty::before {
+    content: attr(data-placeholder);
+    color: var(--text-desc);
+    opacity: 0.45;
+}
+
+/* Сітка 4×5 основних символів */
+.glyph-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+
+/* Нижній службовий ряд із 4 кнопок */
+.glyph-actions-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+
+/* Кнопки символів та керування (високий контраст + тактильна ергономіка) */
+.glyph-key {
+    height: 46px;
+    min-height: 46px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text-main);
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.08s ease, background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+
+[data-theme="dark"] .glyph-key {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #EEF2EF;
+}
+
+/* Службові кнопки */
+.glyph-util-key {
+    height: 44px;
+    min-height: 44px;
+    font-size: 17px;
+    background: rgba(72, 94, 80, 0.055);
+    border-color: rgba(72, 94, 80, 0.14);
+    color: var(--accent);
+}
+[data-theme="dark"] .glyph-util-key {
+    background: rgba(163, 191, 168, 0.08);
+    border-color: rgba(163, 191, 168, 0.18);
+    color: var(--accent);
+}
+
+/* Миттєвий відгук при натисканні */
+.glyph-key:active,
+.glyph-key.is-pressed {
+    transform: scale(0.92);
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+[data-theme="dark"] .glyph-key:active,
+[data-theme="dark"] .glyph-key.is-pressed {
+    background: rgba(163, 191, 168, 0.24);
+    border-color: var(--accent);
+    color: #D8ECDB;
+}
+
+.glyph-clear-key:active,
+.glyph-clear-key.is-pressed {
+    background: rgba(220, 76, 62, 0.12);
+    border-color: rgba(220, 76, 62, 0.45);
+    color: #c94032;
+}
+[data-theme="dark"] .glyph-clear-key:active,
+[data-theme="dark"] .glyph-clear-key.is-pressed {
+    background: rgba(255, 99, 88, 0.18);
+    border-color: rgba(255, 99, 88, 0.45);
+    color: #ff8a80;
+}
+
+/* Відображення довербального блоку у вікні попереднього перегляду звіту */
+.report-glyph-block {
+    display: inline-block;
+    margin: 4px 0 6px;
+    padding: 6px 10px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 14px;
+    line-height: 1.35;
+    letter-spacing: 0.5px;
+    color: var(--text-main);
 }

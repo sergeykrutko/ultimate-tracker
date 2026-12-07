@@ -25,6 +25,7 @@
             <button id="clear-search-btn" class="search-clear-btn" onclick="clearSearch()">✕</button>
         </div>
         <div class="header-actions">
+            <button class="icon-btn glyph-toggle-btn" id="glyph-pad-toggle" onclick="toggleGlyphPad(event)" title="Pre-verbal Glyph Pad" aria-label="Pre-verbal Glyph Pad" aria-expanded="false">◌</button>
             <!-- 🟢 НОВА КНОПКА MY STATE -->
     <button class="icon-btn" id="my-state-toggle" onclick="toggleMyState()" title="My State">🎯</button>
             <button class="stats-mode-btn" id="stats-mode-btn" onclick="toggleStatsMode(event)" title="Статистика">30D</button>
@@ -72,6 +73,43 @@
 
 
 
+<div id="glyph-pad-panel" class="glyph-pad-panel" aria-hidden="true">
+    <div id="glyph-preview" class="glyph-preview" data-placeholder="◌" aria-live="polite"></div>
+
+    <div class="glyph-grid" role="group" aria-label="Pre-verbal symbols">
+        <button type="button" class="glyph-key" data-glyph="□">□</button>
+        <button type="button" class="glyph-key" data-glyph="░">░</button>
+        <button type="button" class="glyph-key" data-glyph="▒">▒</button>
+        <button type="button" class="glyph-key" data-glyph="▓">▓</button>
+        <button type="button" class="glyph-key" data-glyph="█">█</button>
+
+        <button type="button" class="glyph-key" data-glyph="○">○</button>
+        <button type="button" class="glyph-key" data-glyph="◎">◎</button>
+        <button type="button" class="glyph-key" data-glyph="●">●</button>
+        <button type="button" class="glyph-key" data-glyph="|">|</button>
+        <button type="button" class="glyph-key" data-glyph="×">×</button>
+
+        <button type="button" class="glyph-key" data-glyph=".">.</button>
+        <button type="button" class="glyph-key" data-glyph=",">,</button>
+        <button type="button" class="glyph-key" data-glyph="–">–</button>
+        <button type="button" class="glyph-key" data-glyph="~">~</button>
+        <button type="button" class="glyph-key" data-glyph="^">^</button>
+
+        <button type="button" class="glyph-key" data-glyph="↑">↑</button>
+        <button type="button" class="glyph-key" data-glyph="↓">↓</button>
+        <button type="button" class="glyph-key" data-glyph="←">←</button>
+        <button type="button" class="glyph-key" data-glyph="→">→</button>
+        <button type="button" class="glyph-key" data-glyph="↻">↻</button>
+    </div>
+
+    <div class="glyph-actions-row" role="group" aria-label="Controls">
+        <button type="button" class="glyph-key glyph-util-key" data-action="space">␣</button>
+        <button type="button" class="glyph-key glyph-util-key" data-action="newline">↵</button>
+        <button type="button" class="glyph-key glyph-util-key" data-action="backspace">⌫</button>
+        <button type="button" class="glyph-key glyph-util-key glyph-clear-key" data-action="clear">✕</button>
+    </div>
+</div>
+
 
 
 <button class="scroll-top-btn" id="scroll-btn" onclick="scrollToActive()">↑</button>
@@ -111,8 +149,172 @@ let currentSessionId = Date.now().toString(36) + Math.random().toString(36).subs
 // 🟢 НОВЕ: Пам'ять для спливаючих шкал у хмарці
 let activeCloudPopupId = null;
 
+
+
+// =========================================================
+// ◌ PRE-VERBAL GLYPH PAD (ДОВЕРБАЛЬНИЙ ВВІД СТАНУ)
+// =========================================================
+let glyphText = localStorage.getItem('trackerGlyph_v7') || '';
+
+function escapeHtmlForReport(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function updateGlyphUI() {
+    const preview = document.getElementById('glyph-preview');
+    const toggleBtn = document.getElementById('glyph-pad-toggle');
+    const hasContent = glyphText.trim().length > 0;
+
+    if (preview) {
+        preview.textContent = glyphText;
+        preview.scrollTop = preview.scrollHeight;
+    }
+    if (toggleBtn) {
+        toggleBtn.classList.toggle('has-content', hasContent);
+    }
+}
+
+function closeGlyphPad(restoreFab = true) {
+    const panel = document.getElementById('glyph-pad-panel');
+    const toggleBtn = document.getElementById('glyph-pad-toggle');
+    const fab = document.getElementById('report-fab');
+    const reportPanel = document.getElementById('report-panel');
+
+    if (panel) {
+        panel.classList.remove('open');
+        panel.setAttribute('aria-hidden', 'true');
+    }
+    if (toggleBtn) {
+        toggleBtn.classList.remove('is-open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (restoreFab && fab && !(reportPanel && reportPanel.classList.contains('open'))) {
+        fab.classList.remove('hidden');
+    }
+}
+
+function toggleGlyphPad(event) {
+    if (event) event.stopPropagation();
+    const panel = document.getElementById('glyph-pad-panel');
+    const toggleBtn = document.getElementById('glyph-pad-toggle');
+    const reportPanel = document.getElementById('report-panel');
+    const fab = document.getElementById('report-fab');
+    if (!panel) return;
+
+    const isOpening = !panel.classList.contains('open');
+
+    if (isOpening) {
+        // Ховаємо системну клавіатуру пошуку та панель звіту, якщо відкриті
+        const searchEl = document.getElementById('search-input');
+        if (searchEl && document.activeElement === searchEl) searchEl.blur();
+
+        if (reportPanel && reportPanel.classList.contains('open')) {
+            reportPanel.classList.remove('open');
+        }
+        if (fab) fab.classList.add('hidden');
+
+        panel.classList.add('open');
+        panel.setAttribute('aria-hidden', 'false');
+        if (toggleBtn) {
+            toggleBtn.classList.add('is-open');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+        updateGlyphUI();
+        if (navigator.vibrate) navigator.vibrate(8);
+    } else {
+        closeGlyphPad(true);
+    }
+}
+
+function applyGlyphInput(btn) {
+    if (!btn) return;
+    const glyph = btn.dataset.glyph;
+    const action = btn.dataset.action;
+
+    if (glyph !== undefined) {
+        glyphText += glyph;
+    } else if (action === 'space') {
+        glyphText += ' ';
+    } else if (action === 'newline') {
+        glyphText += '\n';
+    } else if (action === 'backspace') {
+        const chars = Array.from(glyphText);
+        chars.pop();
+        glyphText = chars.join('');
+    } else if (action === 'clear') {
+        if (!glyphText) return;
+        glyphText = '';
+    }
+
+    // Миттєвий візуальний відгук навіть при дуже швидких повторних тапах
+    btn.classList.remove('is-pressed');
+    void btn.offsetWidth;
+    btn.classList.add('is-pressed');
+    clearTimeout(btn._pressTimer);
+    btn._pressTimer = setTimeout(() => btn.classList.remove('is-pressed'), 110);
+
+    if (navigator.vibrate) navigator.vibrate(8);
+
+    localStorage.setItem('trackerGlyph_v7', glyphText);
+    isEdited = true;
+    updateGlyphUI();
+    updateReport();
+}
+
+function initGlyphPad() {
+    const panel = document.getElementById('glyph-pad-panel');
+    if (!panel || panel.dataset.bound === 'true') return;
+    panel.dataset.bound = 'true';
+
+    // Введення на pointerdown для нульової затримки при ритмічному вистукуванні
+    panel.addEventListener('pointerdown', (e) => {
+        const btn = e.target.closest('.glyph-key');
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        applyGlyphInput(btn);
+    });
+
+    // Підтримка клавіатури на десктопі
+    panel.addEventListener('keydown', (e) => {
+        const btn = e.target.closest('.glyph-key');
+        if (!btn) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            applyGlyphInput(btn);
+        }
+    });
+
+    // Блокуємо контекстне меню при довгому натисканні на кнопках панелі
+    panel.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.glyph-key')) e.preventDefault();
+    });
+
+    // Закриття клавішею Escape на десктопі
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && panel.classList.contains('open')) {
+            closeGlyphPad(true);
+        }
+    });
+
+    updateGlyphUI();
+}
+
+
+
+
 // 🟢 НОВЕ: Глобальний слухач кліків (смарт-пошук та закриття меню)
 document.addEventListener('click', (e) => {
+
+const glyphPanel = document.getElementById('glyph-pad-panel');
+    const wasGlyphOpen = !!(glyphPanel && glyphPanel.classList.contains('open'));
+    if (wasGlyphOpen && !e.target.closest('#glyph-pad-panel') && !e.target.closest('#glyph-pad-toggle')) {
+        closeGlyphPad(true);
+    }
+
     let needsRender = false;
     
     const openInfos = document.querySelectorAll('.option-info.open, .scale-info-block.open');
@@ -157,10 +359,11 @@ document.addEventListener('click', (e) => {
                                 !e.target.closest('.report-panel') &&
                                 !e.target.closest('.quick-undo-toast') &&
                                 !e.target.closest('.scroll-top-btn');
+                                !e.target.closest('#glyph-pad-panel') && !e.target.closest('#glyph-pad-toggle')
                                 
 
     if (isClickOnEmptySpace) {
-        if (!hasOpenMenus) {
+      if (!hasOpenMenus && !wasGlyphOpen) {
             const searchInput = document.getElementById('search-input');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
@@ -660,6 +863,17 @@ let isShortcutEnabled = true;
 
         // 🟢 МАГІЯ: Впорскуємо тимчасові картки в базу перед малюванням екрану!
         injectCustomCardsToParsedBlocks();
+
+        // 🎯 ГОЛОВНИЙ ФІКС: Якщо трекер чистий (немає обраних карток і довербальних символів), ЗАВЖДИ беремо ПОТОЧНИЙ час
+        if (Object.keys(selectedItems).length === 0 && glyphText.trim().length === 0) {
+            savedTime = getFormattedTime();
+            logDateOffset = 0;
+        } else if (!savedTime || savedTime.includes('T')) {
+            savedTime = getFormattedTime();
+        }
+
+
+        initGlyphPad();
 
         renderApp();
     }
@@ -3114,6 +3328,8 @@ if (trackerStats[item.name]) {
 
                 // 🟢 МАГІЯ: ЄДИНЕ ВІКНО НАЛАШТУВАНЬ (Unified Popover)
                 if (!window.unifiedMenuListenerAdded) {
+
+
                     document.addEventListener('click', (e) => {
                         if (!e.target.closest('.option-info') && !e.target.closest('.unified-menu-btn')) {
                             window.activeUnifiedMenuId = null;
@@ -3820,8 +4036,11 @@ function saveAndRender() {
 
     function saveData() { 
         localStorage.setItem('trackerData_v7', JSON.stringify(selectedItems)); 
+        localStorage.setItem('trackerGlyph_v7', glyphText);
         localStorage.setItem('trackerTime_v7', document.getElementById('log-time').value);
-        if (Object.keys(selectedItems).length > 0) isEdited = true;
+        if (Object.keys(selectedItems).length > 0) 
+        isEdited = true;
+        
     }
 
     function toggleAlign(event) {
@@ -3968,6 +4187,16 @@ function updateReport() {
         let displayText = `<strong>${datePrefix}${timeStr}</strong>\n`;
         let copyText = `**${datePrefix}${timeStr}**\n`;
         
+
+        const hasGlyph = typeof glyphText === 'string' && glyphText.trim().length > 0;
+        if (hasGlyph) {
+            const finalGlyph = glyphText.replace(/\n+$/, '');
+            displayText += `<strong>glyph</strong>\n<span class="report-glyph-block">${escapeHtmlForReport(finalGlyph)}</span>\n`;
+            copyText += "**glyph**\n```\n" + finalGlyph + "\n```\n";
+            totalCount++;
+        }
+
+
         if (isAligned) {
             scalesResult.forEach(s => { 
                 const pad = ' '.repeat(Math.max(0, maxScaleLen - s.cat.length));
@@ -4449,30 +4678,34 @@ function filterItems() {
         const isOpen = panel.classList.toggle('open');
         
         if (isOpen) {
-    syncAutoTime();
-    updateReport();
-    fab.classList.add('hidden');
-} else {
+            closeGlyphPad(false);
+            fab.classList.add('hidden');
+        } else {
             fab.classList.remove('hidden');
         }
-
-        
     }
     
     function clearData() { 
-        if (Object.keys(selectedItems).length > 0 && isEdited) { // 🟢 Зберігає в бекап ТІЛЬКИ якщо були реальні зміни
+        if ((Object.keys(selectedItems).length > 0 || glyphText.trim().length > 0) && isEdited) {
             let history = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
             history = history.filter(h => h.sessionId !== currentSessionId);
             
             history.unshift({
                 items: selectedItems,
+                glyph: glyphText,
                 sessionId: currentSessionId,
                 time: logTimeValue,
-                dateOffset: logDateOffset // Зберігаємо зсув дати
+                dateOffset: logDateOffset
             });
             if (history.length > 15) history.pop();
             localStorage.setItem('trackerHistory', JSON.stringify(history));
         }
+
+        selectedItems = {};
+        glyphText = '';
+        localStorage.removeItem('trackerGlyph_v7');
+        updateGlyphUI();
+        closeGlyphPad(true);
 
         selectedItems = {}; 
         currentSessionId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
@@ -4512,6 +4745,9 @@ localStorage.setItem('trackerManualTime_v7', 'false');
 
         const backup = history[historyDepth];
         selectedItems = backup.items;
+        glyphText = backup.glyph || '';
+        localStorage.setItem('trackerGlyph_v7', glyphText);
+        updateGlyphUI();    
         currentSessionId = backup.sessionId; 
         
         // 🟢 РОЗУМНЕ ВІДНОВЛЕННЯ ЧАСУ ТА ДАТИ (Навіть із Google Sheets)
@@ -4889,7 +5125,7 @@ function prepareRawDataForCloud() {
 
     // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону)
     function wakeUpTime() {
-    if (!isTimeManuallySet) {
+    if (Object.keys(selectedItems).length === 0 && glyphText.trim().length === 0 && !isEdited) {
         syncAutoTime();
         updateReport();
     }

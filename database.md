@@ -269,6 +269,7 @@
 
 - belching — відрижка
 - bloating — вздуття
+- cold
 - constipation
 - heartburn — печія
 - itching
@@ -422,7 +423,7 @@
 
 \- - - - -
 
-# factors
+# factors [mods: pre, in, post]
 
 ### TASKS & EVENTS
 
@@ -505,6 +506,8 @@
 - neighbors
 
 
+
+*comment: **before**: pre ◷, **during**: in ▶, **after**: post ✓*
 
 \- - - - -
 
@@ -704,7 +707,7 @@
 - **Abandoned-Child** – {{горе, смуток, самотність, покинутість}} [GRIEF/PANIC, Loneliness, Sadness, Grief, Hurt, Lovelessness, Invisibility, Disconnection, fear-of-rejection, withdrawal, rejection, ✘.warmth/closeness, ✘.support, ↙.Sadness, ↙.Grief]
 - **Angry-Child** – {{гнів, лють через порушені кордони й незадоволені базові потреби}} [RAGE, Anger, Frustration, Resentment, expect-fairness, acting-out, venting, mental-venting, ⚡︎.jaw, ✘.respect, ✘.understanding, ✘.comfort/ease, ✘.physical, ✘.emotional, ↗.Anger, ×.Anger]
 - **Bullied-Teenager** – {{сором, приниження, недовіра, очікування нападу}} [Shame, Humiliation, Invisibility, Resentment, expect-attack, fear-other-agression, fawning, masking, avoid-conflict, get-mute, ✘.respect, ✘.safety, ✘.acceptance, ↙.Shame, ×.Anger]
-- **Feared-Child** – {{страх за життя, війна, соматичний біль, іпохондрична тривога}} [FEAR, Fear, Dread, Flooding, Overwhelm, health-anxiety, cant-endure, fear-of-death, fear-of-losing-control, catastrophysing, air-attack, primal-alarm, death-reminder, heart-racing, breath-shortness, dizziness, chills, rectum-burn, ↯.rectum, ↯.pelvis, ✘.safety, ✘.peace/calm, ↙.Fear, ↙.Dread]
+- **Feared-Child** – {{страхи, страх за життя, соматичний біль, іпохондрична тривога}} [FEAR, Fear, Dread, Flooding, Overwhelm, health-anxiety, cant-endure, fear-of-death, fear-of-losing-control, catastrophysing, air-attack, primal-alarm, death-reminder, heart-racing, breath-shortness, dizziness, chills, rectum-burn, ↯.rectum, ↯.pelvis, ✘.safety, ✘.peace/calm, ↙.Fear, ↙.Dread]
 - **Heartbroken-Teenager** – {{біль втрати любові й розставання}} [GRIEF/PANIC, Heartbreak, Grief, Hurt, Betrayal, Loneliness, Lovelessness, relationship, rejection, ✘.warmth/closeness, ✘.trust/honesty, ✘.acceptance, ↙.Heartbreak]
 - **Insecure-Child** – {{дефіцит самоцінності, страх засудження, самозванець}} [Insecurity, Shame, Embarrassment, imposter, comparison, expect-validation, expect-greeting, fear-of-rejection, fear-of-vulnerability, fear-of-disturbing, seek-validation, ✘.acceptance, ✘.recognition, ↙.Insecurity, ↙.Shame]
 
@@ -737,13 +740,29 @@
 
 - **Healthy-Adult** – {{внутрішня опора, захист кордонів, присутність}} [awrs +2:+5] [flow +1:+3] [Calm, Self-Trust, Self-Compassion, Compassion, Gratitude, Trust, Humility, adaptive-reframe, find-support, proactive-action, conscious-pause, ✓.acceptance, ✓.physical, ✓.emotional, ✓.mental, ✓.energy]
 - **Happy-Child** – {{радість, легкість, гра, безпека}} [valn +2:+3] [PLAY, Joy, Amusement, Excitement, Wonder, Awe, Contentment, Love, Belonging, humor, sublimation, ✓.play/expression, ✓.warmth/closeness, ✓.comfort/ease]
-- **Unknown-Part** – {{нова або неясна частина – розкрити в DayOne}} [Confusion, unknown, emotional-lag, ◌.whole-body, get-mute, spontaneous-images, dream]
+- **Unknown-Part** – {{нова або неясна частина – розкрити в DayOne}} [Confusion, unknown, emotional-lag, whole-body, get-mute, spontaneous-images, dream]
 
 
 
 \- - - - -
 
 # Practices [mods: ♥, ✓, ✘, ↯]
+
+# Pre-verbal entry
+
+- **association-funnel ⭑⭑⭑** – швидка воронка асоціацій 8 → 4 → 2 → 1, щоб обійти внутрішнього редактора й прояснити прихований заряд (1–3 хв):
+
+    {{
+
+        1. Якір: обери одне слово-вхід – майбутню подію, людину з проєкцією або відчуття в тілі.
+        2. Воронка: запиши перші 8 слів, що спливають без цензури (навіть «дурні» чи побутові), і зводь їх по парах 8 → 4 → 2 → 1 (варіант на 16 слів – коли є ресурс і цікавість копати глибше).
+        3. Залишок: у Day One під raw dump: запиши 1–2 перші сирі фрази до фінального слова – що відгукнулося в тілі, яка деталь чи емоція зачепила, без оцінок і довгих пояснень.
+
+}} [awrs -1:+4] [suds 1:7] [teaching, filming, colleagues, conflict, expect-attack, fear-of-rejection, self-attack, indecision-doubt, fog, mud, knot, wire, Smallness, Confusion]
+
+- **color-texture** – фізична пара поза психологією (10–20 сек): перенеси увагу на найпомітнішу ділянку тіла й запиши в Day One під `raw dump:` перші два матеріальні слова – колір і фактуру, ніби це предмет на дотик («сіра гума», «мокра вата», «холодна бляха», «тепле дерево»), без спроби розшифровувати значення [awrs -3:+3] [suds 1:8] [fog, mud, vacuum, pressure, knot, wire, Anxiety, Apathy, Confusion]
+- **blind-line** – 3-секундна сліпа лінія в Day One: заплющ очі, відкрий малювання й дозволь пальцю провести лінію з тією швидкістю, натиском і формою, які зараз є в тілі; подивись на малюнок і за бажанням допиши одне слово під `raw dump:` [awrs -3:+2] [suds 1:8] [fog, mud, vacuum, static, knot, wire, Anxiety, Apathy]
+- **state-sound** – голос відчуття (5–10 сек): відкрий аудіозапис у Day One або текстове поле й випусти чистий звук без слів, яким зараз звучить тіло («жжж», «кхх», «ууу», тихий видих чи бурмотіння), знімаючи вимогу щось формулювати [awrs -3:+2] [suds 1:8] [fog, mud, pressure, wire, tension, Anxiety, Frustration]
 
 # PRE-FILTERS: States & Decision CheckUps
 
