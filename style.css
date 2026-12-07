@@ -2583,8 +2583,8 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 
 /* Кнопки символів та керування (високий контраст + тактильна ергономіка) */
 .glyph-key {
-    height: 46px;
-    min-height: 46px;
+    height: 44px;
+    min-height: 44px;
     padding: 0;
     margin: 0;
     display: flex;
@@ -2657,7 +2657,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     color: #ff8a80;
 }
 
-/* Відображення довербального блоку у вікні попереднього перегляду звіту */
+/* Відображення довербального блоку у вікні попереднього перегляду звіту
 .report-glyph-block {
     display: inline-block;
     margin: 4px 0 6px;
@@ -2670,4 +2670,4 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     line-height: 1.35;
     letter-spacing: 0.5px;
     color: var(--text-main);
-}
+}  */

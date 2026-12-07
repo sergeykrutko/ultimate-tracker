@@ -100,6 +100,12 @@
         <button type="button" class="glyph-key" data-glyph="←">←</button>
         <button type="button" class="glyph-key" data-glyph="→">→</button>
         <button type="button" class="glyph-key" data-glyph="↻">↻</button>
+
+        <button type="button" class="glyph-key" data-glyph="✦">✦</button>
+        <button type="button" class="glyph-key" data-glyph="◌">◌</button>
+        <button type="button" class="glyph-key" data-glyph="↯">↯</button>
+        <button type="button" class="glyph-key" data-glyph="[">[</button>
+        <button type="button" class="glyph-key" data-glyph="]">]</button>
     </div>
 
     <div class="glyph-actions-row" role="group" aria-label="Controls">
@@ -4191,8 +4197,9 @@ function updateReport() {
         const hasGlyph = typeof glyphText === 'string' && glyphText.trim().length > 0;
         if (hasGlyph) {
             const finalGlyph = glyphText.replace(/\n+$/, '');
-            displayText += `<strong>glyph</strong>\n<span class="report-glyph-block">${escapeHtmlForReport(finalGlyph)}</span>\n`;
-            copyText += "**glyph**\n```\n" + finalGlyph + "\n```\n";
+            const sep = finalGlyph.includes('\n') ? '\n' : ' ';
+            displayText += `<strong>glyph</strong>${sep}${escapeHtmlForReport(finalGlyph)}\n`;
+            copyText += `**glyph**${sep}${finalGlyph}\n`;
             totalCount++;
         }
 
@@ -4939,6 +4946,19 @@ function prepareRawDataForCloud() {
                 }
             }
         }
+
+        if (typeof glyphText === 'string' && glyphText.trim().length > 0) {
+            dataToSend['glyph_entry'] = {
+                category: 'glyph',
+                name: glyphText.replace(/\n+$/, ''),
+                parent: null,
+                scale: null,
+                mods: [],
+                note: ''
+            };
+        }
+
+        
         return JSON.stringify(dataToSend);
     }
 
@@ -4984,9 +5004,9 @@ function prepareRawDataForCloud() {
         if (typeof haptic === 'function') haptic();
 
         if (!isTimeManuallySet) {
-    syncAutoTime();
-    updateReport();
-}
+            syncAutoTime();
+            updateReport();
+      }
 
         const reportEl = document.getElementById('report');
         const reportText = reportEl.dataset.copyText || "";
@@ -5055,8 +5075,8 @@ function prepareRawDataForCloud() {
     function copyAndSendToCloud(event) {
         if (event) event.stopPropagation();
 
-        if (Object.keys(selectedItems).length === 0) {
-            alert("Звіт порожній. Спочатку обери стани!");
+        if (Object.keys(selectedItems).length === 0 && !glyphText.trim()) {
+            alert("Звіт порожній. Спочатку обери стани або додай символи!");
             return;
         }
 
@@ -5125,10 +5145,10 @@ function prepareRawDataForCloud() {
 
     // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону)
     function wakeUpTime() {
-    if (Object.keys(selectedItems).length === 0 && glyphText.trim().length === 0 && !isEdited) {
-        syncAutoTime();
-        updateReport();
-    }
+    if (Object.keys(selectedItems).length === 0 && !glyphText.trim()) {
+            alert("Звіт порожній. Спочатку обери стани або додай символи!");
+            return;
+        }
 }
 
 document.addEventListener("visibilitychange", function() {
