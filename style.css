@@ -2720,14 +2720,15 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Компактний bottom sheet поверх екрана */
+/* Панель на десктопі: компактний bottom sheet */
 .energy-pad-panel {
     position: fixed;
     bottom: max(12px, env(safe-area-inset-bottom));
     left: 50%;
     width: calc(100% - 20px);
-    max-width: 410px;
+    max-width: 420px;
     max-height: calc(100dvh - 76px);
-    padding: 10px;
+    padding: 12px;
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 18px;
@@ -2738,6 +2739,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     gap: 12px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    touch-action: none;
     transform: translate(-50%, 140%);
     opacity: 0;
     pointer-events: none;
@@ -2751,6 +2753,43 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     transform: translate(-50%, 0);
     opacity: 1;
     pointer-events: auto;
+}
+
+
+/* На телефоні: розгортається майже на весь простір під шапкою з акуратними полями */
+@media (max-width: 600px) {
+    .energy-pad-panel {
+        top: 64px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+        max-height: none;
+        padding: 10px;
+        gap: 8px;
+        justify-content: space-between;
+        transform: translateY(105%);
+    }
+    .energy-pad-panel.open {
+        transform: translateY(0);
+    }
+    .energy-zones-list {
+        flex: 1 1 auto;
+        justify-content: space-evenly;
+    }
+    .energy-zone-row {
+        min-height: 23px;
+    }
+    .energy-key {
+        height: 41px;
+        min-height: 41px;
+        font-size: 19px;
+    }
+    .energy-util-key {
+        height: 38px;
+        min-height: 38px;
+    }
 }
 
 /* Вертикальний контейнер 9 зон */
@@ -2936,16 +2975,44 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 /* Відображення вертикального блоку всередині вікна звіту */
 .report-energy-block {
     margin: 2px 0 4px;
-    letter-spacing: 1.5px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     background: var(--bg-color);
     border: 1px solid var(--border);
     border-radius: 8px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-emoji: text;
-    font-size: 12.5px;
-    line-height: 1.35;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.28;
+    letter-spacing: 0;
     color: var(--text-main);
     white-space: pre;
     overflow-x: auto;
+}
+
+/* Блокування прокрутки сторінки на десктопі та мобільних */
+body.energy-scroll-lock {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+/* Затемнена підкладка під панеллю (закриває по кліку й глушить скрол) */
+.energy-pad-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 16, 15, 0.34);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 104;
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    transition: opacity 0.22s ease;
+}
+[data-theme="dark"] .energy-pad-backdrop {
+    background: rgba(0, 0, 0, 0.56);
+}
+.energy-pad-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
 }

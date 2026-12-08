@@ -119,45 +119,53 @@
 
 
 
+<div id="energy-pad-backdrop" class="energy-pad-backdrop" aria-hidden="true"></div>
+
 <div id="energy-pad-panel" class="energy-pad-panel" aria-hidden="true">
     <div id="energy-zones-list" class="energy-zones-list" role="listbox" aria-label="Body energy zones"></div>
 
-    <div class="energy-grid" role="group" aria-label="Vertical energy symbols">
+   <div class="energy-grid" role="group" aria-label="Vertical energy symbols">
+        <!-- Ряд 1 – Форма, опора і стиск -->
+        <button type="button" class="energy-key" data-energy-glyph="○">○</button>
+        <button type="button" class="energy-key" data-energy-glyph="●">●</button>
+        <button type="button" class="energy-key" data-energy-glyph="□">&#x25A1;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="■">&#x25A0;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="×">&#x00D7;&#xFE0E;</button>
+
+        <!-- Ряд 2 – Щільність і прохідність каналу -->
         <button type="button" class="energy-key" data-energy-glyph="░">░</button>
         <button type="button" class="energy-key" data-energy-glyph="▒">▒</button>
         <button type="button" class="energy-key" data-energy-glyph="▓">▓</button>
-        <button type="button" class="energy-key" data-energy-glyph="█">█</button>
-        <button type="button" class="energy-key" data-energy-glyph="∴">∴</button>
-
-        <button type="button" class="energy-key" data-energy-glyph="○">○</button>
-        <button type="button" class="energy-key" data-energy-glyph="◌">◌</button>
-        <button type="button" class="energy-key" data-energy-glyph="◎">◎</button>
-        <button type="button" class="energy-key" data-energy-glyph="●">●</button>
-        <button type="button" class="energy-key" data-energy-glyph="✶">&#x2736;&#xFE0E;</button>
-
-        <button type="button" class="energy-key" data-energy-glyph="~">~</button>
-        <button type="button" class="energy-key" data-energy-glyph="≈">≈</button>
-        <button type="button" class="energy-key" data-energy-glyph="≋">≋</button>
-        <button type="button" class="energy-key" data-energy-glyph="✦">&#x2726;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="↯">↯</button>
-
-        <button type="button" class="energy-key" data-energy-glyph="▲">&#x25B2;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="▼">&#x25BC;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="△">△</button>
-        <button type="button" class="energy-key" data-energy-glyph="▽">▽</button>
-        <button type="button" class="energy-key" data-energy-glyph="↻">&#x21BB;&#xFE0E;</button>
-
         <button type="button" class="energy-key" data-energy-glyph="│">│</button>
         <button type="button" class="energy-key" data-energy-glyph="━">━</button>
-        <button type="button" class="energy-key" data-energy-glyph="⋈">⋈</button>
-        <button type="button" class="energy-key" data-energy-glyph="×">&#x00D7;&#xFE0E;</button>
+
+        <!-- Ряд 3 – Звучання і заряд -->
+        <button type="button" class="energy-key" data-energy-glyph="≈">≈</button>
+        <button type="button" class="energy-key" data-energy-glyph="◎">◎</button>
+        <button type="button" class="energy-key" data-energy-glyph="∴">∴</button>
+        <button type="button" class="energy-key" data-energy-glyph="↯">↯</button>
+        <button type="button" class="energy-key" data-energy-glyph="✹">&#x2739;&#xFE0E;</button>
+
+        <!-- Ряд 4 – Температура, відгук і супротив -->
+        <button type="button" class="energy-key" data-energy-glyph="♨">&#x2668;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="❆">&#x2746;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="✦">&#x2726;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="♥">&#x2665;&#xFE0E;</button>
         <button type="button" class="energy-key" data-energy-glyph="⊘">⊘</button>
 
+        <!-- Ряд 5 – Чисті вектори руху -->
         <button type="button" class="energy-key" data-energy-glyph="↑">&#x2191;&#xFE0E;</button>
         <button type="button" class="energy-key" data-energy-glyph="↓">&#x2193;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="↔">&#x2194;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="⇅">⇅</button>
-        <button type="button" class="energy-key" data-energy-glyph="⇄">⇄</button>
+        <button type="button" class="energy-key" data-energy-glyph="←">&#x2190;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="→">&#x2192;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="↻">&#x21BB;&#xFE0E;</button>
+
+        <!-- Ряд 6 – Об’ємні вектори -->
+        <button type="button" class="energy-key" data-energy-glyph="△">△</button>
+        <button type="button" class="energy-key" data-energy-glyph="▽">▽</button>
+        <button type="button" class="energy-key" data-energy-glyph="▲">&#x25B2;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="▼">&#x25BC;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="┅">&#x2194;&#xFE0E;</button>
     </div>
 
     <div class="energy-actions-row" role="group" aria-label="Energy pad controls">
@@ -228,7 +236,15 @@ const ENERGY_ZONES = [
     'legs/feet'
 ];
 
-const ENERGY_EMOJI_PRONE = new Set(['✶', '✦', '▲', '▼', '↻', '×', '↑', '↓', '↔']);
+const ENERGY_EMOJI_PRONE = new Set([
+    '□', '■', '×', '✹', '♨', '❆', '✦', '♥',
+    '↑', '↓', '←', '→', '↔', '↻', '▲', '▼'
+]);
+
+function toMonochromeGlyph(ch) {
+    const clean = String(ch || '').replace(/[\uFE0E\uFE0F]/g, '');
+    return ENERGY_EMOJI_PRONE.has(clean) ? clean + '\uFE0E' : clean;
+}
 
 function createEmptyEnergyGlyphs() {
     const obj = {};
@@ -327,6 +343,7 @@ function updateEnergyPadUI() {
 
 function closeEnergyPad(restoreFab = true) {
     const panel = document.getElementById('energy-pad-panel');
+    const backdrop = document.getElementById('energy-pad-backdrop');
     const toggleBtn = document.getElementById('energy-pad-toggle');
     const fab = document.getElementById('report-fab');
     const reportPanel = document.getElementById('report-panel');
@@ -336,6 +353,12 @@ function closeEnergyPad(restoreFab = true) {
         panel.classList.remove('open');
         panel.setAttribute('aria-hidden', 'true');
     }
+    if (backdrop) {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.remove('energy-scroll-lock');
+
     if (toggleBtn) {
         toggleBtn.classList.remove('is-open');
         toggleBtn.setAttribute('aria-expanded', 'false');
@@ -351,6 +374,7 @@ function closeEnergyPad(restoreFab = true) {
 function toggleEnergyPad(event) {
     if (event) event.stopPropagation();
     const panel = document.getElementById('energy-pad-panel');
+    const backdrop = document.getElementById('energy-pad-backdrop');
     const toggleBtn = document.getElementById('energy-pad-toggle');
     const reportPanel = document.getElementById('report-panel');
     const fab = document.getElementById('report-fab');
@@ -372,6 +396,12 @@ function toggleEnergyPad(event) {
 
         panel.classList.add('open');
         panel.setAttribute('aria-hidden', 'false');
+        if (backdrop) {
+            backdrop.classList.add('open');
+            backdrop.setAttribute('aria-hidden', 'false');
+        }
+        document.body.classList.add('energy-scroll-lock');
+
         if (toggleBtn) {
             toggleBtn.classList.add('is-open');
             toggleBtn.setAttribute('aria-expanded', 'true');
@@ -382,6 +412,8 @@ function toggleEnergyPad(event) {
         closeEnergyPad(true);
     }
 }
+
+
 
 function applyEnergyGlyphInput(btn) {
     if (!btn) return;
@@ -431,13 +463,12 @@ function applyEnergyGlyphInput(btn) {
 }
 
 function initEnergyPad() {
-
     const panel = document.getElementById('energy-pad-panel');
+    const backdrop = document.getElementById('energy-pad-backdrop');
     const listEl = document.getElementById('energy-zones-list');
     if (!panel || !listEl || panel.dataset.bound === 'true') return;
     panel.dataset.bound = 'true';
 
-    // Будуємо 9 рядків тілесно-енергетичних зон
     listEl.innerHTML = '';
     ENERGY_ZONES.forEach(zone => {
         const row = document.createElement('button');
@@ -449,7 +480,29 @@ function initEnergyPad() {
         listEl.appendChild(row);
     });
 
-    // Миттєва реакція на pointerdown для вибору зони та вистукування символів
+    // Блокуємо спливання click, щоб не вмикався пошук по фону
+    panel.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
+    // Фікс iOS Safari: забороняємо прокрутку фону, коли палець рухається по панелі
+    panel.addEventListener('touchmove', (e) => {
+        const valEl = e.target.closest('.energy-zone-value');
+        if (valEl && valEl.scrollWidth > valEl.clientWidth) return;
+        if (panel.scrollHeight <= panel.clientHeight) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+
+    if (backdrop) {
+        backdrop.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+        backdrop.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+        backdrop.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeEnergyPad(true);
+        });
+    }
+
     panel.addEventListener('pointerdown', (e) => {
         const zoneRow = e.target.closest('.energy-zone-row');
         if (zoneRow) {
@@ -469,7 +522,6 @@ function initEnergyPad() {
         }
     });
 
-    // Підтримка клавіатури на десктопі
     panel.addEventListener('keydown', (e) => {
         const zoneRow = e.target.closest('.energy-zone-row');
         if (zoneRow && (e.key === 'Enter' || e.key === ' ')) {
@@ -495,10 +547,6 @@ function initEnergyPad() {
         if (e.key === 'Escape' && panel.classList.contains('open')) {
             closeEnergyPad(true);
         }
-    });
-
-    panel.addEventListener('click', (e) => {
-        e.stopPropagation();
     });
 
     updateEnergyPadUI();
