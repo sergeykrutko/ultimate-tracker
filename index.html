@@ -25,6 +25,7 @@
             <button id="clear-search-btn" class="search-clear-btn" onclick="clearSearch()">✕</button>
         </div>
         <div class="header-actions">
+            <button class="icon-btn energy-toggle-btn" id="energy-pad-toggle" onclick="toggleEnergyPad(event)" title="Vertical Energy Glyph Pad" aria-label="Vertical Energy Glyph Pad" aria-expanded="false">&#x26A1;&#xFE0E;</button>          
             <button class="icon-btn glyph-toggle-btn" id="glyph-pad-toggle" onclick="toggleGlyphPad(event)" title="Pre-verbal Glyph Pad" aria-label="Pre-verbal Glyph Pad" aria-expanded="false">◌</button>
             <!-- 🟢 НОВА КНОПКА MY STATE -->
     <button class="icon-btn" id="my-state-toggle" onclick="toggleMyState()" title="My State">🎯</button>
@@ -118,6 +119,57 @@
 
 
 
+<div id="energy-pad-panel" class="energy-pad-panel" aria-hidden="true">
+    <div id="energy-zones-list" class="energy-zones-list" role="listbox" aria-label="Body energy zones"></div>
+
+    <div class="energy-grid" role="group" aria-label="Vertical energy symbols">
+        <button type="button" class="energy-key" data-energy-glyph="░">░</button>
+        <button type="button" class="energy-key" data-energy-glyph="▒">▒</button>
+        <button type="button" class="energy-key" data-energy-glyph="▓">▓</button>
+        <button type="button" class="energy-key" data-energy-glyph="█">█</button>
+        <button type="button" class="energy-key" data-energy-glyph="∴">∴</button>
+
+        <button type="button" class="energy-key" data-energy-glyph="○">○</button>
+        <button type="button" class="energy-key" data-energy-glyph="◌">◌</button>
+        <button type="button" class="energy-key" data-energy-glyph="◎">◎</button>
+        <button type="button" class="energy-key" data-energy-glyph="●">●</button>
+        <button type="button" class="energy-key" data-energy-glyph="✶">&#x2736;&#xFE0E;</button>
+
+        <button type="button" class="energy-key" data-energy-glyph="~">~</button>
+        <button type="button" class="energy-key" data-energy-glyph="≈">≈</button>
+        <button type="button" class="energy-key" data-energy-glyph="≋">≋</button>
+        <button type="button" class="energy-key" data-energy-glyph="✦">&#x2726;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="↯">↯</button>
+
+        <button type="button" class="energy-key" data-energy-glyph="▲">&#x25B2;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="▼">&#x25BC;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="△">△</button>
+        <button type="button" class="energy-key" data-energy-glyph="▽">▽</button>
+        <button type="button" class="energy-key" data-energy-glyph="↻">&#x21BB;&#xFE0E;</button>
+
+        <button type="button" class="energy-key" data-energy-glyph="│">│</button>
+        <button type="button" class="energy-key" data-energy-glyph="━">━</button>
+        <button type="button" class="energy-key" data-energy-glyph="⋈">⋈</button>
+        <button type="button" class="energy-key" data-energy-glyph="×">&#x00D7;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="⊘">⊘</button>
+
+        <button type="button" class="energy-key" data-energy-glyph="↑">&#x2191;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="↓">&#x2193;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="↔">&#x2194;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="⇅">⇅</button>
+        <button type="button" class="energy-key" data-energy-glyph="⇄">⇄</button>
+    </div>
+
+    <div class="energy-actions-row" role="group" aria-label="Energy pad controls">
+        <button type="button" class="energy-key energy-util-key" data-energy-action="space">␣</button>
+        <button type="button" class="energy-key energy-util-key" data-energy-action="backspace">⌫</button>
+        <button type="button" class="energy-key energy-util-key energy-clear-key" data-energy-action="clear-row">✕ row</button>
+        <button type="button" class="energy-key energy-util-key energy-clear-key" data-energy-action="clear-all">✕ all</button>
+    </div>
+</div>
+
+
+
 <button class="scroll-top-btn" id="scroll-btn" onclick="scrollToActive()">↑</button>
 
 <script>
@@ -154,6 +206,308 @@ let currentSessionId = Date.now().toString(36) + Math.random().toString(36).subs
 
 // 🟢 НОВЕ: Пам'ять для спливаючих шкал у хмарці
 let activeCloudPopupId = null;
+
+
+
+
+
+
+// =========================================================
+// ⚡︎ VERTICAL ENERGY GLYPH PAD (9 ТІЛЕСНО-ЕНЕРГЕТИЧНИХ РІВНІВ)
+// =========================================================
+const ENERGY_ZONES = [
+    'head',
+    'face',
+    'throat',
+    'shoulders',
+    'chest',
+    'hands',
+    'plexus',
+    'belly',
+    'pelvis',
+    'legs/feet'
+];
+
+const ENERGY_EMOJI_PRONE = new Set(['✶', '✦', '▲', '▼', '↻', '×', '↑', '↓', '↔']);
+
+function createEmptyEnergyGlyphs() {
+    const obj = {};
+    ENERGY_ZONES.forEach(z => { obj[z] = ''; });
+    return obj;
+}
+
+function loadEnergyGlyphs() {
+    const base = createEmptyEnergyGlyphs();
+    try {
+        const saved = JSON.parse(localStorage.getItem('trackerEnergyGlyphs_v7') || '{}');
+        if (saved && typeof saved === 'object') {
+            ENERGY_ZONES.forEach(z => {
+                if (typeof saved[z] === 'string') base[z] = saved[z];
+            });
+        }
+    } catch (e) {}
+    return base;
+}
+
+let energyGlyphs = loadEnergyGlyphs();
+let activeEnergyZone = 'chest';
+
+function hasEnergyGlyphs() {
+    return ENERGY_ZONES.some(z => (energyGlyphs[z] || '').trim().length > 0);
+}
+
+function toMonochromeGlyph(ch) {
+    return ENERGY_EMOJI_PRONE.has(ch) ? ch + '\uFE0E' : ch;
+}
+
+function removeLastMonoGlyph(str) {
+    if (!str) return '';
+    const withoutSelector = str.replace(/[\uFE0E\uFE0F]+$/, '');
+    const chars = Array.from(withoutSelector);
+    chars.pop();
+    return chars.join('');
+}
+
+function visibleGlyphLength(str) {
+    return Array.from(String(str || '').replace(/[\uFE0E\uFE0F]/g, '')).length;
+}
+
+function formatEnergyGlyphReport() {
+    const maxLabel = Math.max(...ENERGY_ZONES.map(z => z.length));
+    const labelWidth = maxLabel + 2;
+
+    const values = ENERGY_ZONES.map(zone => {
+        const raw = (energyGlyphs[zone] || '').trim();
+        return raw.length > 0 ? raw : '·';
+    });
+
+    const maxValLen = Math.max(...values.map(visibleGlyphLength), 1);
+
+    return ENERGY_ZONES.map((zone, idx) => {
+        const val = values[idx];
+        const padLeft = Math.floor((maxValLen - visibleGlyphLength(val)) / 2);
+        return zone.padEnd(labelWidth, ' ') + ' '.repeat(padLeft) + val;
+    }).join('\n');
+}
+
+function escapeEnergyHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
+function updateEnergyPadUI() {
+    const listEl = document.getElementById('energy-zones-list');
+    const toggleBtn = document.getElementById('energy-pad-toggle');
+    const hasAny = hasEnergyGlyphs();
+
+    if (toggleBtn) {
+        toggleBtn.classList.toggle('has-content', hasAny);
+    }
+    if (!listEl) return;
+
+    listEl.querySelectorAll('.energy-zone-row').forEach(row => {
+        const zone = row.dataset.zone;
+        const val = energyGlyphs[zone] || '';
+        const isActive = zone === activeEnergyZone;
+        const isEmpty = val.length === 0;
+
+        row.classList.toggle('active', isActive);
+        row.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+        const valEl = row.querySelector('.energy-zone-value');
+        if (valEl) {
+            valEl.textContent = isEmpty ? '·' : val;
+            valEl.classList.toggle('is-empty', isEmpty);
+            valEl.scrollLeft = valEl.scrollWidth;
+        }
+    });
+}
+
+function closeEnergyPad(restoreFab = true) {
+    const panel = document.getElementById('energy-pad-panel');
+    const toggleBtn = document.getElementById('energy-pad-toggle');
+    const fab = document.getElementById('report-fab');
+    const reportPanel = document.getElementById('report-panel');
+    const glyphPanel = document.getElementById('glyph-pad-panel');
+
+    if (panel) {
+        panel.classList.remove('open');
+        panel.setAttribute('aria-hidden', 'true');
+    }
+    if (toggleBtn) {
+        toggleBtn.classList.remove('is-open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+    const otherOpen =
+        (reportPanel && reportPanel.classList.contains('open')) ||
+        (glyphPanel && glyphPanel.classList.contains('open'));
+    if (restoreFab && fab && !otherOpen) {
+        fab.classList.remove('hidden');
+    }
+}
+
+function toggleEnergyPad(event) {
+    if (event) event.stopPropagation();
+    const panel = document.getElementById('energy-pad-panel');
+    const toggleBtn = document.getElementById('energy-pad-toggle');
+    const reportPanel = document.getElementById('report-panel');
+    const fab = document.getElementById('report-fab');
+    if (!panel) return;
+
+    const isOpening = !panel.classList.contains('open');
+
+    if (isOpening) {
+        const searchEl = document.getElementById('search-input');
+        if (searchEl && document.activeElement === searchEl) searchEl.blur();
+
+        if (reportPanel && reportPanel.classList.contains('open')) {
+            reportPanel.classList.remove('open');
+        }
+        if (typeof closeGlyphPad === 'function') closeGlyphPad(false);
+        if (fab) fab.classList.add('hidden');
+
+        if (!ENERGY_ZONES.includes(activeEnergyZone)) activeEnergyZone = 'chest';
+
+        panel.classList.add('open');
+        panel.setAttribute('aria-hidden', 'false');
+        if (toggleBtn) {
+            toggleBtn.classList.add('is-open');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+        updateEnergyPadUI();
+        navigator.vibrate?.(8);
+    } else {
+        closeEnergyPad(true);
+    }
+}
+
+function applyEnergyGlyphInput(btn) {
+    if (!btn) return;
+    const glyph = btn.dataset.energyGlyph;
+    const action = btn.dataset.energyAction;
+    const zone = activeEnergyZone || 'chest';
+    let changed = false;
+
+    if (glyph !== undefined) {
+        energyGlyphs[zone] = (energyGlyphs[zone] || '') + toMonochromeGlyph(glyph);
+        changed = true;
+    } else if (action === 'space') {
+        energyGlyphs[zone] = (energyGlyphs[zone] || '') + ' ';
+        changed = true;
+    } else if (action === 'backspace') {
+        if (energyGlyphs[zone]) {
+            energyGlyphs[zone] = removeLastMonoGlyph(energyGlyphs[zone]);
+            changed = true;
+        }
+    } else if (action === 'clear-row') {
+        if (energyGlyphs[zone]) {
+            energyGlyphs[zone] = '';
+            changed = true;
+        }
+    } else if (action === 'clear-all') {
+        if (hasEnergyGlyphs()) {
+            energyGlyphs = createEmptyEnergyGlyphs();
+            changed = true;
+        }
+    }
+
+    // Миттєвий тактильний відгук навіть при швидких повторних тапах
+    btn.classList.remove('is-pressed');
+    void btn.offsetWidth;
+    btn.classList.add('is-pressed');
+    clearTimeout(btn._pressTimer);
+    btn._pressTimer = setTimeout(() => btn.classList.remove('is-pressed'), 110);
+
+    navigator.vibrate?.(8);
+
+    if (changed) {
+        localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
+        isEdited = true;
+        updateEnergyPadUI();
+        updateReport();
+    }
+}
+
+function initEnergyPad() {
+
+    const panel = document.getElementById('energy-pad-panel');
+    const listEl = document.getElementById('energy-zones-list');
+    if (!panel || !listEl || panel.dataset.bound === 'true') return;
+    panel.dataset.bound = 'true';
+
+    // Будуємо 9 рядків тілесно-енергетичних зон
+    listEl.innerHTML = '';
+    ENERGY_ZONES.forEach(zone => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'energy-zone-row';
+        row.dataset.zone = zone;
+        row.setAttribute('role', 'option');
+        row.innerHTML = `<span class="energy-zone-label">${zone}</span><span class="energy-zone-value is-empty">·</span>`;
+        listEl.appendChild(row);
+    });
+
+    // Миттєва реакція на pointerdown для вибору зони та вистукування символів
+    panel.addEventListener('pointerdown', (e) => {
+        const zoneRow = e.target.closest('.energy-zone-row');
+        if (zoneRow) {
+            e.preventDefault();
+            e.stopPropagation();
+            activeEnergyZone = zoneRow.dataset.zone;
+            navigator.vibrate?.(6);
+            updateEnergyPadUI();
+            return;
+        }
+
+        const keyBtn = e.target.closest('.energy-key');
+        if (keyBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            applyEnergyGlyphInput(keyBtn);
+        }
+    });
+
+    // Підтримка клавіатури на десктопі
+    panel.addEventListener('keydown', (e) => {
+        const zoneRow = e.target.closest('.energy-zone-row');
+        if (zoneRow && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            activeEnergyZone = zoneRow.dataset.zone;
+            updateEnergyPadUI();
+            return;
+        }
+        const keyBtn = e.target.closest('.energy-key');
+        if (keyBtn && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            applyEnergyGlyphInput(keyBtn);
+        }
+    });
+
+    panel.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.energy-key') || e.target.closest('.energy-zone-row')) {
+            e.preventDefault();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && panel.classList.contains('open')) {
+            closeEnergyPad(true);
+        }
+    });
+
+    panel.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
+    updateEnergyPadUI();
+}
+
+
+
+
+
 
 
 
@@ -203,6 +557,9 @@ function closeGlyphPad(restoreFab = true) {
 }
 
 function toggleGlyphPad(event) {
+
+if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
+
     if (event) event.stopPropagation();
     const panel = document.getElementById('glyph-pad-panel');
     const toggleBtn = document.getElementById('glyph-pad-toggle');
@@ -314,6 +671,14 @@ function initGlyphPad() {
 
 // 🟢 НОВЕ: Глобальний слухач кліків (смарт-пошук та закриття меню)
 document.addEventListener('click', (e) => {
+
+
+    const energyPanel = document.getElementById('energy-pad-panel');
+ const wasEnergyOpen = !!(energyPanel && energyPanel.classList.contains('open'));
+ if (wasEnergyOpen && !e.target.closest('#energy-pad-panel') && !e.target.closest('#energy-pad-toggle')) {
+     closeEnergyPad(true);
+ }
+
 
 const glyphPanel = document.getElementById('glyph-pad-panel');
     const wasGlyphOpen = !!(glyphPanel && glyphPanel.classList.contains('open'));
@@ -871,7 +1236,7 @@ let isShortcutEnabled = true;
         injectCustomCardsToParsedBlocks();
 
         // 🎯 ГОЛОВНИЙ ФІКС: Якщо трекер чистий (немає обраних карток і довербальних символів), ЗАВЖДИ беремо ПОТОЧНИЙ час
-        if (Object.keys(selectedItems).length === 0 && glyphText.trim().length === 0) {
+        if (Object.keys(selectedItems).length === 0 && !(typeof glyphText === 'string' && glyphText.trim()) && !hasEnergyGlyphs()) {
             savedTime = getFormattedTime();
             logDateOffset = 0;
         } else if (!savedTime || savedTime.includes('T')) {
@@ -880,6 +1245,7 @@ let isShortcutEnabled = true;
 
 
         initGlyphPad();
+        initEnergyPad();
 
         renderApp();
     }
@@ -4041,6 +4407,7 @@ function saveAndRender() {
 
 
     function saveData() { 
+        localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
         localStorage.setItem('trackerData_v7', JSON.stringify(selectedItems)); 
         localStorage.setItem('trackerGlyph_v7', glyphText);
         localStorage.setItem('trackerTime_v7', document.getElementById('log-time').value);
@@ -4093,10 +4460,6 @@ function updateReport() {
     }
 }
 
-
-
-
-
         parsedBlocks.forEach(block => {
             if (block.type !== 'category' && block.type !== 'scale-category' && block.type !== 'delta-category') return;
             const category = block.title;
@@ -4112,9 +4475,6 @@ function updateReport() {
                     if (item.type === 'inline-delta') processScale(item.title, true);
                 });
 
-                // Скануємо звичайні елементи
-
-                // Скануємо звичайні елементи
                 // 🟢 РОЗУМНЕ ГРУПУВАННЯ ВКЛАДЕНИХ ПРАКТИК (через "+")
                 let catParts = [];
                 const itemsInCat = Object.values(selectedItems).filter(i => i.category === category);
@@ -4138,7 +4498,6 @@ function updateReport() {
                         let coreName = `${prefix}${finalItemName}${suffix}${noteStr}`;
 
                         if (i.parent) {
-                            // Очищаємо назву батька від можливих зірочок на всякий випадок
                             let cleanParent = i.parent.replace(/\*/g, '').trim();
                             if (!groupedByParent[cleanParent]) groupedByParent[cleanParent] = [];
                             groupedByParent[cleanParent].push(coreName);
@@ -4159,7 +4518,6 @@ function updateReport() {
                 
                const customArr = selectedItems[`custom_${category}`] || [];
                 if (customArr.length > 0) {
-                    // ЗМІНЕНО: тепер буде додаватися *_текст_*
                     const customMapped = customArr.map(c => `*_${c}_*`);
                     catParts.push(...customMapped);
                     totalCount += customMapped.length;
@@ -4172,12 +4530,6 @@ function updateReport() {
             }
         });
 
-        
-        // 🟢 ВИРІЗАЄМО ДАТУ ДЛЯ ЗВІТУ (Залишаємо тільки час)
-        let fullDateTime = document.getElementById('log-time').value || getFormattedDateTime();
-        let timeVal = fullDateTime.includes('T') ? fullDateTime.split('T')[1] : fullDateTime; 
-        
-        // 🟢 ФОРМУЄМО ДАТУ ТА ЧАС ДЛЯ ЗВІТУ
         // 🟢 ФОРМУЄМО ДАТУ ТА ЧАС ДЛЯ ЗВІТУ
         let datePrefix = "";
         if (logDateOffset === -1) datePrefix = "Вчора ";
@@ -4186,23 +4538,29 @@ function updateReport() {
             datePrefix = d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' }) + " ";
         }
         syncAutoTime();
+
         // 🟢 БЕРЕМО СВІЖИЙ ЧАС ПРЯМО З ГОДИННИКА
         const timeInput = document.getElementById('log-time');
         let timeStr = (timeInput && timeInput.value) ? timeInput.value : (logTimeValue || getFormattedTime());
         
         let displayText = `<strong>${datePrefix}${timeStr}</strong>\n`;
         let copyText = `**${datePrefix}${timeStr}**\n`;
-        
 
         const hasGlyph = typeof glyphText === 'string' && glyphText.trim().length > 0;
         if (hasGlyph) {
             const finalGlyph = glyphText.replace(/\n+$/, '');
             const sep = finalGlyph.includes('\n') ? '\n' : ' ';
-            displayText += `<strong>glyph</strong>${sep}${escapeHtmlForReport(finalGlyph)}\n`;
-            copyText += `**glyph**${sep}${finalGlyph}\n`;
+            displayText += `<strong>soma</strong>${sep}${escapeHtmlForReport(finalGlyph)}\n`;
+            copyText += `**soma**${sep}${finalGlyph}\n`;
             totalCount++;
         }
 
+        if (hasEnergyGlyphs()) {
+            const energyBlock = formatEnergyGlyphReport();
+            displayText += `<strong>energy</strong><pre class="report-energy-block">${escapeEnergyHtml(energyBlock)}</pre>`;
+            copyText += "**energy**\n```\n" + energyBlock + "\n```\n";
+            totalCount++;
+        }
 
         if (isAligned) {
             scalesResult.forEach(s => { 
@@ -4231,7 +4589,7 @@ function updateReport() {
             reportEl.innerHTML = displayText.trim(); 
             reportEl.dataset.copyText = copyText.trim(); 
         }
-        
+
         const totalEl = document.getElementById('total-selected');
         if (totalEl) totalEl.innerText = totalCount;
         
@@ -4680,6 +5038,10 @@ function filterItems() {
 
 
     function toggleReportPanel() {
+
+        if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
+
+
         const panel = document.getElementById('report-panel');
         const fab = document.getElementById('report-fab');
         const isOpen = panel.classList.toggle('open');
@@ -4693,13 +5055,16 @@ function filterItems() {
     }
     
     function clearData() { 
-        if ((Object.keys(selectedItems).length > 0 || glyphText.trim().length > 0) && isEdited) {
+        const hasGlyphVal = typeof glyphText === 'string' && glyphText.trim().length > 0;
+
+        if ((Object.keys(selectedItems).length > 0 || hasGlyphVal || hasEnergyGlyphs()) && isEdited) {
             let history = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
             history = history.filter(h => h.sessionId !== currentSessionId);
             
             history.unshift({
                 items: selectedItems,
-                glyph: glyphText,
+                glyph: typeof glyphText === 'string' ? glyphText : '',
+                energyGlyphs: JSON.parse(JSON.stringify(energyGlyphs)),
                 sessionId: currentSessionId,
                 time: logTimeValue,
                 dateOffset: logDateOffset
@@ -4709,12 +5074,21 @@ function filterItems() {
         }
 
         selectedItems = {};
-        glyphText = '';
-        localStorage.removeItem('trackerGlyph_v7');
-        updateGlyphUI();
-        closeGlyphPad(true);
 
-        selectedItems = {}; 
+        // Очищаємо горизонтальну панель ◌ (якщо вона підключена)
+        if (typeof glyphText !== 'undefined') {
+            glyphText = '';
+            localStorage.removeItem('trackerGlyph_v7');
+            if (typeof updateGlyphUI === 'function') updateGlyphUI();
+            if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
+        }
+
+        // Очищаємо вертикальну панель ⚡︎ (усі 9 зон)
+        energyGlyphs = createEmptyEnergyGlyphs();
+        activeEnergyZone = 'chest';
+        localStorage.removeItem('trackerEnergyGlyphs_v7');
+        updateEnergyPadUI();
+        closeEnergyPad(true);
         currentSessionId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
         historyDepth = 0; 
 
@@ -4753,6 +5127,27 @@ localStorage.setItem('trackerManualTime_v7', 'false');
         const backup = history[historyDepth];
         selectedItems = backup.items;
         glyphText = backup.glyph || '';
+
+
+        energyGlyphs = createEmptyEnergyGlyphs();
+     if (selectedItems.energy_glyph_entry && selectedItems.energy_glyph_entry.zones) {
+         ENERGY_ZONES.forEach(z => {
+             if (typeof selectedItems.energy_glyph_entry.zones[z] === 'string') {
+                 energyGlyphs[z] = selectedItems.energy_glyph_entry.zones[z];
+             }
+         });
+         delete selectedItems.energy_glyph_entry;
+     } else if (backup.energyGlyphs && typeof backup.energyGlyphs === 'object') {
+         ENERGY_ZONES.forEach(z => {
+             if (typeof backup.energyGlyphs[z] === 'string') {
+                 energyGlyphs[z] = backup.energyGlyphs[z];
+             }
+         });
+     }
+     localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
+     updateEnergyPadUI();
+
+
         localStorage.setItem('trackerGlyph_v7', glyphText);
         updateGlyphUI();    
         currentSessionId = backup.sessionId; 
@@ -4932,7 +5327,7 @@ function prepareRawDataForCloud() {
 
         for (let key in dataToSend) {
             let item = dataToSend[key];
-            if (!key.startsWith('scaleCat_') && !key.startsWith('deltaCat_') && !key.startsWith('custom_')) {
+            if (!key.startsWith('scaleCat_') && !key.startsWith('deltaCat_') && !key.startsWith('custom_') && !key.startsWith('energy_glyph_') ) {
                 let isCustom = false;
                 if (customCards[item.category]) {
                     for (let sub in customCards[item.category]) {
@@ -4957,6 +5352,20 @@ function prepareRawDataForCloud() {
                 note: ''
             };
         }
+
+
+        if (hasEnergyGlyphs()) {
+         dataToSend['energy_glyph_entry'] = {
+             category: 'energy-glyph',
+             name: formatEnergyGlyphReport(),
+             zones: JSON.parse(JSON.stringify(energyGlyphs)),
+             parent: null,
+             scale: null,
+             mods: [],
+             note: ''
+         };
+     }
+
 
         
         return JSON.stringify(dataToSend);
@@ -4996,8 +5405,9 @@ function prepareRawDataForCloud() {
         const btn = event ? event.currentTarget : null;
         if (!btn) return;
 
-        if (Object.keys(selectedItems).length === 0) {
-            alert("Звіт порожній. Спочатку обери стани!");
+        const hasGlyphVal = typeof glyphText === 'string' && glyphText.trim().length > 0;
+        if (Object.keys(selectedItems).length === 0 && !hasGlyphVal && !hasEnergyGlyphs()) {
+            alert("Звіт порожній. Спочатку обери стани або додай символи!");
             return;
         }
 
@@ -5075,7 +5485,8 @@ function prepareRawDataForCloud() {
     function copyAndSendToCloud(event) {
         if (event) event.stopPropagation();
 
-        if (Object.keys(selectedItems).length === 0 && !glyphText.trim()) {
+        const hasGlyphVal = typeof glyphText === 'string' && glyphText.trim().length > 0;
+        if (Object.keys(selectedItems).length === 0 && !hasGlyphVal && !hasEnergyGlyphs()) {
             alert("Звіт порожній. Спочатку обери стани або додай символи!");
             return;
         }
@@ -5145,7 +5556,7 @@ function prepareRawDataForCloud() {
 
     // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону)
     function wakeUpTime() {
-        if (Object.keys(selectedItems).length === 0 && !glyphText.trim() && !isEdited) {
+        if (Object.keys(selectedItems).length === 0 && !(typeof glyphText === 'string' && glyphText.trim()) && !hasEnergyGlyphs() && !isEdited) {
             if (typeof syncAutoTime === 'function') {
                 syncAutoTime();
             } else {
