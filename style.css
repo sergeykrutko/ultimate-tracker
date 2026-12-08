@@ -2188,6 +2188,15 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     align-items: center;
     gap: 6px;
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, background-color 0.25s ease;
+    white-space: nowrap;
+}
+.report-fab > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .report-fab:active {
     transform: translateX(-50%) scale(0.95) translateY(2px);
@@ -2759,36 +2768,40 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 /* На телефоні: розгортається майже на весь простір під шапкою з акуратними полями */
 @media (max-width: 600px) {
     .energy-pad-panel {
-        top: 64px;
-        bottom: max(10px, env(safe-area-inset-bottom));
-        left: 10px;
-        right: 10px;
-        width: auto;
-        max-width: none;
-        max-height: none;
-        padding: 10px;
-        gap: 8px;
-        justify-content: space-between;
-        transform: translateY(105%);
+        top: auto;
+        bottom: max(20px, env(safe-area-inset-bottom));
+        left: 50%;
+        right: auto;
+        width: calc(100% - 36px);
+        max-width: 390px;
+        max-height: calc(100dvh - 88px);
+        padding: 14px 12px 12px;
+        border-radius: 22px;
+        gap: 10px;
+        justify-content: flex-start;
+        transform: translate(-50%, 140%);
     }
     .energy-pad-panel.open {
-        transform: translateY(0);
+        transform: translate(-50%, 0);
     }
     .energy-zones-list {
-        flex: 1 1 auto;
-        justify-content: space-evenly;
+        flex: none;
+        gap: 1px;
+        padding: 6px;
     }
     .energy-zone-row {
         min-height: 23px;
+        padding: 2px 6px;
     }
     .energy-key {
-        height: 41px;
-        min-height: 41px;
+        height: 40px;
+        min-height: 40px;
         font-size: 19px;
     }
     .energy-util-key {
         height: 38px;
         min-height: 38px;
+        font-size: 13px;
     }
 }
 
@@ -2852,12 +2865,11 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 .energy-zone-value {
     flex: 1;
     min-width: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-variant-emoji: text;
-    font-size: 14px;
+    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
+    font-size: 15px;
     font-weight: 600;
     line-height: 1.25;
-    letter-spacing: 3px;
+    letter-spacing: 2px;
     color: var(--text-main);
     white-space: pre;
     overflow-x: auto;
@@ -2900,7 +2912,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     background: var(--bg-color);
     border: 1px solid var(--border);
     border-radius: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
     font-variant-emoji: text;
     font-size: 19px;
     font-weight: 600;
@@ -3015,4 +3027,78 @@ body.energy-scroll-lock {
 .energy-pad-backdrop.open {
     opacity: 1;
     pointer-events: auto;
+}
+
+
+
+
+
+/* Випадаюче меню налаштувань шапки (⋯) */
+.header-more-wrap {
+    position: relative;
+}
+
+.header-more-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: max-content;
+    padding: 5px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+    z-index: 1010;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: top right;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+[data-theme="dark"] .header-more-menu {
+    border-color: rgba(163, 191, 168, 0.24);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+}
+.header-more-menu.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.header-menu-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.14s ease;
+}
+.header-menu-row:active {
+    background: var(--accent-light);
+}
+
+.header-menu-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+}
+
+.header-more-menu .stats-mode-btn {
+    font-size: 10px;
+    padding: 4px 9px;
+}
+.header-more-menu .icon-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 17px;
 }

@@ -26,12 +26,26 @@
         </div>
         <div class="header-actions">
             <button class="icon-btn energy-toggle-btn" id="energy-pad-toggle" onclick="toggleEnergyPad(event)" title="Vertical Energy Glyph Pad" aria-label="Vertical Energy Glyph Pad" aria-expanded="false">&#x26A1;&#xFE0E;</button>          
-            <button class="icon-btn glyph-toggle-btn" id="glyph-pad-toggle" onclick="toggleGlyphPad(event)" title="Pre-verbal Glyph Pad" aria-label="Pre-verbal Glyph Pad" aria-expanded="false">◌</button>
+            <!-- <button class="icon-btn glyph-toggle-btn" id="glyph-pad-toggle" onclick="toggleGlyphPad(event)" title="Pre-verbal Glyph Pad" aria-label="Pre-verbal Glyph Pad" aria-expanded="false">◌</button> -->
             <!-- 🟢 НОВА КНОПКА MY STATE -->
     <button class="icon-btn" id="my-state-toggle" onclick="toggleMyState()" title="My State">🎯</button>
-            <button class="stats-mode-btn" id="stats-mode-btn" onclick="toggleStatsMode(event)" title="Статистика">30D</button>
-            <button class="icon-btn" id="layout-toggle" onclick="toggleLayout()" title="Сітка/Список">⊞</button>
-            <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Тема">🌙</button>
+            <div class="header-more-wrap" id="header-more-wrap">
+                <button type="button" class="icon-btn" id="header-more-btn" onclick="toggleHeaderMoreMenu(event)" title="Налаштування" aria-label="Налаштування" aria-expanded="false">⋯</button>
+                <div class="header-more-menu" id="header-more-menu" onclick="event.stopPropagation()">
+                    <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
+
+                        <button class="stats-mode-btn" id="stats-mode-btn" onclick="toggleStatsMode(event)" title="Статистика">30D</button>
+                    </div>
+                    <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
+
+                        <button class="icon-btn" id="layout-toggle" onclick="toggleLayout()" title="Сітка/Список">⊞</button>
+                    </div>
+                    <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
+
+                        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Тема">🌙</button>
+                    </div>
+                </div>
+            </div>
             <button id="collapseAllBtn" class="icon-btn" onclick="collapseAllCategories()" title="Згорнути всі категорії">⊟</button>
             <button class="clear-btn" onclick="clearData()">New</button>
         </div>
@@ -128,9 +142,9 @@
         <!-- Ряд 1 – Форма, опора і стиск -->
         <button type="button" class="energy-key" data-energy-glyph="○">○</button>
         <button type="button" class="energy-key" data-energy-glyph="●">●</button>
-        <button type="button" class="energy-key" data-energy-glyph="□">&#x25A1;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="■">&#x25A0;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="×">&#x00D7;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="□">□</button>
+        <button type="button" class="energy-key" data-energy-glyph="■">■</button>
+        <button type="button" class="energy-key" data-energy-glyph="×">×</button>
 
         <!-- Ряд 2 – Щільність і прохідність каналу -->
         <button type="button" class="energy-key" data-energy-glyph="░">░</button>
@@ -149,23 +163,23 @@
         <!-- Ряд 4 – Температура, відгук і супротив -->
         <button type="button" class="energy-key" data-energy-glyph="♨">&#x2668;&#xFE0E;</button>
         <button type="button" class="energy-key" data-energy-glyph="❆">&#x2746;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="✦">&#x2726;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="✦">✦</button>
         <button type="button" class="energy-key" data-energy-glyph="♥">&#x2665;&#xFE0E;</button>
         <button type="button" class="energy-key" data-energy-glyph="⊘">⊘</button>
 
         <!-- Ряд 5 – Чисті вектори руху -->
-        <button type="button" class="energy-key" data-energy-glyph="↑">&#x2191;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="↓">&#x2193;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="←">&#x2190;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="→">&#x2192;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="↻">&#x21BB;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="↑">↑</button>
+        <button type="button" class="energy-key" data-energy-glyph="↓">↓</button>
+        <button type="button" class="energy-key" data-energy-glyph="←">←</button>
+        <button type="button" class="energy-key" data-energy-glyph="→">→</button>
+        <button type="button" class="energy-key" data-energy-glyph="↻">↻</button>
 
         <!-- Ряд 6 – Об’ємні вектори -->
         <button type="button" class="energy-key" data-energy-glyph="△">△</button>
         <button type="button" class="energy-key" data-energy-glyph="▽">▽</button>
-        <button type="button" class="energy-key" data-energy-glyph="▲">&#x25B2;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="▼">&#x25BC;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="┅">&#x2194;&#xFE0E;</button>
+        <button type="button" class="energy-key" data-energy-glyph="▲">▲</button>
+        <button type="button" class="energy-key" data-energy-glyph="▼">▼</button>
+        <button type="button" class="energy-key" data-energy-glyph="↔">↔</button>
     </div>
 
     <div class="energy-actions-row" role="group" aria-label="Energy pad controls">
@@ -228,18 +242,16 @@ const ENERGY_ZONES = [
     'face',
     'throat',
     'shoulders',
-    'chest',
     'hands',
+    'chest',
     'plexus',
     'belly',
     'pelvis',
-    'legs/feet'
+    'legs',
+    'feet'
 ];
 
-const ENERGY_EMOJI_PRONE = new Set([
-    '□', '■', '×', '✹', '♨', '❆', '✦', '♥',
-    '↑', '↓', '←', '→', '↔', '↻', '▲', '▼'
-]);
+const ENERGY_EMOJI_PRONE = new Set(['✹', '♨', '❆', '♥']);
 
 function toMonochromeGlyph(ch) {
     const clean = String(ch || '').replace(/[\uFE0E\uFE0F]/g, '');
@@ -720,19 +732,25 @@ function initGlyphPad() {
 // 🟢 НОВЕ: Глобальний слухач кліків (смарт-пошук та закриття меню)
 document.addEventListener('click', (e) => {
 
-
     const energyPanel = document.getElementById('energy-pad-panel');
- const wasEnergyOpen = !!(energyPanel && energyPanel.classList.contains('open'));
- if (wasEnergyOpen && !e.target.closest('#energy-pad-panel') && !e.target.closest('#energy-pad-toggle')) {
-     closeEnergyPad(true);
- }
+    const wasEnergyOpen = !!(energyPanel && energyPanel.classList.contains('open'));
+    if (wasEnergyOpen && !e.target.closest('#energy-pad-panel') && !e.target.closest('#energy-pad-toggle')) {
+        closeEnergyPad(true);
+    }
 
-
-const glyphPanel = document.getElementById('glyph-pad-panel');
+    const glyphPanel = document.getElementById('glyph-pad-panel');
     const wasGlyphOpen = !!(glyphPanel && glyphPanel.classList.contains('open'));
     if (wasGlyphOpen && !e.target.closest('#glyph-pad-panel') && !e.target.closest('#glyph-pad-toggle')) {
         closeGlyphPad(true);
     }
+
+    const headerMoreMenu = document.getElementById('header-more-menu');
+    const wasHeaderMenuOpen = !!(headerMoreMenu && headerMoreMenu.classList.contains('open'));
+    if (wasHeaderMenuOpen && !e.target.closest('#header-more-wrap')) {
+        closeHeaderMoreMenu();
+    }
+
+    
 
     let needsRender = false;
     
@@ -782,7 +800,7 @@ const glyphPanel = document.getElementById('glyph-pad-panel');
                                 
 
     if (isClickOnEmptySpace) {
-      if (!hasOpenMenus && !wasGlyphOpen) {
+      if (!hasOpenMenus && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen) {
             const searchInput = document.getElementById('search-input');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
@@ -1082,6 +1100,43 @@ let isShortcutEnabled = true;
         localStorage.setItem('layout', currentLayout);
         applyLayout();
     }
+
+
+    function closeHeaderMoreMenu() {
+        const menu = document.getElementById('header-more-menu');
+        const btn = document.getElementById('header-more-btn');
+        if (menu) menu.classList.remove('open');
+        if (btn) {
+            btn.classList.remove('active-toggle');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+    }
+
+    function toggleHeaderMoreMenu(event) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById('header-more-menu');
+        const btn = document.getElementById('header-more-btn');
+        if (!menu) return;
+
+        const isOpening = !menu.classList.contains('open');
+        if (isOpening) {
+            if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
+            if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
+            menu.classList.add('open');
+            if (btn) {
+                btn.classList.add('active-toggle');
+                btn.setAttribute('aria-expanded', 'true');
+            }
+        } else {
+            closeHeaderMoreMenu();
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeHeaderMoreMenu();
+    });
+
+
 
     // МАГІЯ: Якщо система телефону змінює тему (настав вечір/ранок)
     systemThemeQuery.addEventListener('change', (e) => {
