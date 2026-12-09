@@ -184,7 +184,7 @@
 - ⚪ **vacuum** – {{вакуум: порожнеча, брак внутрішньої опори, відчуття висмоктаності}}
 - 🏹 **wire** – {{натягнута струна / пружина: зібрана бойова настороженість, тіло в стійці перед очікуваним вторгненням чи звинуваченням}}
 
-### senses [mods: ⚡, 💢, 🪨, 🕸️, 🌀, ⚪, 🌫️, 🔥, ❄️, 💛]
+### senses [mods: ⚡, 💢, 🪨, 🕸️, 🌀, ⚪, 🌫️, 🔥, ❄️, 🌊, 💛]
 
 - whole-body
 - skin
@@ -196,6 +196,7 @@
 - face
 - eyes
 - nose
+- lips
 - jaw
 
 **neck-torso:**
@@ -213,6 +214,7 @@
 
 **hands:** 
 
+- hands
 - l-hand
 - l-fingers
 - l-arm
@@ -222,6 +224,7 @@
 
 **legs:**
 
+- legs
 - l-leg
 - l-knee
 - l-feet
@@ -289,7 +292,7 @@
 
 
 
-*comment: tension: ⚡, pain: 💢, heavy/pressure: 🪨,* pulling/viscous: 🕸️, *pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, wellbeing: 💚*
+*comment: tension: ⚡, pain: 💢, heavy/pressure: 🪨,* pulling/viscous: 🕸️, *pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, stormy/flow: 🌊, wellbeing: 💚*
 
 \- - - - -
 
@@ -753,7 +756,7 @@
 
 # Pre-verbal entry
 
-- **association-funnel ⭑⭑⭑** – швидка воронка асоціацій 8 → 4 → 2 → 1, щоб обійти внутрішнього редактора й прояснити прихований заряд (1–3 хв):
+- **Association-funnel ⭑⭑⭑** – швидка воронка асоціацій 8 → 4 → 2 → 1, щоб обійти внутрішнього редактора й прояснити прихований заряд (1–3 хв):
 
     {{
 
@@ -763,9 +766,9 @@
 
 }} [awrs -1:+4] [suds 1:7] [teaching, filming, colleagues, conflict, expect-attack, fear-of-rejection, self-attack, indecision-doubt, fog, mud, knot, wire, Smallness, Confusion]
 
-- **color-texture** – фізична пара поза психологією (10–20 сек): перенеси увагу на найпомітнішу ділянку тіла й запиши в Day One: перші два матеріальні слова – колір і фактуру, ніби це предмет на дотик («сіра гума», «мокра вата», «холодна бляха», «тепле дерево»), без спроби розшифровувати значення [awrs -3:+3] [suds 1:8] [fog, mud, vacuum, pressure, knot, wire, Anxiety, Apathy, Confusion]
-- **blind-line** – 3-секундна сліпа лінія в Day One: заплющ очі, відкрий малювання й дозволь пальцю провести лінію з тією швидкістю, натиском і формою, які зараз є в тілі; подивись на малюнок і за бажанням допиши одне слово під `raw dump:` [awrs -3:+2] [suds 1:8] [fog, mud, vacuum, static, knot, wire, Anxiety, Apathy]
-- **state-sound** – голос відчуття (5–10 сек): відкрий аудіозапис у Day One або текстове поле й випусти чистий звук без слів, яким зараз звучить тіло («жжж», «кхх», «ууу», тихий видих чи бурмотіння), знімаючи вимогу щось формулювати [awrs -3:+2] [suds 1:8] [fog, mud, pressure, wire, tension, Anxiety, Frustration]
+- **Color-texture** – фізична пара поза психологією (10–20 сек): перенеси увагу на найпомітнішу ділянку тіла й запиши в Day One: перші два матеріальні слова – колір і фактуру, ніби це предмет на дотик («сіра гума», «мокра вата», «холодна бляха», «тепле дерево»), без спроби розшифровувати значення [awrs -3:+3] [suds 1:8] [fog, mud, vacuum, pressure, knot, wire, Anxiety, Apathy, Confusion]
+- **Blind-line** – 3-секундна сліпа лінія в Day One: заплющ очі, відкрий малювання й дозволь пальцю провести лінію з тією швидкістю, натиском і формою, які зараз є в тілі; подивись на малюнок і за бажанням допиши одне слово під `raw dump:` [awrs -3:+2] [suds 1:8] [fog, mud, vacuum, static, knot, wire, Anxiety, Apathy]
+- **State-sound** – голос відчуття (5–10 сек): відкрий аудіозапис у Day One або текстове поле й випусти чистий звук без слів, яким зараз звучить тіло («жжж», «кхх», «ууу», тихий видих чи бурмотіння), знімаючи вимогу щось формулювати [awrs -3:+2] [suds 1:8] [fog, mud, pressure, wire, tension, Anxiety, Frustration]
 
 # PRE-FILTERS: States & Decision CheckUps
 
@@ -786,7 +789,7 @@
 - **Activation-Breathing ⭑** – Сядь рівно й зроби 20–30 коротких різких видихів носом, активно підтягуючи живіт усередину (вдих відбувається пасивно сам). Заверш спокійним видихом і короткою паузою в тиші. {{Контрольований викид адреналіну при сонливості чи нудьзі. Протипоказано при тривозі, виснаженні чи мінусі по валентності.}} [arsl 0:1] [vitl 5:10] [valn -1:+2] [Boredom, sleepy, understimulated, postpone] [High-Achiever*]
 - **Asymetric-Breathing ⭑** – Почергове дихання ніздрями 1–2 хвилини (вдих лівою – видих правою – вдих правою – видих лівою). {{Балансує півкулі й збиває ментальний шум, коли тіло відносно спокійне, але розум застряг у жуйці.}} [arsl 1:3] [mibo -3:-1] [awrs -2:+1] [rumination, mental-rehearsal, indecision-doubt, Confusion] [Anxious-Worrier**] [Detached-Intellectual*]
 - **Box-Breathing ⭑** – Рівні інтервали по 4 секунди: вдих – затримка – видих – затримка без повітря. Повтори 4–6 циклів. {{Якір гомеостазу біля нульової зони: зупиняє поспіх, розфокус і наростання напруги до зриву.}} [arsl 2:4] [flow -2:0] [awrs -2:+2] [Stress, Anxiety, hurry-up!, frenzy-doing, tensions] [High-Achiever*]
-- **Physiological-Sigh ⭑** – Зроби два короткі вдихи носом підряд (щоб довідкрити легені), а потім один довгий розслаблений видих ротом. Повтори 3–5 разів. {{Екстрене гальмо (протокол Губермана): миттєво виводить надлишок CO₂ і фізично збиває пульс при паніці, тахікардії та затопленні.}} [arsl 4:5] [awrs -4:-1] [suds 7:10] [FEAR, Flooding, heart-racing, breath-shortness, losing-control, catastrophysing, stop!-think-more] [Feared-Child**]
+- **Physiological-Sigh ⭑⭑⭑** – Зроби повний вдих, а потім короткий до-вдих носом підряд (щоб довідкрити легені), а потім один довгий розслаблений видих ротом. Повтори 3–5 разів. {{Екстрене гальмо (протокол Губермана): миттєво виводить надлишок CO₂ і фізично збиває пульс при паніці, тахікардії та затопленні.}} [arsl 4:5] [awrs -4:-1] [suds 7:10] [FEAR, Flooding, heart-racing, breath-shortness, losing-control, catastrophysing, stop!-think-more] [Feared-Child**]
 - **Sigh-it-out ⭑** – Глибокий вдих у зону напруги й гучний природний видих зі стоном або «левовим» видихом (широко розкриті очі, язик до підборіддя, «Хххааа»). {{Знімає спазм гортані, щелепи й грудей; безпечний клапан для фрустрації та застряглого гніву.}} [arsl 2:4] [flow -3:-1] [awrs -3:+1] [RAGE, Anger, Frustration, jaw, throat, chest, tensions, venting] [Angry-Child**]
 
 # SOMATIC RELEASE

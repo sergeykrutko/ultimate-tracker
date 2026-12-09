@@ -6011,50 +6011,58 @@ window.addEventListener("focus", wakeUpTime);
 window.addEventListener("pageshow", wakeUpTime);
     
 
-// 🟢 МАГІЯ: Активація пошуку при "відтягуванні" екрану вниз (Pull-to-search)
-    let touchStartX = 0;
-    let touchStartY = 0;
+// 🟢 М'ЯКИЙ PULL-TO-SEARCH (тільки зі старту на самому верху сторінки)
+    let pullStartX = 0;
+    let pullStartY = 0;
+    let pullCanTrigger = false;
 
     document.addEventListener('touchstart', (e) => {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-    }, {passive: true});
+        if (!e.touches || e.touches.length !== 1) {
+            pullCanTrigger = false;
+            return;
+        }
+        const target = e.target;
+        const inOverlayOrControl = target.closest(
+            '#energy-pad-panel, #glyph-pad-panel, #best-now-sheet, #report-panel, .option-info.open, .scale-info-block.open, input, textarea, .global-scale-widget'
+        );
+        pullStartX = e.touches[0].clientX;
+        pullStartY = e.touches[0].clientY;
+        // Дозволяємо жест лише якщо в момент дотику сторінка ВЖЕ на самому верху
+        pullCanTrigger = (window.scrollY <= 2) && !inOverlayOrControl;
+    }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
+        if (!pullCanTrigger) return;
+        pullCanTrigger = false;
+
         const searchInput = document.getElementById('search-input');
-        
-        // 🛑 ФІКС 1: Якщо ми ВЖЕ в режимі пошуку (є текст або курсор у полі) — повністю ігноруємо свайп вниз!
-        if (searchInput && (searchInput.value.trim() !== '' || searchInput === document.activeElement)) {
-            return; 
-        }
+        const alreadyOpen = searchInput && (
+            searchInput.value.trim() !== '' ||
+            searchInput.dataset.focused === 'true' ||
+            searchInput === document.activeElement
+        );
+        if (!searchInput || alreadyOpen) return;
 
-        // Даємо допуск 15px для WebApp гумки
-        if (window.scrollY <= 15) { 
-            let touchEndX = e.changedTouches[0].clientX;
-            let touchEndY = e.changedTouches[0].clientY;
+        if (window.scrollY <= 2) {
+            const diffY = e.changedTouches[0].clientY - pullStartY;
+            const diffX = Math.abs(e.changedTouches[0].clientX - pullStartX);
 
-            let diffY = touchEndY - touchStartY;
-            let diffX = Math.abs(touchEndX - touchStartX);
+            // Потрібна впевнена довга вертикальна потяжка (125px+)
+            if (diffY > 125 && diffY > diffX * 2) {
+                const header = document.querySelector('.header-container');
+                if (header) header.classList.remove('header-hidden');
 
-            // Перевіряємо, чи це впевнений вертикальний свайп вниз
-            if (diffY > 65 && diffY > diffX * 1.5) { 
-                if (searchInput) {
-                    e.preventDefault(); 
-                    
-                    const header = document.querySelector('.header-container');
-                    if (header) header.classList.remove('header-hidden');
-                    
-                    if (savedScrollPosition === null) {
-                        savedScrollPosition = window.scrollY;
-                    }
-                    
-                    // 🟢 Завжди тримаємо фокус для нового введення
-                    searchInput.focus({ preventScroll: true });
-                    searchInput.dataset.focused = 'true';
+                if (savedScrollPosition === null) {
+                    savedScrollPosition = window.scrollY;
+                }
+                searchInput.dataset.focused = 'true';
+                searchInput.focus({ preventScroll: true });
+                if (!document.getElementById('quick-access-hub')) {
+                    filterItems();
                 }
             }
         }
-    });
+    }, { passive: true });
 
 
 
