@@ -970,41 +970,41 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     overflow: visible;
 }
 
-[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 6px 7px;
 }
 
-[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) .option-btn {
     width: auto;
     max-width: 100%;
     height: auto;
 }
 
 /* Природна ширина кнопок із легким фоном */
-[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) {
     flex: 0 1 auto;
     width: auto;
     padding: 7px 10px;
     border-radius: 10px;
     box-shadow: none;
 }
-[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card):not(.active):not(.recommended):not(.starred):not(.super-match) {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card):not(.active):not(.recommended):not(.starred):not(.super-match) {
     background-color: rgba(72, 94, 80, 0.032);
     border-color: rgba(72, 94, 80, 0.09);
 }
-[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card):not(.active):not(.recommended):not(.starred):not(.super-match) {
+[data-theme="dark"][data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card):not(.active):not(.recommended):not(.starred):not(.super-match) {
     background-color: rgba(255, 255, 255, 0.022);
     border-color: rgba(255, 255, 255, 0.055);
 }
 
-[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.active {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) .option-btn.active {
     background-color: var(--accent-light);
     border-color: var(--accent);
 }
-[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.active {
+[data-theme="dark"][data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) .option-btn.active {
     background-color: rgba(163, 191, 168, 0.22);
     border-color: var(--accent);
     box-shadow: inset 0 0 0 1px rgba(163, 191, 168, 0.45), 0 2px 10px rgba(0, 0, 0, 0.28);
@@ -1026,7 +1026,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Текст із комфортним відступом до ⋮ (перебиває інлайновий padding-right із JS) */
-[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) .option-name {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .grid-unified:not(.icon-only-grid) .option-btn:not(.parent-card) .option-name {
     margin-bottom: 0;
     padding-right: 22px !important;
     font-size: 12.5px;
@@ -1035,15 +1035,15 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Тиха ⋮ із широкою зоною дотику (перебиває інлайнові стилі з JS) */
-[data-layout="cloud"] #app-container .option-btn .unified-menu-btn {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn .unified-menu-btn {
     opacity: 0.35 !important;
     padding: 6px 6px 6px 8px !important;
     margin-right: -4px;
     border-left: 1px solid rgba(125, 133, 127, 0.14);
 }
-[data-layout="cloud"] #app-container .option-btn:hover .unified-menu-btn,
-[data-layout="cloud"] #app-container .option-btn.active .unified-menu-btn,
-[data-layout="cloud"] #app-container .option-btn:has(.option-info.open) .unified-menu-btn {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn:hover .unified-menu-btn,
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn.active .unified-menu-btn,
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn:has(.option-info.open) .unified-menu-btn {
     opacity: 0.85 !important;
 }
 
@@ -1065,7 +1065,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Лічильник статистики без рамки в Хмарці */
-[data-layout="cloud"] #app-container .option-name .stats-badge {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-name .stats-badge {
     background: transparent;
     border: none;
     padding: 0 2px;
@@ -1074,7 +1074,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     opacity: 0.45;
     font-family: monospace;
 }
-[data-layout="cloud"] #app-container .option-name .stats-badge.high-volume {
+[data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-name .stats-badge.high-volume {
     color: var(--accent);
     opacity: 0.85;
 }
@@ -1191,7 +1191,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Прибираємо видиму рамку й тінь, коли попап закритий */
-#app-container .option-info:not(.open),
+:is(#app-container, #best-now-sheet) .option-info:not(.open),
 #app-container .scale-info-block:not(.open) {
     border-color: transparent !important;
     box-shadow: none !important;
@@ -1222,10 +1222,10 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Фікс iOS/Safari: жорстка фіксована ширина попапа карток .option-info */
-#app-container .option-info,
-#app-container .option-info.open,
-#app-container .grid-unified .option-info,
-#app-container .grid-unified .option-info.open {
+:is(#app-container, #best-now-sheet) .option-info,
+:is(#app-container, #best-now-sheet) .option-info.open,
+:is(#app-container, #best-now-sheet) .grid-unified .option-info,
+:is(#app-container, #best-now-sheet) .grid-unified .option-info.open {
     width: 232px !important;
     min-width: 232px !important;
     max-width: 232px !important;
@@ -1234,23 +1234,23 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 @media (max-width: 264px) {
-    #app-container .option-info,
-    #app-container .option-info.open,
-    #app-container .grid-unified .option-info,
-    #app-container .grid-unified .option-info.open {
+    :is(#app-container, #best-now-sheet) .option-info,
+    :is(#app-container, #best-now-sheet) .option-info.open,
+    :is(#app-container, #best-now-sheet) .grid-unified .option-info,
+    :is(#app-container, #best-now-sheet) .grid-unified .option-info.open {
         width: calc(100vw - 32px) !important;
         min-width: 0 !important;
         max-width: calc(100vw - 32px) !important;
     }
 }
 
-#app-container .option-info.open {
+:is(#app-container, #best-now-sheet) .option-info.open {
     padding: 12px !important;
     border-radius: 16px !important;
     border: 1px solid var(--border) !important;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06) !important;
 }
-[data-theme="dark"] #app-container .option-info.open {
+[data-theme="dark"] :is(#app-container, #best-now-sheet) .option-info.open {
     border-color: rgba(163, 191, 168, 0.25) !important;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55) !important;
 }
@@ -1349,27 +1349,27 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     text-align: center;
 }
 
-#app-container .option-info .mods-row {
+:is(#app-container, #best-now-sheet) .option-info .mods-row {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     gap: 5px;
     margin-bottom: 8px !important;
 }
-#app-container .option-info .mods-row:has(> :nth-child(6)) {
+:is(#app-container, #best-now-sheet) .option-info .mods-row:has(> :nth-child(6)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, 1fr);
 }
-#app-container .option-info .mods-row:has(> :nth-child(7)) {
+:is(#app-container, #best-now-sheet) .option-info .mods-row:has(> :nth-child(7)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(4, 1fr);
 }
-#app-container .option-info .mods-row:has(> :nth-child(9)) {
+:is(#app-container, #best-now-sheet) .option-info .mods-row:has(> :nth-child(9)) {
     grid-auto-flow: row;
     grid-template-columns: repeat(5, 1fr);
 }
 
-#app-container .option-info .mod-btn {
+:is(#app-container, #best-now-sheet) .option-info .mod-btn {
     flex: none;
     height: 32px;
     padding: 0 4px;
@@ -1384,13 +1384,13 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     color: var(--text-main);
     transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
-[data-theme="dark"] #app-container .option-info .mod-btn {
+[data-theme="dark"] :is(#app-container, #best-now-sheet) .option-info .mod-btn {
     background: rgba(255, 255, 255, 0.05);
 }
-#app-container .option-info .mod-btn:active {
+:is(#app-container, #best-now-sheet) .option-info .mod-btn:active {
     transform: scale(0.92);
 }
-#app-container .option-info .mod-btn.selected {
+:is(#app-container, #best-now-sheet) .option-info .mod-btn.selected {
     background: var(--accent-light);
     border-color: var(--accent);
     color: var(--accent);
@@ -1398,13 +1398,13 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Модифікатори в режимі підписів (?) */
-#app-container .option-info .mods-row.is-labeled {
+:is(#app-container, #best-now-sheet) .option-info .mods-row.is-labeled {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
     margin-bottom: 8px !important;
 }
-#app-container .option-info .mods-row.is-labeled .mod-btn {
+:is(#app-container, #best-now-sheet) .option-info .mods-row.is-labeled .mod-btn {
     flex: 1 1 auto;
     width: auto;
     height: auto;
@@ -1415,7 +1415,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     text-transform: none;
     justify-content: center;
 }
-#app-container .option-info .mods-row.is-labeled .mod-btn:has(.mod-btn-lbl) {
+:is(#app-container, #best-now-sheet) .option-info .mods-row.is-labeled .mod-btn:has(.mod-btn-lbl) {
     justify-content: flex-start;
 }
 .mod-btn-sym {
@@ -1434,7 +1434,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     white-space: normal;
     text-align: left;
 }
-#app-container .option-info .mod-btn.selected .mod-btn-lbl {
+:is(#app-container, #best-now-sheet) .option-info .mod-btn.selected .mod-btn-lbl {
     color: var(--accent);
     font-weight: 700;
 }
@@ -1489,7 +1489,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     text-align: center;
 }
 
-#app-container .option-info .scale-row {
+:is(#app-container, #best-now-sheet) .option-info .scale-row {
     display: flex;
     gap: 3px;
     padding: 3px;
@@ -1498,10 +1498,10 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     border-radius: 10px;
     overflow: visible;
 }
-[data-theme="dark"] #app-container .option-info .scale-row {
+[data-theme="dark"] :is(#app-container, #best-now-sheet) .option-info .scale-row {
     background: rgba(255, 255, 255, 0.05);
 }
-#app-container .option-info .scale-btn {
+:is(#app-container, #best-now-sheet) .option-info .scale-btn {
     height: 28px;
     background: transparent;
     border: none;
@@ -1511,7 +1511,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     color: var(--text-desc);
     transition: background-color 0.15s ease, color 0.15s ease;
 }
-#app-container .option-info .scale-btn.selected {
+:is(#app-container, #best-now-sheet) .option-info .scale-btn.selected {
     background: var(--accent);
     color: var(--card-bg);
     transform: none;
@@ -1595,12 +1595,12 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 /* Поле коментаря в попапі (перебиває інлайнові стилі з JS) */
-#app-container .option-info > div:has(> input[placeholder="Comment..."]) {
+:is(#app-container, #best-now-sheet) .option-info > div:has(> input[placeholder="Comment..."]) {
     border-top: none !important;
     padding-top: 0 !important;
     margin-top: 8px !important;
 }
-#app-container .option-info input[placeholder="Comment..."] {
+:is(#app-container, #best-now-sheet) .option-info input[placeholder="Comment..."] {
     background: var(--bg-color) !important;
     border: 1px solid transparent !important;
     border-radius: 9px !important;
@@ -1608,10 +1608,10 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     font-size: 12px !important;
     opacity: 1 !important;
 }
-[data-theme="dark"] #app-container .option-info input[placeholder="Comment..."] {
+[data-theme="dark"] :is(#app-container, #best-now-sheet) .option-info input[placeholder="Comment..."] {
     background: rgba(255, 255, 255, 0.05) !important;
 }
-#app-container .option-info input[placeholder="Comment..."]:focus {
+:is(#app-container, #best-now-sheet) .option-info input[placeholder="Comment..."]:focus {
     background: var(--card-bg) !important;
     border-color: var(--accent) !important;
 }
@@ -3101,4 +3101,423 @@ body.energy-scroll-lock {
     width: 28px;
     height: 28px;
     font-size: 17px;
+}
+
+
+
+/* =========================================================
+   17. BEST NOW HYBRID (ТОНКА СМУЖКА + BOTTOM SHEET + FAB ✨)
+   ========================================================= */
+
+body.best-now-scroll-lock {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+/* Кнопка ✨ у нижній плашці FAB */
+.fab-assist-btn {
+    background: transparent;
+    border: none;
+    border-right: 1px solid rgba(125, 133, 127, 0.25);
+    margin-right: 4px;
+    padding: 4px 9px 4px 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    outline: none;
+    color: inherit;
+    opacity: 0.55;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+}
+.fab-assist-btn.has-matches,
+.fab-assist-btn.is-open {
+    opacity: 1;
+}
+.fab-assist-btn:active {
+    transform: scale(0.92);
+}
+.fab-assist-star {
+    font-size: 15px;
+    line-height: 1;
+}
+.fab-assist-btn.has-matches .fab-assist-star {
+    filter: drop-shadow(0 0 5px rgba(212, 138, 73, 0.65));
+}
+.fab-assist-count {
+    font-size: 11px;
+    font-weight: 800;
+    color: #c97a2b;
+    line-height: 1;
+}
+[data-theme="dark"] .fab-assist-count {
+    color: #e6b36a;
+}
+
+/* 1-рядкова компактна смужка зверху над Inner Climate */
+.best-now-strip {
+    width: 100%;
+    margin-bottom: 10px;
+    background: var(--card-bg);
+    border: 1px solid rgba(212, 138, 73, 0.32);
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(212, 138, 73, 0.08);
+    box-sizing: border-box;
+    position: relative;
+    z-index: 20;
+    overflow: visible;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+[data-theme="dark"] .best-now-strip {
+    border-color: rgba(230, 179, 106, 0.28);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+.best-now-strip-head {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 12px;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    outline: none;
+    text-align: left;
+    color: var(--text-main);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.best-now-strip-icon {
+    font-size: 14px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.best-now-strip-preview {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.best-now-strip-preview > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.best-now-dot {
+    color: #c97a2b;
+    opacity: 0.75;
+    flex-shrink: 0;
+}
+
+.best-now-strip-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.best-now-more {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(212, 138, 73, 0.14);
+    color: #b86c20;
+    line-height: 1.2;
+}
+[data-theme="dark"] .best-now-more {
+    background: rgba(230, 179, 106, 0.16);
+    color: #e6b36a;
+}
+.best-now-chevron {
+    font-size: 12px;
+    color: var(--text-desc);
+    transition: transform 0.2s ease;
+    line-height: 1;
+}
+.best-now-strip.expanded .best-now-chevron {
+    transform: rotate(180deg);
+}
+
+.best-now-strip-body {
+    display: none;
+    padding: 4px 12px 12px;
+    border-top: 1px dashed var(--border);
+}
+.best-now-strip.expanded .best-now-strip-body {
+    display: block;
+}
+
+/* Внутрішні секції NOW / PRACTICES (спільні для смужки і bottom sheet) */
+.best-now-sublabel {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-desc);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin: 6px 0 4px;
+}
+.best-now-sublabel:first-child {
+    margin-top: 2px;
+}
+.best-now-grid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding-top: 0 !important;
+}
+.best-now-grid .option-btn {
+    width: auto !important;
+    flex: 0 1 auto !important;
+}
+
+/* Підкладка та bottom sheet поверх екрана знизу */
+.best-now-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 16, 15, 0.34);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 105;
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    transition: opacity 0.22s ease;
+}
+[data-theme="dark"] .best-now-backdrop {
+    background: rgba(0, 0, 0, 0.56);
+}
+.best-now-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.best-now-sheet {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 50%;
+    width: calc(100% - 28px);
+    max-width: 440px;
+    max-height: calc(100dvh - 96px);
+    padding: 12px 14px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.06);
+    z-index: 107;
+    overflow: visible;
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+}
+[data-theme="dark"] .best-now-sheet {
+    border-color: rgba(230, 179, 106, 0.24);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+}
+.best-now-sheet.open {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.best-now-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+.best-now-sheet-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+}
+.best-now-close-btn {
+    border: none;
+    background: var(--bg-color);
+    color: var(--text-desc);
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Попапи ⋮ всередині нижнього sheet відкриваються ВГОРУ, щоб не обрізатися краєм екрана */
+.best-now-sheet .option-info {
+    top: auto !important;
+    bottom: calc(100% + 6px) !important;
+}
+
+
+
+
+/* =========================================================
+   18. MY STATE: КНОПКА З ЛІЧИЛЬНИКОМ, БАНЕР ТА ENERGY-КАРТА
+   ========================================================= */
+
+.my-state-btn {
+    position: relative;
+    overflow: visible !important;
+}
+.my-state-icon {
+    font-size: 16px;
+    line-height: 1;
+}
+
+/* Мікро-бейдж лічильника у верхньому правому кутку кнопки */
+.my-state-count {
+    display: none;
+    position: absolute;
+    top: -3px;
+    right: -4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3.5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--card-bg);
+    font-size: 7.5px;
+    font-weight: 800;
+    line-height: 15px;
+    text-align: center;
+    box-sizing: border-box;
+    pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+.my-state-btn.has-items .my-state-count {
+    display: inline-block;
+}
+
+/* Виразний активний стан кнопки, коли фільтр My State увімкнений */
+.my-state-btn.active-toggle {
+    background: var(--accent) !important;
+    color: var(--card-bg) !important;
+    border-radius: 9px;
+}
+.my-state-btn.active-toggle .my-state-count {
+    background: var(--card-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+/* Верхня смужка-статус усередині режиму My State */
+.my-state-banner {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px 6px 12px;
+    margin-bottom: 10px;
+    background: var(--accent-light);
+    border: 1px solid rgba(72, 94, 80, 0.18);
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+[data-theme="dark"] .my-state-banner {
+    background: rgba(163, 191, 168, 0.12);
+    border-color: rgba(163, 191, 168, 0.24);
+}
+.my-state-banner-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.my-state-banner-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+}
+.my-state-exit-btn {
+    border: none;
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Картка вертикальної карти тіла в режимі My State */
+.my-state-energy-card {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+.my-state-energy-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-desc);
+    letter-spacing: 0.8px;
+    margin-bottom: 4px;
+}
+.my-state-energy-edit {
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0;
+    opacity: 0.85;
+}
+.my-state-energy-card .report-energy-block {
+    margin: 0;
+}
+
+/* Заглушка, коли в My State 0 обраних елементів */
+.my-state-empty {
+    width: 100%;
+    text-align: center;
+    padding: 44px 16px;
+    box-sizing: border-box;
+}
+.my-state-empty-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-desc);
+    margin-bottom: 12px;
+}
+.my-state-return-btn {
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 10px;
+    cursor: pointer;
 }

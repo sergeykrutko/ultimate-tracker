@@ -28,7 +28,10 @@
             <button class="icon-btn energy-toggle-btn" id="energy-pad-toggle" onclick="toggleEnergyPad(event)" title="Vertical Energy Glyph Pad" aria-label="Vertical Energy Glyph Pad" aria-expanded="false">&#x26A1;&#xFE0E;</button>          
             <!-- <button class="icon-btn glyph-toggle-btn" id="glyph-pad-toggle" onclick="toggleGlyphPad(event)" title="Pre-verbal Glyph Pad" aria-label="Pre-verbal Glyph Pad" aria-expanded="false">◌</button> -->
             <!-- 🟢 НОВА КНОПКА MY STATE -->
-    <button class="icon-btn" id="my-state-toggle" onclick="toggleMyState()" title="My State">🎯</button>
+    <button type="button" class="icon-btn my-state-btn" id="my-state-toggle" onclick="toggleMyState(event)" title="My State" aria-label="My State" aria-pressed="false">
+                <span class="my-state-icon">◎</span>
+                <span class="my-state-count" id="my-state-count"></span>
+            </button>
             <div class="header-more-wrap" id="header-more-wrap">
                 <button type="button" class="icon-btn" id="header-more-btn" onclick="toggleHeaderMoreMenu(event)" title="Налаштування" aria-label="Налаштування" aria-expanded="false">⋯</button>
                 <div class="header-more-menu" id="header-more-menu" onclick="event.stopPropagation()">
@@ -191,6 +194,17 @@
 </div>
 
 
+<div id="best-now-backdrop" class="best-now-backdrop" aria-hidden="true"></div>
+
+<div id="best-now-sheet" class="best-now-sheet" aria-hidden="true">
+    <div class="best-now-sheet-header">
+        <span id="best-now-sheet-title" class="best-now-sheet-title">✨ Best Now</span>
+        <button type="button" class="best-now-close-btn" onclick="closeBestNowSheet(true)" aria-label="Закрити">▼</button>
+    </div>
+    <div id="best-now-sheet-body" class="best-now-sheet-body"></div>
+</div>
+
+
 
 <button class="scroll-top-btn" id="scroll-btn" onclick="scrollToActive()">↑</button>
 
@@ -279,6 +293,7 @@ function loadEnergyGlyphs() {
 
 let energyGlyphs = loadEnergyGlyphs();
 let activeEnergyZone = 'chest';
+let energyPadDirty = false;
 
 function hasEnergyGlyphs() {
     return ENERGY_ZONES.some(z => (energyGlyphs[z] || '').trim().length > 0);
@@ -381,6 +396,10 @@ function closeEnergyPad(restoreFab = true) {
     if (restoreFab && fab && !otherOpen) {
         fab.classList.remove('hidden');
     }
+    if (energyPadDirty) {
+        energyPadDirty = false;
+        saveAndRender();
+    }
 }
 
 function toggleEnergyPad(event) {
@@ -395,6 +414,7 @@ function toggleEnergyPad(event) {
     const isOpening = !panel.classList.contains('open');
 
     if (isOpening) {
+        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
         const searchEl = document.getElementById('search-input');
         if (searchEl && document.activeElement === searchEl) searchEl.blur();
 
@@ -469,8 +489,10 @@ function applyEnergyGlyphInput(btn) {
     if (changed) {
         localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
         isEdited = true;
+        energyPadDirty = true;
         updateEnergyPadUI();
         updateReport();
+
     }
 }
 
@@ -566,7 +588,119 @@ function initEnergyPad() {
 
 
 
+// =========================================================
+// ✨ BEST NOW HYBRID (ТОНКА СМУЖКА + BOTTOM SHEET)
+// =========================================================
+window.isTopStripExpanded = false;
+window.isBestNowSheetOpen = false;
 
+function closeBestNowSheet(restoreFab = true) {
+    const sheet = document.getElementById('best-now-sheet');
+    const backdrop = document.getElementById('best-now-backdrop');
+    const fab = document.getElementById('report-fab');
+    const reportPanel = document.getElementById('report-panel');
+    const energyPanel = document.getElementById('energy-pad-panel');
+    const glyphPanel = document.getElementById('glyph-pad-panel');
+    const assistBtn = document.getElementById('inline-assist-btn');
+
+    window.isBestNowSheetOpen = false;
+    if (sheet) {
+        sheet.classList.remove('open');
+        sheet.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.remove('best-now-scroll-lock');
+    if (assistBtn) assistBtn.classList.remove('is-open');
+
+    const otherOpen =
+        (reportPanel && reportPanel.classList.contains('open')) ||
+        (energyPanel && energyPanel.classList.contains('open')) ||
+        (glyphPanel && glyphPanel.classList.contains('open'));
+    if (restoreFab && fab && !otherOpen) {
+        fab.classList.remove('hidden');
+    }
+}
+
+function toggleBestNowSheet(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const sheet = document.getElementById('best-now-sheet');
+    const backdrop = document.getElementById('best-now-backdrop');
+    const fab = document.getElementById('report-fab');
+    const reportPanel = document.getElementById('report-panel');
+    const assistBtn = document.getElementById('inline-assist-btn');
+    if (!sheet) return;
+
+    if (!window.isBestNowSheetOpen) {
+        const searchEl = document.getElementById('search-input');
+        if (searchEl && document.activeElement === searchEl) searchEl.blur();
+
+        if (reportPanel && reportPanel.classList.contains('open')) reportPanel.classList.remove('open');
+        if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
+        if (typeof closeGlyphPad === 'function') closeGlyphPad(false);
+        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+        if (fab) fab.classList.add('hidden');
+
+        window.isBestNowSheetOpen = true;
+        sheet.classList.add('open');
+        sheet.setAttribute('aria-hidden', 'false');
+        if (backdrop) {
+            backdrop.classList.add('open');
+            backdrop.setAttribute('aria-hidden', 'false');
+        }
+        document.body.classList.add('best-now-scroll-lock');
+        if (assistBtn) assistBtn.classList.add('is-open');
+        if (typeof haptic === 'function') haptic();
+    } else {
+        closeBestNowSheet(true);
+    }
+}
+
+function initBestNowSheet() {
+    const sheet = document.getElementById('best-now-sheet');
+    const backdrop = document.getElementById('best-now-backdrop');
+    if (!sheet || sheet.dataset.bound === 'true') return;
+    sheet.dataset.bound = 'true';
+
+    // Не даємо клікам усередині панелі вмикати пошук, але закриваємо відкриті ⋮ при тапі повз картку
+    sheet.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!e.target.closest('.option-info') && !e.target.closest('.unified-menu-btn')) {
+            sheet.querySelectorAll('.option-info.open').forEach(el => {
+                el.classList.remove('open');
+                const icon = el.parentElement.querySelector('.unified-menu-btn');
+                if (icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
+            });
+            if (window.activeUnifiedMenuId && window.activeUnifiedMenuId.startsWith('sheet_')) {
+                window.activeUnifiedMenuId = null;
+            }
+        }
+    });
+
+    // Блокуємо прокрутку фону на iOS Safari
+    sheet.addEventListener('touchmove', (e) => {
+        if (e.target.closest('.option-info.open')) return;
+        if (sheet.scrollHeight <= sheet.clientHeight) e.preventDefault();
+    }, { passive: false });
+
+    if (backdrop) {
+        backdrop.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+        backdrop.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+        backdrop.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeBestNowSheet(true);
+        });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && window.isBestNowSheetOpen) closeBestNowSheet(true);
+    });
+}
 
 
 
@@ -630,6 +764,7 @@ if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
     const isOpening = !panel.classList.contains('open');
 
     if (isOpening) {
+        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
         // Ховаємо системну клавіатуру пошуку та панель звіту, якщо відкриті
         const searchEl = document.getElementById('search-input');
         if (searchEl && document.activeElement === searchEl) searchEl.blur();
@@ -750,6 +885,12 @@ document.addEventListener('click', (e) => {
         closeHeaderMoreMenu();
     }
 
+
+const bestNowSheet = document.getElementById('best-now-sheet');
+ const wasBestNowSheetOpen = !!(bestNowSheet && bestNowSheet.classList.contains('open'));
+ if (wasBestNowSheetOpen && !e.target.closest('#best-now-sheet') && !e.target.closest('#inline-assist-btn')) {
+     closeBestNowSheet(true);
+ }
     
 
     let needsRender = false;
@@ -795,12 +936,18 @@ document.addEventListener('click', (e) => {
                                 !e.target.closest('.report-fab') &&
                                 !e.target.closest('.report-panel') &&
                                 !e.target.closest('.quick-undo-toast') &&
-                                !e.target.closest('.scroll-top-btn');
-                                !e.target.closest('#glyph-pad-panel') && !e.target.closest('#glyph-pad-toggle')
+                                !e.target.closest('.scroll-top-btn') &&
+                             !e.target.closest('#glyph-pad-panel') &&
+                             !e.target.closest('#glyph-pad-toggle') &&
+                             !e.target.closest('#energy-pad-panel') &&
+                             !e.target.closest('#energy-pad-toggle') &&
+                             !e.target.closest('#best-now-sheet') &&
+                             !e.target.closest('#best-now-backdrop') &&
+                             !e.target.closest('.best-now-strip');
                                 
 
     if (isClickOnEmptySpace) {
-      if (!hasOpenMenus && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen) {
+      if (!hasOpenMenus && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen) {
             const searchInput = document.getElementById('search-input');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
@@ -1030,44 +1177,46 @@ let isShortcutEnabled = true;
     let isMyStateMode = false;
     let savedMyStateScroll = 0; // Пам'ять для скролу
 
-    function toggleMyState() {
+    function toggleMyState(event) {
+        if (event) event.stopPropagation();
         const btn = document.getElementById('my-state-toggle');
         const container = document.getElementById('app-container');
-        
+        const iconEl = btn ? btn.querySelector('.my-state-icon') : null;
+
+        if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
+        if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
+        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
+        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+
         if (!isMyStateMode) {
-            // ВМИКАЄМО ФІЛЬТР
-            savedMyStateScroll = window.scrollY; // Запам'ятовуємо позицію
+            savedMyStateScroll = window.scrollY;
             isMyStateMode = true;
-            btn.classList.add('active-toggle');
-            
-            // Фіксуємо висоту екрану, щоб не було ривка
+            if (btn) {
+                btn.classList.add('active-toggle');
+                btn.setAttribute('aria-pressed', 'true');
+            }
+            if (iconEl && iconEl.textContent === '◎') iconEl.textContent = '◉';
+
             container.style.minHeight = container.offsetHeight + 'px';
-            
-            filterItems(); 
-            
-            // Плавно скролимо нагору
-            window.scrollTo({ top: 0, behavior: 'smooth' }); 
-            
-            // Відпускаємо висоту після анімації
+            filterItems();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             setTimeout(() => { container.style.minHeight = 'auto'; }, 0);
-            
         } else {
-            // ВИМИКАЄМО ФІЛЬТР
             isMyStateMode = false;
-            btn.classList.remove('active-toggle');
-            
-            // Відкриваємо всі картки
-            filterItems(); 
-            
-            // 🟢 МАГІЯ: Подвійний requestAnimationFrame гарантує, що браузер 
-            // 100% перерахував нову висоту сторінки перед тим, як ми спробуємо проскролити.
-            // Без цього він "врізався" б у коротку сторінку і стрибав нагору.
+            if (btn) {
+                btn.classList.remove('active-toggle');
+                btn.setAttribute('aria-pressed', 'false');
+            }
+            if (iconEl && iconEl.textContent === '◉') iconEl.textContent = '◎';
+
+            filterItems();
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                    window.scrollTo({ top: savedMyStateScroll, behavior: 'instant' }); 
+                    window.scrollTo({ top: savedMyStateScroll, behavior: 'instant' });
                 });
             });
         }
+        if (typeof haptic === 'function') haptic();
     }
 
 
@@ -1122,6 +1271,7 @@ let isShortcutEnabled = true;
         if (isOpening) {
             if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
             if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
+            if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
             menu.classList.add('open');
             if (btn) {
                 btn.classList.add('active-toggle');
@@ -1349,6 +1499,7 @@ let isShortcutEnabled = true;
 
         initGlyphPad();
         initEnergyPad();
+        initBestNowSheet();
 
         renderApp();
     }
@@ -2863,110 +3014,205 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
         container.innerHTML = '';
 
         let topPractices = [];
-
+        let topNowItems = [];
 
         // 🟢 АНАЛІТИКА: Рахуємо загальну кількість кліків та кліки по категоріях
         let grandTotalClicks = 0;
         let catTotals = {};
 
+        // 1. Збираємо всі активні шкали ОДИН раз (для Parts, now та Practices)
+        let activeScaleVals = [];
+        let activeScaleMap = {};
+        Object.keys(selectedItems).forEach(k => {
+            if (k.toLowerCase().startsWith('scalecat_')) {
+                const sName = k.split('_')[1].toLowerCase();
+                const sVal = parseInt(selectedItems[k].text, 10);
+                if (!isNaN(sVal)) {
+                    activeScaleVals.push({ name: sName, val: sVal });
+                    activeScaleMap[sName] = sVal;
+                }
+            } else if (k.toLowerCase().startsWith('deltacat_')) {
+                const sName = k.split('_')[1].toLowerCase();
+                const isOut = selectedItems[k].outTouched && selectedItems[k].lastActive === 'OUT';
+                const valText = isOut ? selectedItems[k].outText : selectedItems[k].inText;
+                const sVal = parseInt(valText, 10);
+                if (!isNaN(sVal)) {
+                    activeScaleVals.push({ name: sName, val: sVal });
+                    activeScaleMap[sName] = sVal;
+                }
+            }
+        });
 
+        // 2. МАКРО-СИСТЕМА: Первинні тригери + мапінг модифікаторів тіла + гліфи energy
+        let globalRawTriggersSet = new Set();
+        const addGlobalTrigger = (t) => {
+            const clean = String(t || '').toLowerCase().replace(/["']/g, '').trim();
+            if (clean) globalRawTriggersSet.add(clean);
+        };
 
-        // 🧠 МАКРО-СИСТЕМА: Аналіз тригерів та Субособистостей (IFS Parts)
-        let globalRawTriggers = [];
+        const BODY_MOD_TO_TAGS = {
+            '⚡': ['tensions', 'tension'],
+            '💢': ['pain'],
+            '🪨': ['pressure', 'tensions'],
+            '🕸': ['mud'],
+            '🌀': ['static'],
+            '⚪': ['numb', 'vacuum'],
+            '🌫': ['fog'],
+            '🔥': ['hot'],
+            '❄': ['cold']
+        };
+
+        const ENERGY_GLYPH_TO_TAGS = {
+            '×': ['tensions', 'knot'],
+            '━': ['tensions', 'pressure'],
+            '■': ['pressure', 'tensions'],
+            '●': ['pressure', 'knot'],
+            '○': ['numb', 'vacuum'],
+            '▒': ['fog'],
+            '▓': ['mud'],
+            '↯': ['static', 'wire'],
+            '✹': ['pressure', 'wire'],
+            '♨': ['hot'],
+            '❆': ['cold'],
+            '⊘': ['tensions']
+        };
+
         try {
             Object.values(selectedItems).forEach(i => {
                 if (i && i.category && i.name) {
-                    let catStr = String(i.category).toLowerCase();
-                    // 🛡️ ІЗОЛЯЦІЯ: Частини більше не потрапляють у первинні симптоми
-if (!catStr.includes('practice') && !catStr.includes('практик') && !catStr.includes('part') && !catStr.includes('presence') && catStr !== 'now') {
-                        let n = String(i.name).toLowerCase().replace(/["']/g, '').trim();
+                    const catStr = String(i.category).toLowerCase();
+                    if (!catStr.includes('practice') && !catStr.includes('практик') && !catStr.includes('part') && !catStr.includes('presence') && catStr !== 'now') {
+                        const n = String(i.name).toLowerCase().replace(/["']/g, '').trim();
                         if (n) {
-    // Витягуємо чисте слово без початкового емодзі (щоб "🎥 filming" знаходило тег [filming])
-    const cleanWord = n.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0E\uFE0F\u200D\s\-:\u2013\u2014]+/u, '').trim();
+                            const cleanWord = n.replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0E\uFE0F\u200D\s\-:\u2013\u2014]+/u, '').trim();
 
-    if (i.mods && i.mods.length > 0) {
-        i.mods.forEach(mod => {
-            globalRawTriggers.push(`${mod}.${n}`.toLowerCase());
-            // Для body передаємо й сам символ відчуття (⚡, 🌀 тощо), щоб спрацьовували теги типу [⚡]
-            if (catStr.includes('body')) {
-                globalRawTriggers.push(mod);
-                const plainMod = String(mod).replace(/[\uFE0E\uFE0F]/g, '').trim();
-                if (plainMod && plainMod !== mod) globalRawTriggers.push(plainMod);
-            }
-        });
-        if (!catStr.includes('need') && !catStr.includes('boundar')) {
-            globalRawTriggers.push(n);
-            if (cleanWord.length > 2 && cleanWord !== n) globalRawTriggers.push(cleanWord);
-        }
-    } else {
-        globalRawTriggers.push(n);
-        if (cleanWord.length > 2 && cleanWord !== n) globalRawTriggers.push(cleanWord);
-    }
-}
+                            if (i.mods && i.mods.length > 0) {
+                                i.mods.forEach(mod => {
+                                    const plainMod = String(mod).replace(/[\uFE0E\uFE0F]/g, '').trim();
+                                    addGlobalTrigger(`${mod}.${n}`);
+                                    if (cleanWord && cleanWord !== n) addGlobalTrigger(`${mod}.${cleanWord}`);
+
+                                    if (catStr.includes('body')) {
+                                        addGlobalTrigger(mod);
+                                        if (plainMod) addGlobalTrigger(plainMod);
+                                        if (BODY_MOD_TO_TAGS[plainMod]) {
+                                            BODY_MOD_TO_TAGS[plainMod].forEach(addGlobalTrigger);
+                                        }
+                                    }
+                                });
+                                if (!catStr.includes('need') && !catStr.includes('boundar')) {
+                                    addGlobalTrigger(n);
+                                    if (cleanWord.length > 2 && cleanWord !== n) addGlobalTrigger(cleanWord);
+                                }
+                            } else {
+                                addGlobalTrigger(n);
+                                if (cleanWord.length > 2 && cleanWord !== n) addGlobalTrigger(cleanWord);
+                            }
+                        }
                     }
                 }
             });
+
+            // Підключаємо сигнали з вертикальної панелі ⚡︎ energy
+            if (typeof hasEnergyGlyphs === 'function' && hasEnergyGlyphs()) {
+                ENERGY_ZONES.forEach(zone => {
+                    const rawVal = (energyGlyphs[zone] || '').trim();
+                    if (!rawVal) return;
+                    addGlobalTrigger(zone);
+                    Array.from(rawVal.replace(/[\uFE0E\uFE0F]/g, '')).forEach(ch => {
+                        if (ENERGY_GLYPH_TO_TAGS[ch]) {
+                            ENERGY_GLYPH_TO_TAGS[ch].forEach(addGlobalTrigger);
+                        }
+                    });
+                });
+            }
         } catch (e) { console.error("Macro Prep Error", e); }
 
-        let activePartsMap = {}; 
-        let highlyActiveParts = []; 
-        let maxPartScore = 0; 
-        
+        let globalRawTriggers = Array.from(globalRawTriggersSet);
+
+        // Допоміжна перевірка точного збігу слова (без фальшивих підрядків на кшталт rest -> restless)
+        function hasExactWord(haystack, needle) {
+            if (!haystack || !needle) return false;
+            const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return new RegExp(`(^|[^a-zа-яіїєґ0-9_-])${escaped}([^a-zа-яіїєґ0-9_-]|$)`, 'i').test(haystack);
+        }
+
+        // 3. Аналіз Субособистостей (IFS Parts) – тепер із урахуванням і тригерів, і шкал
+        let activePartsMap = {};
+        let highlyActiveParts = [];
+        let autoPartTriggersSet = new Set();
+        let maxPartScore = 0;
+
         try {
             parsedBlocks.forEach(block => {
-                if (block.type === 'category' && block.title) {
-                    let catNameLower = String(block.title).toLowerCase();
-if (catNameLower.includes('parts')) {
-                        if (Array.isArray(block.items)) {
-                            block.items.forEach(i => {
-                                if (i.type === 'item' && Array.isArray(i.triggers) && i.triggers.length > 0) {
-                                    let matchCount = 0;
-                                    i.triggers.forEach(t => {
-                                        let tLower = String(t).toLowerCase().replace(/[\*\"']/g, '').trim(); 
-                                        // Захист: Шукаємо тільки слова > 2 літер або реальні емодзі
-                                        if (tLower.length > 1 || tLower.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu)) {
-                                            
-                                            /* ШУКАЄ ВСЕ З MODS та без
-                                            if (globalRawTriggers.some(gt => gt === tLower || (gt.length > 2 && tLower.includes(gt)) || (tLower.length > 2 && gt.includes(tLower)))) {
-                                                matchCount++;
-                                            } */
+                if (block.type === 'category' && block.title && String(block.title).toLowerCase().includes('parts')) {
+                    if (Array.isArray(block.items)) {
+                        block.items.forEach(i => {
+                            if (i.type !== 'item') return;
+                            let triggerMatches = 0;
+                            let scaleMatches = 0;
+                            let scaleMismatch = false;
 
-/* ШУКАЄ ТІЛЬКИ З MODS */
-                                            if (globalRawTriggers.some(gt => {
-    if (gt === tLower) return true; // Точний збіг (напр. ✘.acceptance === ✘.acceptance)
-    
-    // 🛡️ ЖОРСТКИЙ БЛОК: Якщо хоч десь є крапка (модифікатор), часткові збіги ЗАБОРОНЕНІ
-    if (gt.includes('.') || tLower.includes('.')) return false; 
-    
-    // Якщо це звичайні слова без модифікаторів - дозволяємо гнучкий пошук
-    return (gt.length > 2 && tLower.includes(gt)) || (tLower.length > 2 && gt.includes(tLower));
-})) {
-    matchCount++;
-}
-
-
-
-                                        }
-                                    });
-                                    
-                                    if (matchCount > 0) {
-                                        let score = Math.min(100, matchCount * 30); 
-                                        activePartsMap[i.name] = score;
-                                        if (score > maxPartScore) maxPartScore = score;
-                                        
-                                        if (score >= 30) { 
-                                            highlyActiveParts.push({ category: block.title, name: i.name, score: score, sub: i.subCategory || "Інше" });
-                                            globalRawTriggers.push(String(i.name).toLowerCase().trim()); 
-                                        }
+                            if (Array.isArray(i.triggers)) {
+                                i.triggers.forEach(t => {
+                                    const tLower = String(t).toLowerCase().replace(/[\*\"']/g, '').trim();
+                                    if (tLower.length > 1 || /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u.test(tLower)) {
+                                        const isHit = globalRawTriggers.some(gt => {
+                                            if (gt === tLower) return true;
+                                            if (gt.includes('.') || tLower.includes('.')) return false;
+                                            return false;
+                                        });
+                                        if (isHit) triggerMatches++;
                                     }
+                                });
+                            }
+
+                            if (Array.isArray(i.ranges) && i.ranges.length > 0 && activeScaleVals.length > 0) {
+                                i.ranges.forEach(r => {
+                                    if (activeScaleMap[r.scale] !== undefined) {
+                                        const v = activeScaleMap[r.scale];
+                                        if (v >= r.min && v <= r.max) scaleMatches++;
+                                        else scaleMismatch = true;
+                                    }
+                                });
+                            }
+
+
+                            let score = 0;
+                            if (triggerMatches > 0) {
+                                score = triggerMatches * 30 + scaleMatches * 15;
+                                if (scaleMismatch) score = Math.max(0, score - 20);
+                            } else if (scaleMatches >= 2 && !scaleMismatch && i.ranges && scaleMatches === i.ranges.length) {
+                                score = 30;
+                            }
+                            score = Math.min(100, score);
+
+                            if (score > 0) {
+                                activePartsMap[i.name] = score;
+                                if (score > maxPartScore) maxPartScore = score;
+                                if (score >= 30) {
+                                    highlyActiveParts.push({ category: block.title, name: i.name, score: score, sub: i.subCategory || "Інше" });
+                                    autoPartTriggersSet.add(String(i.name).toLowerCase().trim());
+                                    addGlobalTrigger(i.name);
                                 }
-                            });
-                        }
+                            }
+                        });
                     }
                 }
             });
             highlyActiveParts.sort((a, b) => b.score - a.score);
         } catch (e) { console.error("Parts Analysis Error", e); }
+
+        // Зворотний зв'язок: обрані вручну Частини теж підсилюють Практики
+        try {
+            Object.values(selectedItems).forEach(i => {
+                if (i && i.category && i.name && String(i.category).toLowerCase().includes('parts')) {
+                    addGlobalTrigger(i.name);
+                }
+            });
+        } catch (e) {}
+
+        globalRawTriggers = Array.from(globalRawTriggersSet);
 
 // ⚡ ЗВОРОТНИЙ ЗВ'ЯЗОК: Додаємо обрані вручну Частини у тригери для Практик
         try {
@@ -3076,37 +3322,15 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
                 }
             });
 
-           // --- ПСИХОЛОГІЧНИЙ ТРІАЖ 4.0 (Точне зведення шкал + Анти-універсальність) ---
+           // --- ПСИХОЛОГІЧНИЙ ТРІАЖ 5.0 (Точні теги + Центр шкал + Криза + Now) ---
             const catLower = category.toLowerCase();
             const isSmartCat = (catLower === 'practices' || catLower === 'now');
             let activeTriggers = [];
             let currentTopItems = [];
             let recCount = 0;
             let isFilteringActive = false;
-            
-            if (isSmartCat) {
-                // 1. Збираємо всі активні шкали (ЗВИЧАЙНІ ТА ДЕЛЬТА)
-                let activeScaleVals = [];
-                Object.keys(selectedItems).forEach(k => {
-                    // Зчитуємо звичайні шкали
-                    if (k.toLowerCase().startsWith('scalecat_')) {
-                        activeScaleVals.push({ 
-                            name: k.split('_')[1].toLowerCase(), 
-                            val: parseInt(selectedItems[k].text) 
-                        });
-                    } 
-                    // Зчитуємо подвійні IN/OUT шкали
-                    else if (k.toLowerCase().startsWith('deltacat_')) {
-                        let isOut = selectedItems[k].lastActive === 'OUT';
-                        let valText = isOut ? selectedItems[k].outText : selectedItems[k].inText;
-                        activeScaleVals.push({ 
-                            name: k.split('_')[1].toLowerCase(), 
-                            val: parseInt(valText) 
-                        });
-                    }
-                });
 
-                // 2. Створюємо список шкал, які ВЗАГАЛІ прописані в тегах практик
+            if (isSmartCat) {
                 let practiceScaleNames = new Set();
                 blockData.items.forEach(i => {
                     if (i.type === 'item' && i.ranges) {
@@ -3114,147 +3338,145 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
                     }
                 });
 
-                // 3. Відсікаємо сторонні шкали (напр. MBES, VALS), які не впливають на практики
                 let relevantActiveScales = activeScaleVals.filter(s => practiceScaleNames.has(s.name));
-                
 
-
-
-// 4. Використовуємо глобальні тригери (вони вже містять симптоми + автоматично активовані Частини!)
-                let rawTriggers = globalRawTriggers;
-
-                rawTriggers.forEach(t => {
-                    let currentSubSearch = "Інше";
-                    let hasMatch = blockData.items.some(p => {
-                        if (p.type === 'subheader') currentSubSearch = p.title;
+                // Збираємо релевантні тригери ОДИН раз (без дубля)
+                let matchedTriggerSet = new Set();
+                globalRawTriggers.forEach(t => {
+                    const hasMatch = blockData.items.some(p => {
                         if (p.type !== 'item') return false;
-                        
-                        // Шукаємо всюди: в імені, описі, підзаголовку та тегах
-                        let textToSearch = (p.name + " " + p.desc + " " + currentSubSearch + " " + (p.triggers ? p.triggers.join(" ") : "")).toLowerCase();
-                        return textToSearch.includes(t);
+                        if (p.triggers && p.triggers.some(trig => trig.toLowerCase().replace(/\*+$/, '').trim() === t)) return true;
+                        if (t.length > 3 && hasExactWord(p.name, t)) return true;
+                        return false;
                     });
-                    if (hasMatch) activeTriggers.push(t);
+                    if (hasMatch) matchedTriggerSet.add(t);
                 });
+                activeTriggers = Array.from(matchedTriggerSet);
 
+                isFilteringActive = isSmartSortEnabled && (relevantActiveScales.length > 0 || activeTriggers.length > 0);
+                if (starFilterLevel > 0) isFilteringActive = true;
 
-                /* 4. Збираємо активні тригери (з підтримкою МАКРО-ТРИГЕРІВ)
-let rawTriggers = [];
-Object.values(selectedItems).forEach(i => {
-    if (i && typeof i === 'object' && !Array.isArray(i) && i.name && typeof i.name === 'string' && i.name.length > 3 && i.category && i.category.toLowerCase() !== 'practices') {
-        rawTriggers.push(i.name.toLowerCase());
-        rawTriggers.push(i.category.toLowerCase()); // 🎯 МАКРО-ТРИГЕР: Категорія (#) теж стає тригером!
-    }
-}); */
+                if (isFilteringActive) {
+                    const isCrisisState =
+                        (activeScaleMap['suds'] !== undefined && activeScaleMap['suds'] >= 8) ||
+                        (activeScaleMap['awrs'] !== undefined && activeScaleMap['awrs'] <= -4);
+                    const isLowVitality = activeScaleMap['vitl'] !== undefined && activeScaleMap['vitl'] <= 2;
 
-rawTriggers.forEach(t => {
-    let currentSubSearch = "Інше";
-    let hasMatch = blockData.items.some(p => {
-        if (p.type === 'subheader') currentSubSearch = p.title;
-        if (p.type !== 'item') return false;
-        
-        // 🎯 СУБ-КАТЕГОРІЯ (###) додається до зони пошуку:
-        let textToSearch = (p.name + " " + p.desc + " " + currentSubSearch + " " + (p.triggers ? p.triggers.join(" ") : "")).toLowerCase();
-        return textToSearch.includes(t);
-    });
-    if (hasMatch) activeTriggers.push(t);
-});
+                    let scoredPractices = [];
+                    let currentSub = "Інше";
 
+                    blockData.items.forEach(i => {
+                        if (i.type === 'subheader' || (i.type === 'mini-header' && i.title && i.title.trim() !== '&nbsp;')) {
+                            currentSub = i.title;
+                        }
+                        if (i.type !== 'item') return;
 
+                        // А. Спершу рахуємо влучання за ТРИГЕРАМИ
+                        let triggerScore = 0;
+                        let exactTriggerHits = 0;
+                        let hasSniperMatch = false;
 
+                        if (activeTriggers.length > 0) {
+                            const itemTriggers = Array.isArray(i.triggers)
+                                ? i.triggers.map(tr => tr.toLowerCase().trim())
+                                : [];
 
-                // Визначаємо, чи взагалі потрібно фільтрувати
-isFilteringActive = isSmartSortEnabled && (relevantActiveScales.length > 0 || activeTriggers.length > 0);
+                            activeTriggers.forEach(t => {
+                                const isRoutine = (t === 'routine');
+                                const isAutoPart = typeof autoPartTriggersSet !== 'undefined' && autoPartTriggersSet.has(t);
+                                if (itemTriggers.includes(t + '**')) {
+                                    triggerScore += isAutoPart ? 45 : 120;
+                                    if (!isAutoPart) { exactTriggerHits++; hasSniperMatch = true; }
+                                } else if (itemTriggers.includes(t + '*')) {
+                                    triggerScore += isAutoPart ? 25 : 70;
+                                    if (!isAutoPart) { exactTriggerHits++; hasSniperMatch = true; }
+                                } else if (itemTriggers.includes(t)) {
+                                    triggerScore += isRoutine ? 10 : (isAutoPart ? 20 : 40);
+                                    if (!isRoutine && !isAutoPart) exactTriggerHits++;
+                                } else if (t.length > 3 && hasExactWord(i.name, t)) {
+                                    triggerScore += 18;
+                                } else if (t.length > 4 && hasExactWord(i.desc, t)) {
+                                    triggerScore += 5;
+                                }
+                            });
+                        }
 
-// Зірочка теж примусово активує режим приховування зайвого
-if (starFilterLevel > 0) {
-    isFilteringActive = true;
+                        // Б. Оцінка за ШКАЛАМИ (влучання + вузькість + близькість до центру)
+                        let scaleScore = 0;
+                        let isMismatch = false;
+
+                        if (i.ranges && i.ranges.length > 0 && relevantActiveScales.length > 0) {
+                            relevantActiveScales.forEach(activeScale => {
+                                const range = i.ranges.find(r => r.scale === activeScale.name);
+                                if (!range) return;
+
+                                if (activeScale.val >= range.min && activeScale.val <= range.max) {
+                                    scaleScore += 14;
+                                    const rSize = range.max - range.min;
+                                    if (rSize <= 1) scaleScore += 6;
+                                    else if (rSize <= 2) scaleScore += 3;
+
+                                    // Бонус за близькість до центру діапазону
+                                    const center = (range.min + range.max) / 2;
+                                    const distRatio = rSize > 0 ? Math.abs(activeScale.val - center) / (rSize / 2) : 0;
+                                    scaleScore += Math.round((1 - distRatio) * 4);
+                                    if (range.scale === 'suds' && activeScale.val >= 7 && range.min >= 5) {
+    scaleScore += 35;
 }
+                                } else {
+                                    const diff = activeScale.val < range.min
+                                        ? (range.min - activeScale.val)
+                                        : (activeScale.val - range.max);
+                                    const isSafetyScale = (range.scale === 'suds' || range.scale === 'vitl' || (range.scale === 'awrs' && isCrisisState));
 
-
-
-                    if (isFilteringActive) {
-                        let scoredPractices = [];
-                        let currentSub = "Інше"; 
-                        
-                        blockData.items.forEach(i => {
-                            if (i.type === 'subheader' || (i.type === 'mini-header' && i.title && i.title.trim() !== '&nbsp;')) currentSub = i.title;
-                            if (i.type === 'item') {
-                                let score = 0;
-                                let isMismatch = false;
-
-                                // Оцінка за ШКАЛАМИ
-                                if (i.ranges && i.ranges.length > 0) {
-                                    relevantActiveScales.forEach(activeScale => {
-                                        let range = i.ranges.find(r => r.scale === activeScale.name);
-                                        if (range) {
-        if (activeScale.val >= range.min && activeScale.val <= range.max) {
-        score += 10; // Пряме влучання
-        let rSize = range.max - range.min;
-        if (rSize <= 1) score += 5; // Снайперська вузькість
-        else if (rSize <= 2) score += 3;
-    } else {
-        // ЖОРСТКЕ БЛОКУВАННЯ: Якщо мій стан хоча б по одній шкалі виходить за межі 
-        // діапазону практики (вище або нижче) — ховаємо її назавжди!
-        isMismatch = true;
-    }
-                                        }
-                                    });
+                                    // М'який допуск ±1 лише при сильному прямому тригері поза кризою
+                                    if (diff === 1 && !isSafetyScale && (hasSniperMatch || exactTriggerHits >= 2)) {
+                                        scaleScore -= 12;
+                                    } else {
+                                        isMismatch = true;
+                                    }
                                 }
+                            });
+                        }
 
+                        if (isMismatch) return;
 
+                        let score = scaleScore + triggerScore;
 
-    // Оцінка за ТРИГЕРАМИ (з підтримкою зірочок пріоритету!)
-                                if (!isMismatch && activeTriggers.length > 0) {
-                                    let combinedText = (i.desc + " " + currentSub).toLowerCase();
-
-                                    activeTriggers.forEach(t => {
-                                        // Шукаємо теги з зірочками і без
-                                        let doubleStarMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t + '**');
-                                        let singleStarMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t + '*');
-                                        let exactMatch = i.triggers && i.triggers.some(trig => trig.toLowerCase() === t);
-                                        
-                                        if (doubleStarMatch) {
-                                            score += 150; // 🚀 Абсолютний пріоритет (Снайперський антидот)
-                                        } else if (singleStarMatch) {
-                                            score += 80;  // ⭐ Високий пріоритет
-                                        } else if (exactMatch) {
-                                            score += 40;  // Звичайний збіг по тегу
-                                        } else if (i.name.toLowerCase().includes(t)) {
-                                            score += 20;  // Влучання в назву
-                                        } else if (combinedText.includes(t)) {
-                                            score += 5;   // Влучання в опис
-                                        }
-                                    });
-                                }
-
-
-
-
-                                /* Оцінка за ТРИГЕРАМ - старий варіант без макро-тригерів
-    if (!isMismatch && activeTriggers.length > 0) {
-        // 🎯 СУБ-КАТЕГОРІЯ (###) бере участь в оцінці та отримує бали
-        let combinedText = (i.name + " " + i.desc + " " + currentSub + " " + (i.triggers ? i.triggers.join(" ") : "")).toLowerCase();
-        
-        activeTriggers.forEach(t => {
-            if (combinedText.includes(t)) score += 50;
-        });
-    } */
-
-                                if (score > 0 && !isMismatch) {
-                                    scoredPractices.push({ name: i.name, score: score, sub: currentSub });
-                                }
+                        // В. Кризовий фільтр: при SUDS >= 8 або AWRS <= -4 притискаємо важкі когнітивні практики без кризового тегу
+                        if (isCrisisState && catLower === 'practices') {
+                            const subUpper = String(currentSub).toUpperCase();
+                            const isCognitiveSub = subUpper.includes('COGNITIVE') || subUpper.includes('CREATION') || subUpper.includes('PRE-FILTER');
+                            const hasHighSudsTag = i.ranges && i.ranges.some(r => r.scale === 'suds' && r.max >= 8);
+                            const hasDeepAwrsTag = i.ranges && i.ranges.some(r => r.scale === 'awrs' && r.min <= -4);
+                            if (isCognitiveSub && !hasHighSudsTag && !hasDeepAwrsTag && !hasSniperMatch) {
+                                score -= 25;
                             }
-                        });
+                        }
 
-                    // Диверсифікація: беремо кращі з різних підгруп
+                        // При критично низькій енергії ховаємо практики планування/фокусу без низького [vitl]
+                        if (isLowVitality && catLower === 'practices' && String(currentSub).toUpperCase().includes('CREATION')) {
+                            return;
+                        }
+
+                        // Г. Зважений бонус за ручні зірочки (тільки коли є реальний збіг і немає протипоказань)
+                        if (score > 0) {
+                            const starsCount = (String(i.name).match(/[⭑★]/g) || []).length;
+                            if (starsCount >= 3) score += 18;
+                            else if (starsCount === 2) score += 8;
+                            else if (starsCount === 1) score += 3;
+
+                            scoredPractices.push({ name: i.name, score: score, sub: currentSub });
+                        }
+                    });
+
                     scoredPractices.sort((a, b) => b.score - a.score);
-                    
+
                     let finalSelection = [];
-                    let subCount = {}; 
-                    
+                    let subCount = {};
                     scoredPractices.forEach(p => {
                         if (!subCount[p.sub]) subCount[p.sub] = 0;
-                        if (subCount[p.sub] < 3 || p.score >= 50) {
+                        if (subCount[p.sub] < 3 || p.score >= 80) {
                             finalSelection.push(p.name);
                             subCount[p.sub]++;
                         }
@@ -3262,11 +3484,12 @@ if (starFilterLevel > 0) {
 
                     currentTopItems = finalSelection.slice(0, 15);
                     if (catLower === 'practices') topPractices = currentTopItems;
+                    if (catLower === 'now') topNowItems = currentTopItems;
                     recCount = currentTopItems.length;
                 } else {
                     recCount = blockData.items.filter(i => i.type === 'item').length;
                 }
-            } 
+            }
 
 
 
@@ -4078,292 +4301,305 @@ if (linksHtml) statsContent += linksHtml;
 
 
        // =========================================================================
-        // ✨ МІНІМАЛІСТИЧНИЙ АСИСТЕНТ ТА ХАБ РЕКОМЕНДАЦІЙ (ПОВНОЦІННІ ПРАКТИКИ)
+        // ✨ BEST NOW HYBRID: 1-РЯДКОВА СМУЖКА ЗВЕРХУ + BOTTOM SHEET З FAB
         // =========================================================================
         try {
             const searchInputEl = document.getElementById('search-input');
             const isSearchingTxt = searchInputEl && searchInputEl.value.trim().length > 0;
 
-            // 1. Формуємо список практик для Хабу
-            let universalPractices = [];
-            // 🟢 ФІКС 1: Розуміє як "Practices", так і "Практики"
-            let practicesBlock = parsedBlocks.find(b => b.title && (b.title.toLowerCase().includes('practice') || b.title.toLowerCase().includes('практик')));
-            let practicesCatName = practicesBlock ? practicesBlock.title : 'Practices'; // Зберігаємо точну назву категорії для стейту
-            
-            if (practicesBlock) {
-                practicesBlock.items.forEach(i => {
-                    if (i.type === 'item' && i.name) {
-                        const starsCount = (i.name.match(/⭑/g) || []).length;
-                        if (starsCount >= 3) universalPractices.push(i.name);
-                    }
-                });
-            }
+            const practicesBlock = parsedBlocks.find(b => b.title && (b.title.toLowerCase().includes('practice') || b.title.toLowerCase().includes('практик')));
+            const practicesCatName = practicesBlock ? practicesBlock.title : 'Practices';
 
-            let finalHubPractices = [];
-            let addedToHub = new Set();
+            const nowBlock = parsedBlocks.find(b => b.title && b.title.toLowerCase() === 'now');
+            const nowCatName = nowBlock ? nowBlock.title : 'now';
 
-            // 🎯 МАГІЯ 1: Гарантовано додаємо ВСІ 3-зіркові практики
-            universalPractices.forEach(p => {
-                finalHubPractices.push(p);
-                addedToHub.add(p);
-            });
+            const hasDynamicState = (activeScaleVals.length > 0 || globalRawTriggers.length > 0);
 
-            // 🎯 МАГІЯ 2: Додаємо топ-збіги (якщо алгоритм їх знайшов вище)
-            if (typeof topPractices !== 'undefined' && topPractices.length > 0) {
-                let maxHubSize = Math.max(6, universalPractices.length + 3);
-                for (let p of topPractices) {
-                    if (!addedToHub.has(p) && finalHubPractices.length < maxHubSize) {
-                        finalHubPractices.push(p);
-                        addedToHub.add(p);
-                    }
+            let hubNowList = [];
+            let hubPracticeList = [];
+
+            if (hasDynamicState) {
+                hubNowList = (topNowItems || []).slice(0, 2);
+                hubPracticeList = (topPractices || []).slice(0, 5);
+            } else {
+                if (nowBlock) {
+                    hubNowList = nowBlock.items
+                        .filter(i => i.type === 'item' && /[⭑★]/.test(i.name))
+                        .map(i => i.name)
+                        .slice(0, 3);
+                }
+                if (practicesBlock) {
+                    hubPracticeList = practicesBlock.items
+                        .filter(i => i.type === 'item' && (i.name.match(/[⭑★]/g) || []).length >= 3)
+                        .map(i => i.name);
                 }
             }
-            
-            let totalRecs = finalHubPractices.length;
 
-            // 🎯 МАГІЯ 3: Автоматичне відкриття Хабу, коли є сильні динамічні збіги
-            if (typeof window.isAssistantOpen === 'undefined') {
-                window.isAssistantOpen = (typeof topPractices !== 'undefined' && topPractices.length > 0);
-            }
+            const totalRecs = hubNowList.length + hubPracticeList.length;
 
-            // 2. Створюємо кнопку та акуратно вбудовуємо її В СЕРЕДИНУ чорного FAB
+            // 1. Кнопка ✨ у нижній плашці FAB
             let reportFab = document.getElementById('report-fab');
-            // 🟢 ФІКС 2: Змінили ID на 'inline-assist-btn', щоб старі CSS-стилі (position: fixed) не відривали її від чорної плашки!
             let assistBtn = document.getElementById('inline-assist-btn');
-            
+
             if (!assistBtn && reportFab) {
                 assistBtn = document.createElement('button');
                 assistBtn.id = 'inline-assist-btn';
-                assistBtn.innerHTML = '✨';
-                // Жорстко фіксуємо стилі, щоб кнопка ідеально сиділа зліва від лічильника
-                assistBtn.style.cssText = 'background: transparent !important; border: none !important; font-size: 16px !important; padding: 0 8px 0 0 !important; cursor: pointer !important; transition: all 0.3s ease !important; display: flex !important; align-items: center !important; justify-content: center !important; outline: none !important; border-right: 1px solid rgba(255,255,255,0.15) !important; margin-right: 4px !important; color: white !important; box-shadow: none !important; position: static !important; transform: none !important; height: auto !important; width: auto !important;';
-                
-                assistBtn.onclick = function(e) {
-                    e.preventDefault();
-                    e.stopPropagation(); 
-                    window.isAssistantOpen = !window.isAssistantOpen;
-                    if (typeof haptic === 'function') haptic();
-                    saveAndRender();
-                };
+                assistBtn.type = 'button';
+                assistBtn.className = 'fab-assist-btn';
+                assistBtn.title = 'Best Now';
+                assistBtn.onclick = toggleBestNowSheet;
                 reportFab.insertBefore(assistBtn, reportFab.firstChild);
             }
 
-            // Керуємо видимістю та світінням кнопки
             if (assistBtn) {
-                // Показуємо кнопку завжди, коли є хоча б 1 рекомендація і немає текстового пошуку
                 if (totalRecs > 0 && !isSearchingTxt) {
-                    assistBtn.style.display = 'flex';
-                    if (window.isAssistantOpen) {
-                        assistBtn.style.opacity = '1';
-                        // Використовуємо filter для світіння, щоб не ламати flex-layout
-                        assistBtn.style.filter = 'drop-shadow(0 0 6px rgba(229, 160, 0, 0.9))';
-                    } else {
-                        assistBtn.style.opacity = '0.5';
-                        assistBtn.style.filter = 'none';
-                    }
+                    assistBtn.style.display = 'inline-flex';
+                    assistBtn.classList.toggle('has-matches', hasDynamicState);
+                    assistBtn.classList.toggle('is-open', !!window.isBestNowSheetOpen);
+                    assistBtn.innerHTML = hasDynamicState
+                        ? `<span class="fab-assist-star">✨</span><span class="fab-assist-count">${totalRecs}</span>`
+                        : `<span class="fab-assist-star">✨</span>`;
                 } else {
                     assistBtn.style.display = 'none';
-                    window.isAssistantOpen = false;
+                    if (window.isBestNowSheetOpen) closeBestNowSheet(true);
                 }
             }
 
-            // 3. Рендеримо "Action Plan" на самому верху екрана
-            if (window.isAssistantOpen && totalRecs > 0 && !isSearchingTxt) {
-                const assistantHub = document.createElement('div');
-                assistantHub.className = 'category-block expanded';
-                assistantHub.style.cssText = 'width: 100%; border: none; background: var(--card-bg) box-shadow (0 4px 20px rgba(0,0,0,0.08)); margin-bottom: 10px; padding: 12px; border-radius: 12px; box-sizing: border-box; box-shadow: 0 4px 16px rgba(72, 94, 80, 0.05); overflow: visible !important;';
-                
-                assistantHub.innerHTML = `<div style="font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">✨ Best Now:</div>`;
+            // 2. Спільний білдер карток (використовується і в верхній смужці, і в bottom sheet)
+            function buildHubCard(catName, blockObj, itemName, isMatched, isNowItem, scopePrefix) {
+                const itemId = `${catName}|${itemName}`;
+                const isSelected = !!selectedItems[itemId];
+                const itemData = blockObj
+                    ? (blockObj.items.find(i => i.type === 'item' && i.name === itemName) || {})
+                    : {};
+                const starsCount = (String(itemName).match(/[⭑★]/g) || []).length;
 
-                const hubGrid = document.createElement('div');
-                hubGrid.className = 'grid-unified';
-                let isMobile = window.innerWidth <= 600;
+                let stateClass = isNowItem ? 'recommended' : (starsCount > 0 ? 'starred' : 'recommended');
+                if (!isNowItem && starsCount > 0 && isMatched) stateClass = 'starred super-match';
 
-                finalHubPractices.forEach(pName => {
-                    // 🟢 ФІКС 3: Використовуємо реальну назву категорії (Practices або Практики)
-                    const pItemId = `${practicesCatName}|${pName}`;
-                    const isSelected = !!selectedItems[pItemId];
-                    
-                    let itemData = {};
-                    if (practicesBlock) {
-                        itemData = practicesBlock.items.find(i => i.type === 'item' && i.name === pName) || {};
+                const prBtn = document.createElement('div');
+                prBtn.className = `option-btn ${isSelected ? 'active' : ''} ${stateClass}`;
+                prBtn.style.position = 'relative';
+
+                let activeMetaHtml = '';
+                if (isSelected) {
+                    const metaParts = [];
+                    if (selectedItems[itemId].mods && selectedItems[itemId].mods.length > 0) metaParts.push(selectedItems[itemId].mods.join(' '));
+                    if (selectedItems[itemId].scale) metaParts.push(selectedItems[itemId].scale);
+                    if (selectedItems[itemId].note && selectedItems[itemId].note.trim() !== '') metaParts.push('✎');
+                    if (metaParts.length > 0) {
+                        activeMetaHtml = `<span class="active-meta-badge" data-meta="${metaParts.join(' · ').replace(/"/g, '&quot;')}"></span>`;
                     }
-                    
-                    const prBtn = document.createElement('div');
-                    const starsCount = (pName.match(/⭑/g) || []).length;
-                    
-                    let isTopMatch = typeof topPractices !== 'undefined' && topPractices.includes(pName);
-                    let starClass = starsCount > 0 ? 'starred' : 'recommended';
-                    if (starsCount > 0 && isTopMatch) starClass = 'starred super-match';
+                }
 
-                    prBtn.className = `option-btn ${isSelected ? 'active' : ''} ${starClass}`;
-                    prBtn.style.setProperty('grid-column', isMobile ? 'span 6 !important' : 'span 3 !important', 'important');
-                    prBtn.style.position = 'relative'; 
-                    
-                    const clickableArea = document.createElement('div');
-                    clickableArea.className = 'option-clickable-area';
-                    clickableArea.style.width = '100%';
-                    clickableArea.style.padding = '0px 0';
-                    
-                    clickableArea.innerHTML = `
-                        <div class="option-name" style="padding-right: 16px; font-size: 12px; font-weight: 700;">${renderInlineMarkdown(pName)}</div>
-
-                        <div style="position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%) !important; display: flex; gap: 2px; z-index: 2; align-items: center;">
-                            <span class="unified-menu-btn" style="color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; cursor:pointer; padding: 4px 6px; transition: all 0.2s; line-height:1; user-select:none;">⋮</span>
-                        </div>
-                    `;
-                    clickableArea.onclick = (e) => {
-                        document.querySelectorAll('.option-info.open').forEach(el => {
-                            el.classList.remove('open');
-                            const icon = el.parentElement.querySelector('.unified-menu-btn');
-                            if(icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
-                        });
-                        if (selectedItems[pItemId]) delete selectedItems[pItemId];
-                        else selectedItems[pItemId] = { category: practicesCatName, name: pName, parent: null, scale: null, mods: [] };
-                        if (typeof haptic === 'function') haptic();
-                        saveAndRender();
-                    };
-                    prBtn.appendChild(clickableArea);
-
-                    // --- 🟢 МАГІЯ 4: ПОВНОЦІННЕ ВІКНО НАЛАШТУВАНЬ (Шкали, модифікатори, коментар) ---
-                    const popupDiv = document.createElement('div');
-                    popupDiv.className = 'option-info'; 
-                    popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 55vh !important;; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;'; 
-                    popupDiv.onclick = (e) => e.stopPropagation();
-
-                    let hasTop = false;
-                    
-                    // 1. Опис та інфо
-                    if (itemData.desc || itemData.info) {
-                        const infoSection = document.createElement('div');
-                        infoSection.style.marginBottom = '8px';
-                        infoSection.innerHTML = `
-                            ${itemData.desc ? `<div class="info-popup-desc" style="margin-bottom: ${itemData.info ? '4px' : '0'}; font-style: normal; line-height: 1.3; color: var(--text-main); font-weight: 500; font-size: 11.5px;">${renderInlineMarkdown(itemData.desc)}</div>` : ''}
-                            ${itemData.info ? `<div class="info-popup-ext" style="font-style: normal; font-size: 11px; color: var(--text-desc); line-height: 1.3;">${renderInlineMarkdown(itemData.info)}</div>` : ''}
-                        `;
-                        popupDiv.appendChild(infoSection);
-                        hasTop = true;
-                    }
-
-                    // 2. Шкала та модифікатори
-                    const scaleSection = document.createElement('div');
-                    scaleSection.style.marginBottom = '8px';
-
-                    if (itemData.mods && itemData.mods.length > 0) {
-                        const modsRow = document.createElement('div');
-                        modsRow.className = 'mods-row';
-                        modsRow.style.marginBottom = '6px';
-                        itemData.mods.forEach(modVal => {
-                            const modBtn = document.createElement('div');
-                            const isActive = isSelected && selectedItems[pItemId].mods && selectedItems[pItemId].mods.includes(modVal);
-                            modBtn.className = `mod-btn ${isActive ? 'selected' : ''}`;
-                            modBtn.innerText = modVal;
-                            modBtn.onclick = (e) => {
-                                e.stopPropagation();
-                                toggleMod(pItemId, practicesCatName, pName, modVal, itemData.parent);
-                            };
-                            modsRow.appendChild(modBtn);
-                        });
-                        scaleSection.appendChild(modsRow);
-                        hasTop = true;
-                    }
-
-                    const scaleRow = document.createElement('div');
-                    scaleRow.className = 'scale-row';
-                    const tagsToUse = practicesBlock && practicesBlock.tags ? practicesBlock.tags : [1, 2, 3, 4, 5];
-                    const currentScale = isSelected ? selectedItems[pItemId].scale : null;
-                    
-                    tagsToUse.forEach(tagVal => {
-                        const scaleBtn = document.createElement('div');
-                        scaleBtn.className = `scale-btn ${currentScale === String(tagVal) ? 'selected' : ''}`;
-                        if (isNaN(tagVal)) scaleBtn.classList.add('text-tag');
-                        scaleBtn.innerText = tagVal;
-                        scaleBtn.onclick = (e) => {
-                            e.stopPropagation();
-                            setScale(pItemId, practicesCatName, pName, String(tagVal), itemData.parent);
-                        };
-                        scaleRow.appendChild(scaleBtn);
+                const clickableArea = document.createElement('div');
+                clickableArea.className = 'option-clickable-area';
+                clickableArea.style.width = '100%';
+                clickableArea.innerHTML = `
+                    <div class="option-name" style="padding-right: 16px; font-size: 12px; font-weight: 700;">${renderInlineMarkdown(itemName)}${activeMetaHtml}</div>
+                    <div style="position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%) !important; display: flex; gap: 2px; z-index: 2; align-items: center;">
+                        <span class="unified-menu-btn" style="color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; cursor:pointer; padding: 4px 6px; transition: all 0.2s; line-height:1; user-select:none;">⋮</span>
+                    </div>
+                `;
+                clickableArea.onclick = (e) => {
+                    e.stopPropagation();
+                    document.querySelectorAll('.option-info.open').forEach(el => {
+                        el.classList.remove('open');
+                        const icon = el.parentElement.querySelector('.unified-menu-btn');
+                        if (icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
                     });
-                    scaleSection.appendChild(scaleRow);
-                    popupDiv.appendChild(scaleSection);
-                    hasTop = true;
+                    if (selectedItems[itemId]) delete selectedItems[itemId];
+                    else selectedItems[itemId] = { category: catName, name: itemName, parent: itemData.parent || null, scale: null, mods: [] };
+                    if (typeof haptic === 'function') haptic();
+                    saveAndRender();
+                };
+                prBtn.appendChild(clickableArea);
 
-                    // 3. Поле коментаря
-                    const currentNote = selectedItems[pItemId] && selectedItems[pItemId].note ? selectedItems[pItemId].note : "";
-                    const unifiedNoteWrap = document.createElement('div');
-                    unifiedNoteWrap.style.display = 'block'; 
-                    unifiedNoteWrap.style.width = '100%';
-                    unifiedNoteWrap.style.borderTop = hasTop ? '1px dashed var(--border)' : 'none';
-                    unifiedNoteWrap.style.paddingTop = hasTop ? '8px' : '0';
-                    
-                    const isSaved = currentNote.trim() !== '';
-                    unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." value="${currentNote}" style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
-                    
-                    const noteInput = unifiedNoteWrap.querySelector('input');
-                    noteInput.onclick = (e) => e.stopPropagation();
-                    noteInput.onfocus = () => { noteInput.style.opacity = '1'; noteInput.style.borderBottom = '1px solid var(--accent)'; };
-                    noteInput.onblur = (e) => {
-                        const val = e.target.value.trim();
-                        noteInput.style.opacity = val ? '1' : '0.5';
-                        noteInput.style.borderBottom = val ? '1px solid var(--accent)' : '1px solid transparent';
-                        if (selectedItems[pItemId]) { selectedItems[pItemId].note = val; saveData(); setTimeout(() => { updateReport(); saveAndRender(); }, 100); }
-                    };
-                    noteInput.oninput = (e) => {
-                        if (!selectedItems[pItemId]) { selectedItems[pItemId] = { category: practicesCatName, name: pName, parent: null, scale: null, mods: [] }; prBtn.classList.add('active'); }
-                        selectedItems[pItemId].note = e.target.value; saveData(); updateReport();
-                    };
-                    popupDiv.appendChild(unifiedNoteWrap);
-                    prBtn.appendChild(popupDiv);
+                const popupDiv = document.createElement('div');
+                popupDiv.className = 'option-info';
+                popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 48vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 120 !important;';
+                popupDiv.onclick = (e) => e.stopPropagation();
 
-                    // Логіка відкриття меню `⋮`
-                    const menuIcon = clickableArea.querySelector('.unified-menu-btn');
-                    const menuId = 'hub_' + pItemId;
-                    
-                    if (window.activeUnifiedMenuId === menuId) {
+                const infoSection = buildPopupInfoSection(itemData.desc, itemData.info);
+                if (infoSection) popupDiv.appendChild(infoSection);
+
+                const tagsToUse = (blockObj && blockObj.tags) ? blockObj.tags : [1, 2, 3, 4, 5];
+                const currentScale = isSelected ? selectedItems[itemId].scale : null;
+                popupDiv.appendChild(buildModsAndScaleSection(blockObj, itemId, catName, itemName, itemData.parent, itemData.mods, tagsToUse, currentScale));
+
+                if (typeof buildSyncLinksHtml === 'function') {
+                    const linksHtml = buildSyncLinksHtml(itemName);
+                    if (linksHtml) {
+                        const synSection = document.createElement('div');
+                        synSection.style.cssText = 'margin-bottom: 8px; border-top: 1px dashed var(--border); padding-top: 8px;';
+                        synSection.innerHTML = linksHtml;
+                        popupDiv.appendChild(synSection);
+                    }
+                }
+
+                const currentNote = (selectedItems[itemId] && selectedItems[itemId].note) ? selectedItems[itemId].note : "";
+                const unifiedNoteWrap = document.createElement('div');
+                unifiedNoteWrap.style.cssText = 'display:block; width:100%; border-top: 1px dashed var(--border); padding-top: 8px;';
+                const isSaved = currentNote.trim() !== '';
+                unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
+                const noteInput = unifiedNoteWrap.querySelector('input');
+                noteInput.value = currentNote;
+                noteInput.onclick = (e) => e.stopPropagation();
+                noteInput.onfocus = () => { noteInput.style.opacity = '1'; noteInput.style.borderBottom = '1px solid var(--accent)'; };
+                noteInput.onblur = (e) => {
+                    const val = e.target.value.trim();
+                    noteInput.style.opacity = val ? '1' : '0.5';
+                    noteInput.style.borderBottom = val ? '1px solid var(--accent)' : '1px solid transparent';
+                    if (selectedItems[itemId]) { selectedItems[itemId].note = val; saveData(); setTimeout(() => { updateReport(); saveAndRender(); }, 100); }
+                };
+                noteInput.oninput = (e) => {
+                    if (!selectedItems[itemId]) {
+                        selectedItems[itemId] = { category: catName, name: itemName, parent: itemData.parent || null, scale: null, mods: [] };
+                        prBtn.classList.add('active');
+                    }
+                    selectedItems[itemId].note = e.target.value;
+                    saveData();
+                    updateReport();
+                };
+                popupDiv.appendChild(unifiedNoteWrap);
+                prBtn.appendChild(popupDiv);
+
+                const menuIcon = clickableArea.querySelector('.unified-menu-btn');
+                const menuId = scopePrefix + itemId;
+                const positionHubPopup = () => {
+                    popupDiv.style.setProperty('left', '0', 'important');
+                    popupDiv.style.setProperty('right', 'auto', 'important');
+                    requestAnimationFrame(() => {
+                        const rect = popupDiv.getBoundingClientRect();
+                        const parentBox = prBtn.closest('.best-now-sheet') || document.getElementById('app-container');
+                        const boxRect = parentBox ? parentBox.getBoundingClientRect() : { right: window.innerWidth };
+                        if (rect.right > boxRect.right - 8 || rect.right > window.innerWidth - 10) {
+                            popupDiv.style.setProperty('left', 'auto', 'important');
+                            popupDiv.style.setProperty('right', '0', 'important');
+                        }
+                    });
+                };
+
+                if (window.activeUnifiedMenuId === menuId) {
+                    popupDiv.classList.add('open');
+                    menuIcon.style.opacity = '1';
+                    menuIcon.style.color = 'var(--accent)';
+                    positionHubPopup();
+                }
+
+                menuIcon.onclick = (e) => {
+                    e.stopPropagation();
+                    window.isModsLegendOpen = false;
+                    const isOpen = popupDiv.classList.contains('open');
+                    document.querySelectorAll('.option-info.open').forEach(el => {
+                        el.classList.remove('open');
+                        const icon = el.parentElement.querySelector('.unified-menu-btn');
+                        if (icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
+                    });
+                    if (isOpen) {
+                        window.activeUnifiedMenuId = null;
+                        menuIcon.style.opacity = '0.6';
+                        menuIcon.style.color = 'var(--text-desc)';
+                    } else {
+                        window.activeUnifiedMenuId = menuId;
                         popupDiv.classList.add('open');
                         menuIcon.style.opacity = '1';
                         menuIcon.style.color = 'var(--accent)';
-                        popupDiv.style.setProperty('left', '0', 'important');
-                        popupDiv.style.setProperty('right', 'auto', 'important');
+                        positionHubPopup();
+                    }
+                };
+
+                attachLongPress(clickableArea, () => menuIcon.click());
+                return prBtn;
+            }
+
+            function renderHubSections(targetEl, scopePrefix) {
+                targetEl.innerHTML = '';
+
+                if (hubNowList.length > 0) {
+                    const nowLabel = document.createElement('div');
+                    nowLabel.className = 'best-now-sublabel';
+                    nowLabel.innerText = 'Now';
+                    targetEl.appendChild(nowLabel);
+
+                    const nowGrid = document.createElement('div');
+                    nowGrid.className = 'grid-unified best-now-grid';
+                    hubNowList.forEach(nName => {
+                        nowGrid.appendChild(buildHubCard(nowCatName, nowBlock, nName, hasDynamicState, true, scopePrefix));
+                    });
+                    targetEl.appendChild(nowGrid);
+                }
+
+                if (hubPracticeList.length > 0) {
+                    if (hubNowList.length > 0) {
+                        const prLabel = document.createElement('div');
+                        prLabel.className = 'best-now-sublabel';
+                        prLabel.innerText = 'Practices';
+                        targetEl.appendChild(prLabel);
                     }
 
-                    menuIcon.onclick = (e) => {
-                        e.stopPropagation(); 
-                        const isOpen = popupDiv.classList.contains('open');
-                        document.querySelectorAll('.option-info.open').forEach(el => {
-                            el.classList.remove('open');
-                            const icon = el.parentElement.querySelector('.unified-menu-btn');
-                            if(icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
-                        });
+                    const prGrid = document.createElement('div');
+                    prGrid.className = 'grid-unified best-now-grid';
+                    hubPracticeList.forEach(pName => {
+                        prGrid.appendChild(buildHubCard(practicesCatName, practicesBlock, pName, hasDynamicState, false, scopePrefix));
+                    });
+                    targetEl.appendChild(prGrid);
+                }
+            }
 
-                        if (isOpen) {
-                            window.activeUnifiedMenuId = null;
-                            menuIcon.style.opacity = '0.6';
-                            menuIcon.style.color = 'var(--text-desc)';
-                        } else {
-                            window.activeUnifiedMenuId = menuId;
-                            popupDiv.classList.add('open');
-                            menuIcon.style.opacity = '1';
-                            menuIcon.style.color = 'var(--accent)';
-                            
-                            popupDiv.style.setProperty('left', '0', 'important');
-                            popupDiv.style.setProperty('right', 'auto', 'important');
-                            requestAnimationFrame(() => {
-                                const rect = popupDiv.getBoundingClientRect();
-                                const containerRect = document.getElementById('app-container').getBoundingClientRect();
-                                if (rect.right > containerRect.right - 10 || rect.right > window.innerWidth - 10) {
-                                    popupDiv.style.setProperty('left', 'auto', 'important');
-                                    popupDiv.style.setProperty('right', '0', 'important');
-                                }
-                            });
-                        }
-                    };
-                    
-                    hubGrid.appendChild(prBtn);
-                });
+            // 3. Оновлюємо вміст нижнього bottom sheet (завжди актуальний)
+            const sheetTitle = document.getElementById('best-now-sheet-title');
+            const sheetBody = document.getElementById('best-now-sheet-body');
+            if (sheetTitle) {
+                sheetTitle.innerText = hasDynamicState ? `✨ Best Now (${totalRecs})` : '✨ Універсальні';
+            }
+            if (sheetBody) {
+                renderHubSections(sheetBody, 'sheet_');
+            }
 
-                assistantHub.appendChild(hubGrid);
-                container.prepend(assistantHub); 
+            // 4. Тонка 1-рядкова смужка-прев'ю зверху над Inner Climate (з'являється, коли є активний стан)
+            if (hasDynamicState && totalRecs > 0 && !isSearchingTxt) {
+                const cleanPreviewName = (str) => String(str || '').replace(/[⭑★]/g, '').trim();
+                const previewItems = [];
+                if (hubNowList.length > 0) previewItems.push(cleanPreviewName(hubNowList[0]));
+                if (hubPracticeList.length > 0) previewItems.push(cleanPreviewName(hubPracticeList[0]));
+                if (previewItems.length < 2) {
+                    const fallbackPool = hubPracticeList.length > 1 ? hubPracticeList.slice(1) : hubNowList.slice(1);
+                    if (fallbackPool.length > 0) previewItems.push(cleanPreviewName(fallbackPool[0]));
+                }
+                const restCount = Math.max(0, totalRecs - previewItems.length);
+
+                const strip = document.createElement('div');
+                strip.id = 'best-now-strip';
+                strip.className = `best-now-strip ${window.isTopStripExpanded ? 'expanded' : ''}`;
+
+                const stripHead = document.createElement('button');
+                stripHead.type = 'button';
+                stripHead.className = 'best-now-strip-head';
+                stripHead.setAttribute('aria-expanded', window.isTopStripExpanded ? 'true' : 'false');
+                stripHead.innerHTML = `
+                    <span class="best-now-strip-icon">✨</span>
+                    <span class="best-now-strip-preview">${previewItems.map(n => `<span>${n}</span>`).join('<span class="best-now-dot">·</span>')}</span>
+                    <span class="best-now-strip-right">
+                        ${restCount > 0 ? `<span class="best-now-more">+${restCount}</span>` : ''}
+                        <span class="best-now-chevron">▾</span>
+                    </span>
+                `;
+                stripHead.onclick = (e) => {
+                    e.stopPropagation();
+                    window.isTopStripExpanded = !window.isTopStripExpanded;
+                    strip.classList.toggle('expanded', window.isTopStripExpanded);
+                    stripHead.setAttribute('aria-expanded', window.isTopStripExpanded ? 'true' : 'false');
+                    if (typeof haptic === 'function') haptic();
+                };
+
+                const stripBody = document.createElement('div');
+                stripBody.className = 'best-now-strip-body';
+                renderHubSections(stripBody, 'strip_');
+
+                strip.appendChild(stripHead);
+                strip.appendChild(stripBody);
+                container.prepend(strip);
             }
         } catch (e) { console.error("Assistant Hub Error", e); }
         // ==========================================
@@ -4661,7 +4897,7 @@ function updateReport() {
         if (hasEnergyGlyphs()) {
             const energyBlock = formatEnergyGlyphReport();
             displayText += `<strong>energy</strong><pre class="report-energy-block">${escapeEnergyHtml(energyBlock)}</pre>`;
-            copyText += "**energy**\n```\n" + energyBlock + "\n```\n";
+            copyText += "```\nenergy\n" + energyBlock + "\n```\n";
             totalCount++;
         }
 
@@ -4698,7 +4934,20 @@ function updateReport() {
         
         const fabCount = document.getElementById('fab-count');
         if (fabCount) fabCount.innerText = totalCount;
+
+        const myStateBtn = document.getElementById('my-state-toggle');
+        const myStateCount = document.getElementById('my-state-count');
+        if (myStateCount) {
+            myStateCount.innerText = totalCount > 0 ? totalCount : '';
+        }
+        if (myStateBtn) {
+            myStateBtn.classList.toggle('has-items', totalCount > 0);
+        }
+
+
     }
+
+          
 
 
 
@@ -4739,7 +4988,16 @@ function filterItems() {
         window.teleportedButtons = [];
     }
     let oldHub = document.getElementById('quick-access-hub');
+
+    document.getElementById('my-state-banner')?.remove();
+    document.getElementById('my-state-energy-card')?.remove();
+    document.getElementById('my-state-empty')?.remove();
+
     if (oldHub) oldHub.remove();
+
+    document.getElementById('my-state-banner')?.remove();
+    document.getElementById('my-state-energy-card')?.remove();
+    document.getElementById('my-state-empty')?.remove();
 
     let emptyStateElBottom = document.getElementById('search-empty-state-bottom');
     if (emptyStateElBottom) emptyStateElBottom.style.display = 'none';
@@ -5033,6 +5291,59 @@ function filterItems() {
         `;
         emptyStateElBottom.style.display = 'block';
     }
+
+
+    // 8. ОФОРМЛЕННЯ РЕЖИМУ "MY STATE" (Банер + Energy-карта + Порожній стан)
+    if (typeof isMyStateMode !== 'undefined' && isMyStateMode && !isSearchBlankFocus) {
+        const activeGlobalScales = document.querySelectorAll('#app-container > .global-scale-widget.active').length;
+        const hasEnergy = typeof hasEnergyGlyphs === 'function' && hasEnergyGlyphs();
+        const totalInView = totalVisibleItems + activeGlobalScales + (hasEnergy ? 1 : 0);
+
+        const banner = document.createElement('div');
+        banner.id = 'my-state-banner';
+        banner.className = 'my-state-banner';
+        banner.onclick = (e) => e.stopPropagation();
+        banner.innerHTML = `
+            <span class="my-state-banner-title">◉ My State <span class="my-state-banner-num">${totalInView}</span></span>
+            <button type="button" class="my-state-exit-btn" onclick="toggleMyState(event)">✕ Усі категорії</button>
+        `;
+        appContainer.prepend(banner);
+
+        if (hasEnergy && !isTextSearching) {
+            const energyCard = document.createElement('div');
+            energyCard.id = 'my-state-energy-card';
+            energyCard.className = 'my-state-energy-card';
+            energyCard.onclick = (e) => {
+                e.stopPropagation();
+                if (typeof toggleEnergyPad === 'function') toggleEnergyPad(e);
+            };
+            energyCard.innerHTML = `
+                <div class="my-state-energy-head">
+                    <span>⚡︎ ENERGY</span>
+                    <span class="my-state-energy-edit">змінити</span>
+                </div>
+                <pre class="report-energy-block">${escapeEnergyHtml(formatEnergyGlyphReport())}</pre>
+            `;
+            const stripEl = document.getElementById('best-now-strip');
+            if (stripEl && stripEl.parentNode === appContainer) {
+                stripEl.insertAdjacentElement('afterend', energyCard);
+            } else {
+                banner.insertAdjacentElement('afterend', energyCard);
+            }
+        }
+
+        if (totalInView === 0 && !isTextSearching) {
+            const emptyBox = document.createElement('div');
+            emptyBox.id = 'my-state-empty';
+            emptyBox.className = 'my-state-empty';
+            emptyBox.onclick = (e) => e.stopPropagation();
+            emptyBox.innerHTML = `
+                <div class="my-state-empty-text">Стан ще не зафіксовано</div>
+                <button type="button" class="my-state-return-btn" onclick="toggleMyState(event)">Повернутися до трекера</button>
+            `;
+            appContainer.appendChild(emptyBox);
+        }
+    }
 }
 
 
@@ -5192,6 +5503,20 @@ function filterItems() {
         localStorage.removeItem('trackerEnergyGlyphs_v7');
         updateEnergyPadUI();
         closeEnergyPad(true);
+
+        if (typeof isMyStateMode !== 'undefined' && isMyStateMode) {
+            isMyStateMode = false;
+            const myBtn = document.getElementById('my-state-toggle');
+            if (myBtn) {
+                myBtn.classList.remove('active-toggle');
+                myBtn.setAttribute('aria-pressed', 'false');
+                const iconEl = myBtn.querySelector('.my-state-icon');
+                if (iconEl && iconEl.textContent === '◉') iconEl.textContent = '◎';
+            }
+        }
+
+        window.isTopStripExpanded = false;
+        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
         currentSessionId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
         historyDepth = 0; 
 

@@ -123,7 +123,7 @@
 
 \- - - - -
 
-# now [mods: ⏸, ▶, ♥]
+# now [mods: ▶, ♥]
 
 **Sensory Channels**
 
@@ -148,7 +148,7 @@
 
 - **alive-now** – озирнися й подумки відміть «ця жива мить реальна й більше не повториться», відчуваючи відгук у грудях [awrs +1:+5] [suds 0:5] [routine, nature, walk, death-reminder]
 - **double-arrow ⭑** – тримай 50% уваги на своєму тілі (опора, дихання) і 50% – на дії чи предметі перед собою [awrs -1:+4] [arsl 1:4] [routine, driving, walk, filming, teaching, study, colleagues, Anxiety]
-- **drop-attention ⭑** – на 30 секунд розтисни ментальну хватку: залиш проблему в полі усвідомлення, але припини її вирішувати, моніторити чи виштовхувати; дозволь увазі вільно блукати, ні за що не хапаючись [awrs -2:+4] [suds 2:8] [rumination, harm, emotional-contamination, compulsive-research, indecision-doubt, intrusive-image, perfectionism, just-right, Anxiety, tinkering, hypervigilance]
+- **drop-attention ⭑** – на 30 секунд розтисни ментальну хватку: залиш проблему в полі усвідомлення, але припини її вирішувати, моніторити чи виштовхувати; дозволь увазі вільно блукати, ні за що не хапаючись [awrs -2:+4] [suds 2:8] [rumination, harm, emotional-contamination, compulsive-research, indecision-doubt, intrusive-image, perfectionism, just-right, Anxiety, tinkering, hypervigilance, Dread, Pressured, Trapped, mental-rehearsal, expect-attack, expect-]
 - **fresh-eyes** – подивись 5 секунд на звичний предмет (долоню, чашку, дерево) так, ніби бачиш його вперше, знімаючи ярлик і оцінку [awrs 0:+4] [suds 0:5] [routine, walk, nature, creativity, Boredom]
 - **i-am ⭑** – зупинись на 5 секунд, видихни й відчуй сам факт «я зараз тут, я існую» – ще до ролей, бажань і сюжетів [awrs +1:+5] [suds 0:5] [routine, solo, rest, nature, existential]
 - **look-back** – дивлячись на предмет попереду, на 5 секунд розверни увагу на 180° – у прозорий простір, із якого саме зараз відбувається бачення [awrs +2:+5] [suds 0:4] [routine, solo, nature, rest]
@@ -184,7 +184,7 @@
 - ⚪ **vacuum** – {{вакуум: порожнеча, брак внутрішньої опори, відчуття висмоктаності}}
 - 🏹 **wire** – {{натягнута струна / пружина: зібрана бойова настороженість, тіло в стійці перед очікуваним вторгненням чи звинуваченням}}
 
-### senses [mods: ⚡, 💢, 🪨, 🕸️, 🌀, ⚪, 🌫️, 🔥, ❄️, 💚]
+### senses [mods: ⚡, 💢, 🪨, 🕸️, 🌀, ⚪, 🌫️, 🔥, ❄️, 💛]
 
 - whole-body
 - skin
@@ -531,19 +531,20 @@
 
 ### Voices & Expectations
 
-- self-attack – {{атака на себе, внутрішній критик / прокурор}}
 - cant-endure – {{«Я цього не витримаю!» – панічна безпорадність}}
-- victim-apathy – {{відчай, «навіщо?», «чому я?», «ніхто не допоможе»}}
 - imposter – {{синдром самозванця}}
-- expect-validation – {{очікування схвалення, погляду чи вдячності}}
-- expect-greeting – {{очікування привітання}}
-- expect-fairness – {{дитяча вимога, щоб світ був справедливим}}
-- expect-mindreading – {{очікування, що близькі самі здогадаються}}
-- expect-change – {{надія, що інший раптово стане «правильним»}}
+- self-attack – {{атака на себе, внутрішній критик / прокурор}}
+- victim-apathy – {{відчай, «навіщо?», «чому я?», «ніхто не допоможе»}}
 - expect-attack – {{напружене очікування повчань, критики чи прочухана }}
+- expect-change – {{надія, що інший раптово стане «правильним»}}
+- expect-fairness – {{дитяча вимога, щоб світ був справедливим}}
+- expect-greeting – {{очікування привітання}}
+- expect-intrusion – {{очікування вторгнення, докучання, нав’язливих вимог чи прориву особистих меж}}
+- expect-mindreading – {{очікування, що близькі самі здогадаються}}
+- expect-validation – {{очікування схвалення, погляду чи вдячності}}
 - adaptive-reframe – {{свідома здорова контрдумка, тверезий погляд}} 
-- self-support – {{тепла підтримка в скруті, підбадьорення або щира похвала й визнання власної роботи}}
 - curious-notice – {{спокійна цікавість до стану: «цікаво, що це піднялося – можна просто дивитися, не втягуючись»}}
+- self-support – {{тепла підтримка в скруті, підбадьорення або щира похвала й визнання власної роботи}}
 
 ### Stress Drivers 
 
@@ -579,7 +580,7 @@
 - fear-of-losing-control
 - fear-of-rejection
 - fear-of-vulnerability
-- fear-other-aggression
+- fear-other-agression
 
 
 
@@ -770,14 +771,14 @@
 
 - **10-10-10-Test ⭑** – Оціни ситуацію в часовій перспективі: яке значення це матиме через 10 хвилин, 10 місяців, 10 років (і з погляду 80-річного «Я»)? {{Розбиває тунельне мислення, катастрофізацію та страх тимчасового дискомфорту.}} [awrs -3:+1] [arsl 2:4] [catastrophysing, black-white, mental-rehearsal, fear-of-failure] [Anxious-Worrier**] [Impulsive-one*]
 - **90-Sec-Test ⭑⭑** – Помітив гострий імпульс щось негайно зробити (написати, з’їсти, купити, зірватися)? Постав таймер на 90 секунд і побудь із хвилею в тілі без дії. {{Фізіологічний пік адреналіну спадає за півтори хвилини, відділяючи сліпий потяг від свідомої потреби.}} [arsl 3:5] [awrs -3:0] [acting-out, hurry-up!, sugar/junk, doom-scrolling, frenzy-doing] [Impulsive-one**] [Escapist*]
-- **Choose-vs-Must ⭑** – Заміни жорстке «я повинен / треба» на «я обираю це зробити, тому що…». Якщо реальної вигоди немає – чесно відмовся. {{Перемикає з режиму примусу на автономію, знімаючи внутрішній опір і прокрастинацію.}} [awrs -2:+2] [flow -3:-1] [should, try-harder, postpone, i-must-please] [High-Achiever*] [Stubborn-one*] [Rebellious-one*]
+- **Choose-vs-Must ⭑** – Заміни жорстке «я повинен / треба» на «я обираю це зробити, тому що…». Якщо реальної вигоди немає – чесно відмовся. {{Перемикає з режиму примусу на автономію, знімаючи внутрішній опір і прокрастинацію.}} [awrs -2:+2] [flow -3:-1] [should, try-harder, postpone, i-must-please] [High-Achiever*] [Stubborn-one*] [Rebellious-one*] [Pressured, Trapped, avoidance, Passive-one*]
 - **Critic-Audit ⭑** – Злови фразу самокритики й постав два питання: 1) На чий голос із минулого схожі ці слова й тон? 2) Чи сказав би ти це в обличчя близькому другу? {{Розкриває чужий інтроєкт і зупиняє жорстоку атаку на ідентичність у зонах провини й сорому.}} [awrs -4:+1] [valn -3:-1] [self-attack, devaluation, Shame, Guilt, imposter] [Judge/Critic**] [Insecure-Child**] [Bullied-Teenager*]
-- **Drop-Test ⭑** – Уяви, що рішення вже прийняте або ти вже погодився на прохання. Влови першу секунду реакції тіла: розширення й легкість означають «Так», стиснення й важкість – «Ні». {{Тілесний детектор вибору та кордонів (варіант стоячи – помітити мікрохитання вперед/назад). Працює поза панікою та сильним виснаженням.}} [awrs -1:+2] [arsl 0:3] [vitl 4:10] [indecision-doubt, i-must-please, fawning, avoid-conflict] [Passive-one*] [People-Pleaser*]
+- **Drop-Test ⭑** – Уяви, що рішення вже прийняте або ти вже погодився на прохання. Влови першу секунду реакції тіла: розширення й легкість означають «Так», стиснення й важкість – «Ні». {{Тілесний детектор вибору та кордонів (варіант стоячи – помітити мікрохитання вперед/назад). Працює поза панікою та сильним виснаженням.}} [awrs -1:+2] [arsl 0:3] [vitl 4:10] [indecision-doubt, i-must-please, fawning, avoid-conflict] [Passive-one*] [People-Pleaser*] [postpone, avoidance, Pressured, Trapped]
 - **Empathic-Baggage ⭑** – Після важкої розмови, новин чи натовпу запитай: «Це справді моє, чи я підхопив чужий стан?». Якщо чуже – на довгому видиху подумки поверни стан його власнику й переведи увагу в опору стоп. {{Швидкий фільтр емоційних кордонів при гіперемпатії та емоційному зараженні.}} [awrs -2:+2] [flow -2:0] [emotional-contamination, toxic-vibe, heavy-news, doom-scrolling] [People-Pleaser*]
 - **HALT-Scanner ⭑** – Перевір 4 базові дефіцити: голод (Hungry), злість (Angry), самотність (Lonely) чи втому (Tired). Відклади стратегічні рішення й оцінку життя, доки не закриєш тілесний ресурс. {{Фільтр «бюджету тіла»: зупиняє перетворення фізичного виснаження на екзистенційну кризу.}} [vitl 0:4] [valn -3:-1] [awrs -3:0] [hungry, tired, sleepy, Loneliness, existential, victim-apathy]
 - **Panksepp-Scanner ⭑⭑** – Заплющ очі й запитай дискомфорт про три базові імпульси: 1) Мої кордони порушили (RAGE)? 2) Мені щось загрожує (FEAR)? 3) Мене відкинули / я сам (GRIEF)? Назви один точний контур. {{Універсальний декодер туману й ступору: точне називання первинного афекту знижує реактивність мигдалини.}} [awrs -5:0] [valn -3:-1] [Confusion, get-mute, withdrawal, avoidance, victim-apathy] [Shutdown/Victim**]
 - **Secondary-Gain ⭑** – Постав чесне питання: яку приховану безпеку чи вигоду я отримую, залишаючись у цій проблемі? {{Викриває самосаботаж і несвідомий захист від відповідальності чи ризику поразки.}} [awrs -2:+1] [flow -3:-1] [arsl 0:2] [victim-apathy, self-sabotage, help-reject, Resignation, Hopelessness] [Shutdown/Victim**]
-- **Two-Way-Doors ⭑** – Запитай себе: це рішення незворотне (двері в один бік), чи я зможу відкотити крок і виправити помилку? {{Більшість рішень зворотні: тест знімає перфекціонізм, параліч вибору та страх фатальної помилки.}} [awrs -2:+2] [flow -3:-1] [arsl 1:3] [perfectionism, it's-not-perfect, indecision-doubt, postpone, fear-of-failure] [Perfectionist**]
+- **Two-Way-Doors ⭑** – Запитай себе: це рішення незворотне (двері в один бік), чи я зможу відкотити крок і виправити помилку? {{Більшість рішень зворотні: тест знімає перфекціонізм, параліч вибору та страх фатальної помилки.}} [awrs -2:+2] [flow -3:-1] [arsl 1:3] [perfectionism, it's-not-perfect, indecision-doubt, postpone, fear-of-failure] [Perfectionist**] [Dread, Pressured, avoidance, Passive-one*, Anxious-Worrier*]
 
 # BREATHING
 
@@ -849,7 +850,7 @@
 - **Burn-Letter** – Випиши на папір увесь гнів, образи й несправедливості без цензури, а потім фізично порви або спали аркуш. {{Безпечний когнітивно-моторний клапан для вивільнення накопиченої люті без шкоди для стосунків.}} [awrs -3:-1] [arsl 3:5] [valn -3:-1] [RAGE, Anger, Resentment, Hate, Frustration, mental-venting, venting] [Angry-Child**] [Aggressive-one*]
 - **Co-regulation** – Побудь поруч із безпечною людиною (проста розмова «про ніщо») або погладь собаку, синхронізуючи дихання й ритм. {{Зовнішній якір для нервової системи (контур CARE), коли власного ресурсу на самозаспокоєння вже немає.}} [awrs -4:-2] [vitl 0:4] [valn -3:-2] [Disconnection, Loneliness, Despair, withdrawal, solo, GRIEF/PANIC, FEAR] [Abandoned-Child**] [Feared-Child*]
 - **Compassion-Letter** – Напиши короткий лист підтримки не теперішньому собі, а «тому собі в минулому, якому зараз так важко». {{Обходить блок Критика через емпатію до «іншого», коли пряме самоспівчуття здається фальшивим.}} [awrs -3:-1] [arsl 0:3] [valn -3:-2] [Shame, self-attack, Despair, withdrawal, GRIEF/PANIC] [Judge/Critic*] [Insecure-Child**] [Heartbroken-Teenager*]
-- \- **Direct-Liberation ⭑** – Відклади історію про те, чому це сталося. Знайди центр тілесного заряду (його межі, температуру, тиск чи пульсацію) й тримай увагу прямо всередині нього, спокійно дихаючи, доки відчуття не почне змінюватися. {{Потребує стійкого Спостерігача; протипоказано при затопленні.}} [awrs -1:+2] [flow -2:0] [arsl 1:4] [tensions, Frustration, Anger, SEEK, sugar/junk, acting-out] [Impulsive-one*]
+- **Direct-Liberation ⭑** – Відклади історію про те, чому це сталося. Знайди центр тілесного заряду (його межі, температуру, тиск чи пульсацію) й тримай увагу прямо всередині нього, спокійно дихаючи, доки відчуття не почне змінюватися. {{Потребує стійкого Спостерігача; протипоказано при затопленні.}} [awrs -1:+2] [flow -2:0] [arsl 1:4] [tensions, Frustration, Anger, SEEK, sugar/junk, acting-out] [Impulsive-one*]
 - **Gratitude ⭑** – Знайди 3 конкретні речі сьогодні, за які відчуваєш щиру вдячність, і затримайся на тілесному відгуку тепла. {{Антидот до дефіциту, заздрості й нудьги. Не використовувати в глибокому мінусі, щоб не плодити провину.}} [awrs -1:+4] [valn -1:+2] [vitl 4:10] [not-enough, Boredom, Envy, comparison, victim-apathy] [Pessimist*]
 - **Insight-Journaling ⭑⭑** – Закрий стрічку, відкрий чистий аркуш (Craft / DayOne / папір), назви поточні емоції й розгорни в глибину лише одну ідею до конкретного кроку – без шаблонів і переорганізації. {{Замінює пасивний скролінг і компульсивне колупання систем на живу рефлексію.}} [awrs -2:+2] [arsl 1:3] [doom-scrolling, tinkering, rumination, Confusion, perfectionism] [Escapist**]
 - **Metta-Meditation ⭑** – 3–5 хвилин послідовно бажай безпеки, спокою й добра собі, близьким, нейтральним людям, а наприкінці – тому, хто викликає напругу. {{Розчиняє ворожий панцир, зверхність і цинізм перед складними контактами.}} [awrs 0:+3] [valn -1:+2] [hostility-biased, self-right, Contempt, Hate, Resentment, conflict] [Cynic/Sceptic**] [Judge/Critic*]
@@ -861,7 +862,7 @@
 - **Act-un-ideal ⭑⭑** – Навмисно зроби справу «на 80%» (надішли лист без третьої вичитки, здай чорновик, лиши легкий безлад) і заборони собі виправляти. {{Експозиція (ERP) проти перфекціонізму: доводить нервовій системі на практиці, що без ідеалу катастрофи не стається.}} [awrs -2:+1] [flow -3:-1] [arsl 1:3] [perfectionism, it's-not-perfect, just-right, re-doing, should, try-harder, fear-of-failure] [Perfectionist**] [High-Achiever*]
 - **DEAR-MAN** – Сформулюй прохання або відмову за 7 кроками: Describe (сухі факти) → Express (Я-почуття) → Assert (чітке прохання) → Reinforce (вигода) → Mindful (тримай фокус) → Appear confident → Negotiate. {{DBT-захист кордонів у помірній напрузі; для теплого контакту поєднуй із м’яким стартом без звинувачень.}} [awrs -2:+2] [arsl 1:3] [ctrl -1:+3] [conflict, Frustration, Anger, Resentment, fawning, i-must-please, avoid-conflict, passive-aggression, venting] [People-Pleaser**] [Passive-one**] [Bullied-Teenager*]
 - **Fidgeting ⭑⭑** – Залучи свідому дрібну моторику (еспандер, чітки, ручка в руках), не перериваючи основної задачі. {{Екологічний клапан для зливу фізичного неспокою й кортизолу, який вивільняє фокус префронтальної кори.}} [awrs -2:+1] [arsl 2:4] [Boredom, restless, understimulated, leg-bouncing, pacing, hurry-up!, tensions] [Impulsive-one**] [Hyperactive-one*]
-- **Micro-Step ⭑⭑** – Знизь поріг до смішного мінімуму: «роблю лише 5 хвилин і маю право кинути» або дозволь собі виконати 10–50% норми. {{Антидот до паралічу відкладання й чорно-білого перфекціонізму при втомі чи низькому ресурсі.}} [awrs -4:0] [flow -3:-1] [vitl 0:6] [postpone, avoidance, victim-apathy, perfectionism, it's-not-perfect, black-white, tired] [Escapist**] [Perfectionist*] [Shutdown/Victim*]
+- **Micro-Step ⭑⭑** – Знизь поріг до смішного мінімуму: «роблю лише 5 хвилин і маю право кинути» або дозволь собі виконати 10–50% норми. {{Антидот до паралічу відкладання й чорно-білого перфекціонізму при втомі чи низькому ресурсі.}} [awrs -4:0] [flow -3:-1] [vitl 0:6] [postpone, avoidance, victim-apathy, perfectionism, it's-not-perfect, black-white, tired] [Escapist**] [Perfectionist*] [Shutdown/Victim*] [Dread, Pressured, Trapped, indecision-doubt, cant-endure, Passive-one*]
 - **No-Doing ⭑⭑** – (Wu Wei) Помітив нав’язливу думку чи компульсивний імпульс перевірити/виправити – просто зійди з бігової доріжки: не вирішуй, не доводь і не втручайся. {{Прямий антидот до румінації, ОКР-перевірок і гіперконтролю; без підживлення дією тривога згасає сама.}} [awrs -3:+1] [flow -3:-1] [arsl 1:4] [rumination, mental-ritual, checking, tinkering, compulsive-research, just-right, seek-validation, hurry-up!, stop!-think-more, losing-control, intrusive-image] [Perfectionist**] [Anxious-Worrier**]
 - **Opposite-Action ⭑⭑⭑** – Визнач імпульс деструктивної емоції й зроби прямо протилежне (дією, позою й тоном разом): при соромі – вийди в контакт, при ревнощах – припини перевіряти, при гніві – говори тихо й розкрий долоні. {{DBT-перезавантаження патерну від тіла до мозку, коли емоція не відповідає фактам або шкодить.}} [awrs -3:-1] [valn -3:-1] [arsl 1:4] [GRIEF/PANIC, RAGE, Shame, Anger, Jealousy, Loneliness, Despair, withdrawal, avoidance, acting-out, passive-aggression, checking] [Shutdown/Victim*] [Bullied-Teenager*]
 - **Paradoxical-Intention ⭑⭑** – Замість опиратися тривозі чи страшній фантазії, 2 хвилини навмисно «замов» максимальну паніку або розкрути сценарій до абсурдного фарсу. {{Метод Франкла: нервова система не здатна довго тримати тривогу за свідомим наказом із часткою гумору.}} [awrs -2:+1] [arsl 2:4] [health-anxiety, hypervigilance, intrusive-image, losing-control, Anxiety, checking] [Anxious-Worrier**] [Feared-Child*]
@@ -885,8 +886,8 @@
 - **Binaural-Beats** – Увімкни в навушниках бінауральні ритми (Бета або Гамма) як фоновий супровід для глибокої роботи. {{Нейроакустичний маркер входу в концентрацію, коли увага розсипається.}} [vitl 5:10] [awrs 0:+3] [arsl 1:3] [postpone, avoidance, Boredom, study] [Detached-Intellectual*]
 - **Body-Doubling** – Виконуй рутинну задачу в одній кімнаті або на мовчазному відеодзвінку з іншою людиною, яка теж працює. {{Зовнішній соціальний якір обходить стартовий опір і нудьгу без виснаження сили волі.}} [vitl 4:10] [awrs -1:+2] [postpone, avoidance, Boredom, doom-scrolling] [Escapist**]
 - **Eat-the-Frog** – Виконай найскладнішу або найбільш неприємну задачу найпершою зранку, не торкаючись дрібних справ до її завершення. {{Знімає фонову тривогу очікування й дає сильний імпульс перемоги. Лише на високому ресурсі.}} [vitl 6:10] [awrs +1:+3] [flow -2:+1] [postpone, avoidance, Dread, effectiveness] [High-Achiever*]
-- **Pomodoro / Time-blocking ⭑** – Постав жорсткий таймер на 25 хвилин фокусу та 5 хвилин паузи, прибравши всі подразники. {{Знімає параліч перфекціонізму й захищає префронтальну кору від перегріву.}} [vitl 4:10] [awrs 0:+3] [postpone, perfectionism, hurry-up!, tinkering, deadline] [High-Achiever**] [Perfectionist*]
-- **WOOP / If-Then ⭑** – Пропиши 4 кроки: Бажання (W) → Результат (O) → Головна внутрішня перешкода (O) → чіткий скрипт «Якщо станеться Х, я автоматично зроблю Y» (P). {{Антидот до фантазування й паралічу рішень: делегує вибір заздалегідь готовому алгоритму.}} [vitl 5:10] [awrs 0:+3] [wishful-thinking, indecision-doubt, postpone, avoidance, effectiveness] [High-Achiever*]
+- **Pomodoro ⭑** – /Time-blocking/ Постав жорсткий таймер на 25 хвилин фокусу та 5 хвилин паузи, прибравши всі подразники. {{Знімає параліч перфекціонізму й захищає префронтальну кору від перегріву.}} [vitl 4:10] [awrs 0:+3] [postpone, perfectionism, hurry-up!, tinkering, deadline] [High-Achiever**] [Perfectionist*]
+- **WOOP ⭑** – /If-Then/ Пропиши 4 кроки: Бажання (W) → Результат (O) → Головна внутрішня перешкода (O) → чіткий скрипт «Якщо станеться Х, я автоматично зроблю Y» (P). {{Антидот до фантазування й паралічу рішень: делегує вибір заздалегідь готовому алгоритму.}} [vitl 5:10] [awrs 0:+3] [fantasy, indecision-doubt, postpone, avoidance, effectiveness] [High-Achiever*]
 
 # PARTS WORK & INTEGRATION
 
