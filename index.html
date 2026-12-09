@@ -956,32 +956,25 @@ const bestNowSheet = document.getElementById('best-now-sheet');
                                 
 
     if (isClickOnEmptySpace) {
-      if (!hasOpenMenus && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen) {
+        if (!hasOpenMenus && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen) {
             const searchInput = document.getElementById('search-input');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
                 const wasFocused = searchInput.dataset.focused === 'true' || document.activeElement === searchInput;
 
                 if (hasText || wasFocused) {
-                    // 🟢 Сценарій: Пошук БУВ активним або Є текст -> Очищаємо, закриваємо і миттєво повертаємось
-                    e.preventDefault(); 
-                    searchInput.value = '';
-                    searchInput.blur();
-                    searchInput.dataset.focused = 'false';
-                    filterItems();
-                    
-                    if (savedScrollPosition !== null) {
-                        window.scrollTo({ top: savedScrollPosition, behavior: 'auto' }); // Миттєво повертає на позицію
-                        savedScrollPosition = null;
-                    }
+                    e.preventDefault();
+                    closeSearchDashboard(true);
                 } else {
-                    // Сценарій: Пошук порожній і НЕ активний -> Відкриваємо
                     e.preventDefault();
                     if (savedScrollPosition === null) {
                         savedScrollPosition = window.scrollY;
                     }
-                    searchInput.focus({ preventScroll: true });
                     searchInput.dataset.focused = 'true';
+                    searchInput.focus({ preventScroll: true });
+                    if (!document.getElementById('quick-access-hub')) {
+                        filterItems();
+                    }
                 }
             }
         }
@@ -1187,46 +1180,54 @@ let isShortcutEnabled = true;
     let savedMyStateScroll = 0; // Пам'ять для скролу
 
     function toggleMyState(event) {
-        if (event) event.stopPropagation();
-        const btn = document.getElementById('my-state-toggle');
-        const container = document.getElementById('app-container');
-        const iconEl = btn ? btn.querySelector('.my-state-icon') : null;
+    if (event) event.stopPropagation();
+    const btn = document.getElementById('my-state-toggle');
+    const container = document.getElementById('app-container');
+    const iconEl = btn ? btn.querySelector('.my-state-icon') : null;
 
-        if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
-        if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
-        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
-        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+    if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
+    if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
+    if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
+    if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
 
-        if (!isMyStateMode) {
-            savedMyStateScroll = window.scrollY;
-            isMyStateMode = true;
-            if (btn) {
-                btn.classList.add('active-toggle');
-                btn.setAttribute('aria-pressed', 'true');
-            }
-            if (iconEl && iconEl.textContent === '◎') iconEl.textContent = '◉';
-
-            container.style.minHeight = container.offsetHeight + 'px';
-            filterItems();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            setTimeout(() => { container.style.minHeight = 'auto'; }, 0);
-        } else {
-            isMyStateMode = false;
-            if (btn) {
-                btn.classList.remove('active-toggle');
-                btn.setAttribute('aria-pressed', 'false');
-            }
-            if (iconEl && iconEl.textContent === '◉') iconEl.textContent = '◎';
-
-            filterItems();
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    window.scrollTo({ top: savedMyStateScroll, behavior: 'instant' });
-                });
-            });
+    if (!isMyStateMode) {
+        const searchEl = document.getElementById('search-input');
+        if (searchEl && (searchEl.dataset.focused === 'true' || searchEl.value.trim() !== '')) {
+            searchEl.value = '';
+            searchEl.blur();
+            searchEl.dataset.focused = 'false';
+            savedScrollPosition = null;
         }
-        if (typeof haptic === 'function') haptic();
+
+        savedMyStateScroll = window.scrollY;
+        isMyStateMode = true;
+        if (btn) {
+            btn.classList.add('active-toggle');
+            btn.setAttribute('aria-pressed', 'true');
+        }
+        if (iconEl && iconEl.textContent === '◎') iconEl.textContent = '◉';
+
+        container.style.minHeight = container.offsetHeight + 'px';
+        filterItems();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => { container.style.minHeight = 'auto'; }, 0);
+    } else {
+        isMyStateMode = false;
+        if (btn) {
+            btn.classList.remove('active-toggle');
+            btn.setAttribute('aria-pressed', 'false');
+        }
+        if (iconEl && iconEl.textContent === '◉') iconEl.textContent = '◎';
+
+        filterItems();
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: savedMyStateScroll, behavior: 'instant' });
+            });
+        });
     }
+    if (typeof haptic === 'function') haptic();
+}
 
 
 
@@ -4983,7 +4984,7 @@ function filterItems() {
     if (isSearching) appContainer.classList.add('search-compact-mode');
     else appContainer.classList.remove('search-compact-mode');
 
-    document.getElementById('clear-search-btn').style.display = hasAnyText ? 'block' : 'none';
+    document.getElementById('clear-search-btn').style.display = (hasAnyText || isSearchBlankFocus) ? 'block' : 'none';
 
     // 🟢 1. МАГІЯ ТЕЛЕПОРТАЦІЇ: Повертаємо кнопки додому перед новим пошуком
     if (window.teleportedButtons && window.teleportedButtons.length > 0) {
@@ -5356,14 +5357,30 @@ function filterItems() {
 }
 
 
-    function clearSearch() {
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) {
-            searchInput.value = '';
-            searchInput.blur(); // Зняття фокусу запустить подію 'blur', яка сама плавно поверне екран вниз!
-        }
-        filterItems();
+    function closeSearchDashboard(restoreScroll = true) {
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.value = '';
+        searchInput.blur();
+        searchInput.dataset.focused = 'false';
+        searchInput.dataset.scrollingBlur = 'false';
     }
+    filterItems();
+
+    if (restoreScroll && savedScrollPosition !== null) {
+        const targetY = savedScrollPosition;
+        savedScrollPosition = null;
+        requestAnimationFrame(() => {
+            window.scrollTo({ top: targetY, behavior: 'auto' });
+        });
+    } else if (!restoreScroll) {
+        savedScrollPosition = null;
+    }
+}
+
+function clearSearch() {
+    closeSearchDashboard(true);
+}
 
 
 
@@ -5549,7 +5566,7 @@ localStorage.setItem('trackerManualTime_v7', 'false');
         localStorage.setItem('trackerTime_v7', logTimeValue);
         
         saveData(); 
-        document.getElementById('search-input').value = ""; 
+        closeSearchDashboard(false); 
         filterItems(); 
         renderApp(); 
         isEdited = false; // 🟢 Скидаємо прапорець для нової порожньої сесії
@@ -5675,27 +5692,7 @@ searchInput.addEventListener('focus', () => {
 });
 
 searchInput.addEventListener('blur', () => {
-    setTimeout(() => {
-        if (document.activeElement !== searchInput) {
-            
-            // 🟢 МАГІЯ: Якщо клавіатуру сховали через СКРОЛ — ми перериваємо закриття!
-            if (searchInput.dataset.scrollingBlur === 'true') {
-                searchInput.dataset.scrollingBlur = 'false'; // Скидаємо прапорець
-                return; // ВИХІД. Дашборд залишається відкритим, хоча курсора вже немає.
-            }
-
-            // Якщо ж ми просто скасували пошук (клікнули повз):
-            searchInput.dataset.focused = 'false';
-            
-            // Повертаємось на старе місце ТІЛЬКИ якщо рядок порожній
-            if (searchInput.value.trim() === '' && savedScrollPosition !== null) {
-                window.scrollTo({ top: savedScrollPosition, behavior: 'smooth' });
-                savedScrollPosition = null; 
-            }
-            
-            filterItems(); // Оновлюємо інтерфейс (ховаємо дашборд)
-        }
-    }, 150);
+    searchInput.dataset.scrollingBlur = 'false';
 });
 
 // 🟢 ДОДАЄМО СЛУХАЧА ДОТИКІВ (Для розумного скролу і клавіатури)
@@ -6126,21 +6123,19 @@ window.addEventListener("pageshow", wakeUpTime);
 // Це повністю лікує мілісекундне "блимання" інтерфейсу
 document.addEventListener('pointerdown', (e) => {
     const searchInput = document.getElementById('search-input');
-    
+
     // Перевіряємо, чи фокус зараз знаходиться у полі пошуку
     if (searchInput && document.activeElement === searchInput) {
-        
-        // Якщо клік був по картці (або її меню), по кнопці звіту (📝), по верхньому меню
-        if (e.target.closest('.option-btn') || 
-            e.target.closest('.unified-menu-btn') || 
+        if (e.target.closest('input, textarea')) return;
+
+        if (e.target.closest('.option-btn') ||
+            e.target.closest('.unified-menu-btn') ||
             e.target.closest('.option-info') ||
-            e.target.closest('.report-fab') || 
+            e.target.closest('.report-fab') ||
             e.target.closest('.report-panel') ||
             e.target.closest('.header-actions')) {
-            
-            // Забороняємо полю пошуку втрачати фокус! 
-            // Клік пройде успішно, але клавіатура не стрибне.
-            e.preventDefault(); 
+
+            e.preventDefault();
         }
     }
 });
