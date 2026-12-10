@@ -603,6 +603,32 @@ function initEnergyPad() {
 window.isTopStripExpanded = false;
 window.isBestNowSheetOpen = false;
 
+window.idleRotationSeed = Math.floor(Math.random() * 2147483647) + 1;
+
+function shuffleIdleList(list, seedOffset = 0) {
+    const arr = list.slice();
+    let a = ((window.idleRotationSeed || 1) + seedOffset) >>> 0;
+    for (let i = arr.length - 1; i > 0; i--) {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        const rnd = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        const j = Math.floor(rnd * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function reshuffleIdleBestNow(event) {
+    if (event) event.stopPropagation();
+    window.idleRotationSeed = Math.floor(Math.random() * 2147483647) + 1;
+    if (typeof haptic === 'function') haptic();
+    renderApp();
+    if (typeof isMyStateMode !== 'undefined' && isMyStateMode && typeof filterItems === 'function') {
+        filterItems();
+    }
+}
+
 function closeBestNowSheet(restoreFab = true) {
     const sheet = document.getElementById('best-now-sheet');
     const backdrop = document.getElementById('best-now-backdrop');
@@ -4331,17 +4357,20 @@ if (linksHtml) statsContent += linksHtml;
             if (hasDynamicState) {
                 hubNowList = (topNowItems || []).slice(0, 2);
                 hubPracticeList = (topPractices || []).slice(0, 5);
-            } else {
+             } else {
+                const countStars = (name) => (String(name || '').match(/[⭑★]/g) || []).length;
+
                 if (nowBlock) {
-                    hubNowList = nowBlock.items
-                        .filter(i => i.type === 'item' && /[⭑★]/.test(i.name))
-                        .map(i => i.name)
-                        .slice(0, 3);
+                    const oneStarNow = nowBlock.items
+                        .filter(i => i.type === 'item' && countStars(i.name) === 1)
+                        .map(i => i.name);
+                    hubNowList = shuffleIdleList(oneStarNow, 17).slice(0, 3);
                 }
                 if (practicesBlock) {
-                    hubPracticeList = practicesBlock.items
-                        .filter(i => i.type === 'item' && (i.name.match(/[⭑★]/g) || []).length >= 3)
+                    const threeStarPractices = practicesBlock.items
+                        .filter(i => i.type === 'item' && countStars(i.name) === 3)
                         .map(i => i.name);
+                    hubPracticeList = shuffleIdleList(threeStarPractices, 97);
                 }
             }
 
@@ -4567,48 +4596,108 @@ if (linksHtml) statsContent += linksHtml;
                 renderHubSections(sheetBody, 'sheet_');
             }
 
-            // 4. Тонка 1-рядкова смужка-прев'ю зверху над Inner Climate (з'являється, коли є активний стан)
-            if (hasDynamicState && totalRecs > 0 && !isSearchingTxt) {
-                const cleanPreviewName = (str) => String(str || '').replace(/[⭑★]/g, '').trim();
-                const previewItems = [];
-                if (hubNowList.length > 0) previewItems.push(cleanPreviewName(hubNowList[0]));
-                if (hubPracticeList.length > 0) previewItems.push(cleanPreviewName(hubPracticeList[0]));
-                if (previewItems.length < 2) {
-                    const fallbackPool = hubPracticeList.length > 1 ? hubPracticeList.slice(1) : hubNowList.slice(1);
-                    if (fallbackPool.length > 0) previewItems.push(cleanPreviewName(fallbackPool[0]));
+            // 4. Постійна 38px смужка без внутрішніх рамок: клікабельні назви + тиха ⋮
+            if (!isSearchingTxt) {
+                const isIdle = !hasDynamicState || totalRecs === 0;
+                const isEmptyMatch = hasDynamicState && totalRecs === 0;
+
+                const previewEntries = [];
+                if (hubNowList.length > 0) {
+                    previewEntries.push({ catName: nowCatName, blockObj: nowBlock, name: hubNowList[0], isNow: true });
                 }
-                const restCount = Math.max(0, totalRecs - previewItems.length);
+                if (hubPracticeList.length > 0) {
+                    previewEntries.push({ catName: practicesCatName, blockObj: practicesBlock, name: hubPracticeList[0], isNow: false });
+                }
+                if (previewEntries.length < 2) {
+                    if (hubPracticeList.length > 1) {
+                        previewEntries.push({ catName: practicesCatName, blockObj: practicesBlock, name: hubPracticeList[1], isNow: false });
+                    } else if (hubNowList.length > 1) {
+                        previewEntries.push({ catName: nowCatName, blockObj: nowBlock, name: hubNowList[1], isNow: true });
+                    }
+                }
+
+                const restCount = Math.max(0, totalRecs - previewEntries.length);
+                const canExpand = totalRecs > 0;
+                const isExpanded = canExpand && !!window.isTopStripExpanded;
 
                 const strip = document.createElement('div');
                 strip.id = 'best-now-strip';
-                strip.className = `best-now-strip ${window.isTopStripExpanded ? 'expanded' : ''}`;
+                strip.className = `best-now-strip ${isIdle ? 'is-idle' : ''} ${isExpanded ? 'expanded' : ''}`.trim();
 
-                const stripHead = document.createElement('button');
-                stripHead.type = 'button';
-                stripHead.className = 'best-now-strip-head';
-                stripHead.setAttribute('aria-expanded', window.isTopStripExpanded ? 'true' : 'false');
-                stripHead.innerHTML = `
-                    <span class="best-now-strip-icon">✨</span>
-                    <span class="best-now-strip-preview">${previewItems.map(n => `<span>${n}</span>`).join('<span class="best-now-dot">·</span>')}</span>
-                    <span class="best-now-strip-right">
-                        ${restCount > 0 ? `<span class="best-now-more">+${restCount}</span>` : ''}
-                        <span class="best-now-chevron">▾</span>
-                    </span>
-                `;
-                stripHead.onclick = (e) => {
-                    e.stopPropagation();
+                const toggleStripExpand = (e) => {
+                    if (e) e.stopPropagation();
+                    if (!canExpand) return;
                     window.isTopStripExpanded = !window.isTopStripExpanded;
                     strip.classList.toggle('expanded', window.isTopStripExpanded);
-                    stripHead.setAttribute('aria-expanded', window.isTopStripExpanded ? 'true' : 'false');
+                    const toggleEl = strip.querySelector('.best-now-strip-toggle');
+                    if (toggleEl) toggleEl.setAttribute('aria-expanded', window.isTopStripExpanded ? 'true' : 'false');
                     if (typeof haptic === 'function') haptic();
                 };
 
-                const stripBody = document.createElement('div');
-                stripBody.className = 'best-now-strip-body';
-                renderHubSections(stripBody, 'strip_');
+                const stripHead = document.createElement('div');
+                stripHead.className = 'best-now-strip-head';
+                stripHead.onclick = (e) => {
+                    if (e.target.closest('.option-btn')) return;
+                    toggleStripExpand(e);
+                };
+
+                const iconBtn = document.createElement('button');
+                iconBtn.type = 'button';
+                iconBtn.className = 'best-now-strip-icon';
+                iconBtn.title = isIdle ? 'Інша пара' : 'Розгорнути Best Now';
+                iconBtn.innerText = '✨';
+                iconBtn.onclick = isIdle ? reshuffleIdleBestNow : toggleStripExpand;
+                stripHead.appendChild(iconBtn);
+
+                const itemsWrap = document.createElement('div');
+                itemsWrap.className = 'best-now-head-items';
+
+                if (isEmptyMatch) {
+                    itemsWrap.innerHTML = `<span class="best-now-empty-msg">Немає точних збігів під поточні шкали</span>`;
+                } else {
+                    previewEntries.forEach((entry, idx) => {
+                        if (idx > 0) {
+                            const dot = document.createElement('span');
+                            dot.className = 'best-now-dot';
+                            dot.textContent = '·';
+                            itemsWrap.appendChild(dot);
+                        }
+                        const card = buildHubCard(entry.catName, entry.blockObj, entry.name, hasDynamicState, entry.isNow, 'head_');
+                        // Прибираємо зірочки ★ у компактному рядку, зберігаючи бейдж обраних модифікаторів
+                        const nameEl = card.querySelector('.option-name');
+                        if (nameEl) {
+                            const badge = nameEl.querySelector('.active-meta-badge');
+                            const cleanText = String(entry.name || '').replace(/[⭑★]/g, '').trim();
+                            nameEl.innerHTML = renderInlineMarkdown(cleanText);
+                            if (badge) nameEl.appendChild(badge);
+                        }
+                        itemsWrap.appendChild(card);
+                    });
+                }
+                stripHead.appendChild(itemsWrap);
+
+                if (canExpand) {
+                    const rightBtn = document.createElement('button');
+                    rightBtn.type = 'button';
+                    rightBtn.className = 'best-now-strip-right best-now-strip-toggle';
+                    rightBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+                    rightBtn.innerHTML = `
+                        ${restCount > 0 ? `<span class="best-now-more">+${restCount}</span>` : ''}
+                        <span class="best-now-chevron">▾</span>
+                    `;
+                    rightBtn.onclick = toggleStripExpand;
+                    stripHead.appendChild(rightBtn);
+                }
 
                 strip.appendChild(stripHead);
-                strip.appendChild(stripBody);
+
+                if (canExpand) {
+                    const stripBody = document.createElement('div');
+                    stripBody.className = 'best-now-strip-body';
+                    renderHubSections(stripBody, 'strip_');
+                    strip.appendChild(stripBody);
+                }
+
                 container.prepend(strip);
             }
         } catch (e) { console.error("Assistant Hub Error", e); }
@@ -5542,6 +5631,7 @@ function clearSearch() {
         }
 
         window.isTopStripExpanded = false;
+        window.idleRotationSeed = Math.floor(Math.random() * 2147483647) + 1;
         if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
         currentSessionId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
         historyDepth = 0; 

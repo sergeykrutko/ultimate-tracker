@@ -3175,57 +3175,124 @@ body.best-now-scroll-lock {
     border-color: rgba(230, 179, 106, 0.28);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
 }
+.best-now-strip:has(.option-info.open) {
+    z-index: 60;
+}
 
 .best-now-strip-head {
     width: 100%;
-    min-height: 38px;
-    padding: 7px 12px;
-    background: transparent;
-    border: none;
+    height: 38px;
+    padding: 0 10px 0 11px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    box-sizing: border-box;
     cursor: pointer;
-    outline: none;
-    text-align: left;
-    color: var(--text-main);
     -webkit-tap-highlight-color: transparent;
 }
 
 .best-now-strip-icon {
+    border: none;
+    background: transparent;
+    padding: 2px 2px 2px 0;
     font-size: 14px;
     line-height: 1;
     flex-shrink: 0;
+    cursor: pointer;
 }
 
-.best-now-strip-preview {
+/* Легкий рядок клікабельних назв без внутрішніх рамок */
+.best-now-head-items {
     flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--text-main);
+    gap: 4px;
+    overflow: visible;
+}
+
+#app-container .best-now-head-items .option-btn {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 4px 4px 4px 5px !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 7px !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+}
+
+#app-container .best-now-head-items .option-btn.active {
+    background: var(--accent-light) !important;
+    padding: 3px 6px !important;
+}
+[data-theme="dark"] #app-container .best-now-head-items .option-btn.active {
+    background: rgba(163, 191, 168, 0.18) !important;
+}
+
+#app-container .best-now-head-items .option-clickable-area {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#app-container .best-now-head-items .option-btn .option-name {
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--text-main) !important;
+    line-height: 1.25;
+    margin: 0 !important;
+    padding-right: 20px !important;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    display: block;
 }
-.best-now-strip-preview > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
+
+#app-container .best-now-head-items .option-btn.active .option-name {
+    color: var(--accent) !important;
 }
+
+/* Тиха ⋮ без вертикальної лінії */
+#app-container .best-now-head-items .option-btn .unified-menu-btn {
+    border-left: none !important;
+    margin-right: -4px !important;
+    padding: 4px 3px !important;
+    font-size: 14px !important;
+    opacity: 0.42 !important;
+}
+#app-container .best-now-head-items .option-btn:hover .unified-menu-btn,
+#app-container .best-now-head-items .option-btn.active .unified-menu-btn,
+#app-container .best-now-head-items .option-btn:has(.option-info.open) .unified-menu-btn {
+    opacity: 0.9 !important;
+    color: var(--accent) !important;
+}
+
 .best-now-dot {
     color: #c97a2b;
     opacity: 0.75;
     flex-shrink: 0;
+    font-weight: 700;
+    margin: 0 1px;
+    user-select: none;
 }
 
 .best-now-strip-right {
+    border: none;
+    background: transparent;
+    padding: 4px 2px 4px 4px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
 }
 .best-now-more {
     font-size: 11px;
@@ -3248,6 +3315,39 @@ body.best-now-scroll-lock {
 }
 .best-now-strip.expanded .best-now-chevron {
     transform: rotate(180deg);
+}
+
+/* Спокійний стан до першого вибору (приглушений лише текст, попап ⋮ на 100% щільний) */
+.best-now-strip.is-idle {
+    border-color: var(--border);
+    box-shadow: none;
+    background: transparent;
+}
+.best-now-strip.is-idle.expanded {
+    background: var(--card-bg);
+}
+.best-now-strip.is-idle .best-now-strip-icon {
+    opacity: 0.6;
+}
+#app-container .best-now-strip.is-idle .best-now-head-items .option-btn:not(.active) .option-name {
+    color: var(--text-desc) !important;
+    font-weight: 600 !important;
+}
+.best-now-strip.is-idle .best-now-dot {
+    color: var(--text-desc);
+}
+.best-now-strip.is-idle .best-now-more {
+    background: var(--bg-color);
+    color: var(--text-desc);
+    border: 1px solid var(--border);
+}
+.best-now-empty-msg {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-desc);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .best-now-strip-body {
