@@ -141,64 +141,102 @@
 <div id="energy-pad-panel" class="energy-pad-panel" aria-hidden="true">
     <div id="energy-zones-list" class="energy-zones-list" role="listbox" aria-label="Body energy zones"></div>
 
-   <div class="energy-grid" role="group" aria-label="Vertical energy symbols">
-        <!-- Ряд 1 – Форма, опора і стиск -->
-        <button type="button" class="energy-key" data-energy-glyph="○">○</button>
-        <button type="button" class="energy-key" data-energy-glyph="●">●</button>
-        <button type="button" class="energy-key" data-energy-glyph="□">□</button>
-        <button type="button" class="energy-key" data-energy-glyph="■">■</button>
-        <button type="button" class="energy-key" data-energy-glyph="×">×</button>
+    <div class="energy-note-wrap">
+        <input
+            type="text"
+            id="energy-note-input"
+            class="energy-note-input"
+            placeholder="sound / note for chest..."
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+        >
+    </div>
 
-        <!-- Ряд 2 – Щільність і прохідність каналу -->
-        <button type="button" class="energy-key" data-energy-glyph="░">░</button>
-        <button type="button" class="energy-key" data-energy-glyph="▒">▒</button>
-        <button type="button" class="energy-key" data-energy-glyph="▓">▓</button>
-        <button type="button" class="energy-key" data-energy-glyph="│">│</button>
-        <button type="button" class="energy-key" data-energy-glyph="━">━</button>
+    <div class="energy-grid-groups" role="group" aria-label="Vertical energy symbols">
+        <!-- 1. vector -->
+        <div class="energy-glyph-group">
+            <div class="energy-glyph-label">vector</div>
+            <div class="energy-glyph-row">
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x2191;">&#x2191;&#xFE0E;</button>
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x2193;">&#x2193;&#xFE0E;</button>
+                </div>
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x2192;">&#x2192;&#xFE0E;</button>
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x2190;">&#x2190;&#xFE0E;</button>
+                </div>
+            </div>
+        </div>
 
-        <!-- Ряд 3 – Звучання і заряд -->
-        <button type="button" class="energy-key" data-energy-glyph="≈">≈</button>
-        <button type="button" class="energy-key" data-energy-glyph="◎">◎</button>
-        <button type="button" class="energy-key" data-energy-glyph="∴">∴</button>
-        <button type="button" class="energy-key" data-energy-glyph="↯">↯</button>
-        <button type="button" class="energy-key" data-energy-glyph="✹">&#x2739;&#xFE0E;</button>
+        <!-- 2. form · flow -->
+        <div class="energy-glyph-group">
+            <div class="energy-glyph-label">form · flow</div>
+            <div class="energy-glyph-row">
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-lg" data-energy-glyph="&#x2739;">&#x2739;&#xFE0E;</button>
+                    <button type="button" class="energy-key opt-xl" data-energy-glyph="&#x00D7;">&#x00D7;&#xFE0E;</button>
+                </div>
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-sm" data-energy-glyph="&#x2502;">&#x2502;</button>
+                    <button type="button" class="energy-key opt-sm" data-energy-glyph="&#x2501;">&#x2501;</button>
+                </div>
+            </div>
+        </div>
 
-        <!-- Ряд 4 – Температура, відгук і супротив -->
-        <button type="button" class="energy-key" data-energy-glyph="♨">&#x2668;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="❆">&#x2746;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="✦">✦</button>
-        <button type="button" class="energy-key" data-energy-glyph="♥">&#x2665;&#xFE0E;</button>
-        <button type="button" class="energy-key" data-energy-glyph="⊘">⊘</button>
+        <!-- 3. weight · sig -->
+        <div class="energy-glyph-group">
+            <div class="energy-glyph-label">weight · sig</div>
+            <div class="energy-glyph-row">
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-sm" data-energy-glyph="&#x2591;">&#x2591;</button>
+                    <button type="button" class="energy-key opt-sm" data-energy-glyph="&#x2593;">&#x2593;</button>
+                </div>
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-lg" data-energy-glyph="&#x2248;">&#x2248;</button>
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x21AF;">&#x21AF;</button>
+                </div>
+            </div>
+        </div>
 
-        <!-- Ряд 5 – Чисті вектори руху -->
-        <button type="button" class="energy-key" data-energy-glyph="↑">↑</button>
-        <button type="button" class="energy-key" data-energy-glyph="↓">↓</button>
-        <button type="button" class="energy-key" data-energy-glyph="←">←</button>
-        <button type="button" class="energy-key" data-energy-glyph="→">→</button>
-        <button type="button" class="energy-key" data-energy-glyph="↻">↻</button>
+        <!-- 4. temp · pulse -->
+        <div class="energy-glyph-group">
+            <div class="energy-glyph-label">temp · pulse</div>
+            <div class="energy-glyph-row">
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-xl" data-energy-glyph="&#x263C;">&#x263C;&#xFE0E;</button>
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x2746;">&#x2746;&#xFE0E;</button>
+                </div>
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x25CE;">&#x25CE;</button>
+                    <button type="button" class="energy-key opt-lg" data-energy-glyph="&#x21BB;">&#x21BB;</button>
+                </div>
+            </div>
+        </div>
 
-        <!-- Ряд 6 – Об’ємні вектори -->
-        <button type="button" class="energy-key" data-energy-glyph="△">△</button>
-        <button type="button" class="energy-key" data-energy-glyph="▽">▽</button>
-        <button type="button" class="energy-key" data-energy-glyph="▲">▲</button>
-        <button type="button" class="energy-key" data-energy-glyph="▼">▼</button>
-        <button type="button" class="energy-key" data-energy-glyph="┄">┄</button>
-
-        <!-- Ряд 7 – Об’ємні вектори -->
-        <button type="button" class="energy-key" data-energy-glyph="⌇">⌇</button>
-        <button type="button" class="energy-key" data-energy-glyph="﹏">﹏</button>
-        <button type="button" class="energy-key" data-energy-glyph="┆">┆</button>
-        <button type="button" class="energy-key" data-energy-glyph="⌖">⌖</button>
-        <button type="button" class="energy-key" data-energy-glyph="☇">☇</button>
-
-
+        <!-- 5. response -->
+        <div class="energy-glyph-group">
+            <div class="energy-glyph-label">response</div>
+            <div class="energy-glyph-row">
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-lg" data-energy-glyph="&#x002B;">+</button>
+                    <button type="button" class="energy-key opt-lg" data-energy-glyph="&#x2212;">&#x2212;</button>
+                </div>
+                <div class="energy-glyph-pair">
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x2713;">&#x2713;&#xFE0E;</button>
+                    <button type="button" class="energy-key opt-md" data-energy-glyph="&#x2298;">&#x2298;&#xFE0E;</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="energy-actions-row" role="group" aria-label="Energy pad controls">
-        <button type="button" class="energy-key energy-util-key" data-energy-action="space">␣</button>
-        <button type="button" class="energy-key energy-util-key" data-energy-action="backspace">⌫</button>
-        <button type="button" class="energy-key energy-util-key energy-clear-key" data-energy-action="clear-row">✕ row</button>
-        <button type="button" class="energy-key energy-util-key energy-clear-key" data-energy-action="clear-all">✕ all</button>
+        <button type="button" id="energy-focus-btn" class="energy-key energy-util-key energy-focus-key" data-energy-action="toggle-focus" aria-pressed="false" title="Фокус уваги (⌖)">&#x2316;</button>
+        <button type="button" class="energy-key energy-util-key" data-energy-action="next-zone" title="Наступна зона">&#x2193;&#xFE0E;</button>
+        <button type="button" class="energy-key energy-util-key" data-energy-action="backspace" title="Видалити останній гліф">&#x232B;&#xFE0E;</button>
+        <button type="button" class="energy-key energy-util-key energy-clear-key" data-energy-action="clear-row" title="Очистити активну зону">&#x00D7;&#xFE0E; row</button>
+        <button type="button" class="energy-key energy-util-key energy-clear-key" data-energy-action="clear-all" title="Очистити всі зони">&#x00D7;&#xFE0E; all</button>
     </div>
 </div>
 
@@ -258,7 +296,8 @@ let activeCloudPopupId = null;
 
 
 // =========================================================
-// ⚡︎ VERTICAL ENERGY GLYPH PAD (9 ТІЛЕСНО-ЕНЕРГЕТИЧНИХ РІВНІВ)
+// =========================================================
+// ⚡︎ VERTICAL ENERGY GLYPH PAD v2 (11 ЗОН + 5×4 + NOTE + ⌖)
 // =========================================================
 const ENERGY_ZONES = [
     'head',
@@ -274,30 +313,54 @@ const ENERGY_ZONES = [
     'feet'
 ];
 
-const ENERGY_EMOJI_PRONE = new Set(['✹', '♨', '❆', '♥']);
+const ENERGY_EMOJI_PRONE = new Set([
+    '\u2191', '\u2193', '\u2192', '\u2190',
+    '\u2739', '\u00D7', '\u263C', '\u2746',
+    '\u2713', '\u2298'
+]);
 
 function toMonochromeGlyph(ch) {
     const clean = String(ch || '').replace(/[\uFE0E\uFE0F]/g, '');
     return ENERGY_EMOJI_PRONE.has(clean) ? clean + '\uFE0E' : clean;
 }
 
+function createEmptyEnergyZone() {
+    return { glyphs: '', note: '', focus: false };
+}
+
 function createEmptyEnergyGlyphs() {
     const obj = {};
-    ENERGY_ZONES.forEach(z => { obj[z] = ''; });
+    ENERGY_ZONES.forEach(z => { obj[z] = createEmptyEnergyZone(); });
     return obj;
 }
 
-function loadEnergyGlyphs() {
+// Підтримує і новий об'єктний формат, і міграцію зі старих рядкових записів
+function normalizeEnergyGlyphs(raw) {
     const base = createEmptyEnergyGlyphs();
+    if (!raw || typeof raw !== 'object') return base;
+
+    ENERGY_ZONES.forEach(z => {
+        const val = raw[z];
+        if (typeof val === 'string') {
+            base[z] = { glyphs: val, note: '', focus: false };
+        } else if (val && typeof val === 'object') {
+            base[z] = {
+                glyphs: typeof val.glyphs === 'string' ? val.glyphs : '',
+                note: typeof val.note === 'string' ? val.note : '',
+                focus: Boolean(val.focus)
+            };
+        }
+    });
+    return base;
+}
+
+function loadEnergyGlyphs() {
     try {
         const saved = JSON.parse(localStorage.getItem('trackerEnergyGlyphs_v7') || '{}');
-        if (saved && typeof saved === 'object') {
-            ENERGY_ZONES.forEach(z => {
-                if (typeof saved[z] === 'string') base[z] = saved[z];
-            });
-        }
-    } catch (e) {}
-    return base;
+        return normalizeEnergyGlyphs(saved);
+    } catch (e) {
+        return createEmptyEnergyGlyphs();
+    }
 }
 
 let energyGlyphs = loadEnergyGlyphs();
@@ -305,40 +368,74 @@ let activeEnergyZone = 'chest';
 let energyPadDirty = false;
 
 function hasEnergyGlyphs() {
-    return ENERGY_ZONES.some(z => (energyGlyphs[z] || '').trim().length > 0);
-}
-
-function toMonochromeGlyph(ch) {
-    return ENERGY_EMOJI_PRONE.has(ch) ? ch + '\uFE0E' : ch;
+    return ENERGY_ZONES.some(z => {
+        const st = energyGlyphs[z];
+        if (!st) return false;
+        if (typeof st === 'string') return st.trim().length > 0;
+        return st.glyphs.length > 0 || st.note.trim().length > 0 || !!st.focus;
+    });
 }
 
 function removeLastMonoGlyph(str) {
     if (!str) return '';
-    const withoutSelector = str.replace(/[\uFE0E\uFE0F]+$/, '');
-    const chars = Array.from(withoutSelector);
-    chars.pop();
-    return chars.join('');
-}
-
-function visibleGlyphLength(str) {
-    return Array.from(String(str || '').replace(/[\uFE0E\uFE0F]/g, '')).length;
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+        const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+        const parts = Array.from(segmenter.segment(str), s => s.segment);
+        parts.pop();
+        return parts.join('');
+    }
+    const parts = Array.from(
+        str.matchAll(/(?:[\uD800-\uDBFF][\uDC00-\uDFFF]|[^\uFE0E\uFE0F])[\uFE0E\uFE0F]?/g),
+        m => m[0]
+    );
+    parts.pop();
+    return parts.join('');
 }
 
 function formatEnergyGlyphReport() {
-    const maxLabel = Math.max(...ENERGY_ZONES.map(z => z.length));
-    const labelWidth = maxLabel + 2;
+    return ENERGY_ZONES.map(zone => {
+        const st = energyGlyphs[zone] || createEmptyEnergyZone();
+        const prefix = zone.padEnd(11, ' ');
+        const glyphs = st.glyphs || '';
+        const note = (st.note || '').trim();
+        const quotedNote = note ? `"${note}"` : '';
+        const focus = !!st.focus;
 
-    const values = ENERGY_ZONES.map(zone => {
-        const raw = (energyGlyphs[zone] || '').trim();
-        return raw.length > 0 ? raw : '·';
-    });
+        if (!glyphs && !note) {
+            return focus ? `${prefix}\u2316` : `${prefix}  \u00B7`;
+        }
 
-    const maxValLen = Math.max(...values.map(visibleGlyphLength), 1);
+        const focusSlot = focus ? '\u2316 ' : '  ';
+        const content = (glyphs && quotedNote)
+            ? `${glyphs}  ${quotedNote}`
+            : (glyphs || quotedNote);
 
-    return ENERGY_ZONES.map((zone, idx) => {
-        const val = values[idx];
-        const padLeft = Math.floor((maxValLen - visibleGlyphLength(val)) / 2);
-        return zone.padEnd(labelWidth, ' ') + ' '.repeat(padLeft) + val;
+        return `${prefix}${focusSlot}${content}`;
+    }).join('\n');
+}
+
+function formatEnergyGlyphHtml() {
+    return ENERGY_ZONES.map(zone => {
+        const st = energyGlyphs[zone] || createEmptyEnergyZone();
+        const prefix = escapeEnergyHtml(zone.padEnd(11, ' '));
+        const glyphs = st.glyphs || '';
+        const note = (st.note || '').trim();
+        const focus = !!st.focus;
+
+        if (!glyphs && !note && !focus) {
+            return `<span class="re-row is-empty"><span class="re-zone">${prefix}</span><span class="re-focus">  </span><span class="re-dot">\u00B7</span></span>`;
+        }
+
+        const focusHtml = focus
+            ? `<span class="re-focus is-on">\u2316 </span>`
+            : `<span class="re-focus">  </span>`;
+
+        let bodyHtml = '';
+        if (glyphs) bodyHtml += `<span class="re-glyphs">${escapeEnergyHtml(glyphs)}</span>`;
+        if (glyphs && note) bodyHtml += '  ';
+        if (note) bodyHtml += `<span class="re-note">"${escapeEnergyHtml(note)}"</span>`;
+
+        return `<span class="re-row is-active"><span class="re-zone">${prefix}</span>${focusHtml}${bodyHtml}</span>`;
     }).join('\n');
 }
 
@@ -349,32 +446,80 @@ function escapeEnergyHtml(str) {
         .replace(/>/g, '&gt;');
 }
 
-function updateEnergyPadUI() {
+function updateEnergyPadUI(syncNoteField = true) {
     const listEl = document.getElementById('energy-zones-list');
     const toggleBtn = document.getElementById('energy-pad-toggle');
+    const focusBtn = document.getElementById('energy-focus-btn');
+    const noteInput = document.getElementById('energy-note-input');
     const hasAny = hasEnergyGlyphs();
+
+    if (!ENERGY_ZONES.includes(activeEnergyZone)) activeEnergyZone = 'chest';
+    const activeState = energyGlyphs[activeEnergyZone] || createEmptyEnergyZone();
 
     if (toggleBtn) {
         toggleBtn.classList.toggle('has-content', hasAny);
     }
+
+    if (focusBtn) {
+        focusBtn.classList.toggle('is-active', !!activeState.focus);
+        focusBtn.setAttribute('aria-pressed', activeState.focus ? 'true' : 'false');
+    }
+
+    if (noteInput) {
+        noteInput.placeholder = `sound / note for ${activeEnergyZone}...`;
+        if (syncNoteField && noteInput.value !== (activeState.note || '')) {
+            noteInput.value = activeState.note || '';
+        }
+    }
+
     if (!listEl) return;
 
     listEl.querySelectorAll('.energy-zone-row').forEach(row => {
         const zone = row.dataset.zone;
-        const val = energyGlyphs[zone] || '';
+        const st = energyGlyphs[zone] || createEmptyEnergyZone();
         const isActive = zone === activeEnergyZone;
-        const isEmpty = val.length === 0;
+        const cleanNote = (st.note || '').trim();
+        const isEmpty = !st.glyphs && !cleanNote && !st.focus;
 
         row.classList.toggle('active', isActive);
+        row.classList.toggle('has-focus', !!st.focus);
+        row.classList.toggle('is-empty', isEmpty);
         row.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+        const focusEl = row.querySelector('.energy-zone-focus');
+        if (focusEl) focusEl.textContent = st.focus ? '\u2316' : '';
 
         const valEl = row.querySelector('.energy-zone-value');
         if (valEl) {
-            valEl.textContent = isEmpty ? '·' : val;
-            valEl.classList.toggle('is-empty', isEmpty);
-            valEl.scrollLeft = valEl.scrollWidth;
+            if (st.glyphs) {
+                valEl.textContent = st.glyphs;
+                valEl.classList.remove('is-empty');
+            } else if (!cleanNote && !st.focus) {
+                valEl.textContent = '\u00B7';
+                valEl.classList.add('is-empty');
+            } else {
+                valEl.textContent = '';
+                valEl.classList.remove('is-empty');
+            }
         }
+
+        const noteEl = row.querySelector('.energy-zone-note');
+        if (noteEl) noteEl.textContent = cleanNote;
     });
+}
+
+function selectEnergyZone(zone) {
+    if (!ENERGY_ZONES.includes(zone)) return;
+    activeEnergyZone = zone;
+    const noteInput = document.getElementById('energy-note-input');
+    if (noteInput && document.activeElement === noteInput) {
+        noteInput.blur();
+    }
+    navigator.vibrate?.(6);
+    updateEnergyPadUI(true);
+
+    const activeRow = document.querySelector(`#energy-zones-list .energy-zone-row[data-zone="${zone}"]`);
+    if (activeRow) activeRow.scrollIntoView({ block: 'nearest' });
 }
 
 function closeEnergyPad(restoreFab = true) {
@@ -384,6 +529,10 @@ function closeEnergyPad(restoreFab = true) {
     const fab = document.getElementById('report-fab');
     const reportPanel = document.getElementById('report-panel');
     const glyphPanel = document.getElementById('glyph-pad-panel');
+    const bestNowSheet = document.getElementById('best-now-sheet');
+    const noteInput = document.getElementById('energy-note-input');
+
+    if (noteInput && document.activeElement === noteInput) noteInput.blur();
 
     if (panel) {
         panel.classList.remove('open');
@@ -401,7 +550,8 @@ function closeEnergyPad(restoreFab = true) {
     }
     const otherOpen =
         (reportPanel && reportPanel.classList.contains('open')) ||
-        (glyphPanel && glyphPanel.classList.contains('open'));
+        (glyphPanel && glyphPanel.classList.contains('open')) ||
+        (bestNowSheet && bestNowSheet.classList.contains('open'));
     if (restoreFab && fab && !otherOpen) {
         fab.classList.remove('hidden');
     }
@@ -424,6 +574,7 @@ function toggleEnergyPad(event) {
 
     if (isOpening) {
         if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
+        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
         const searchEl = document.getElementById('search-input');
         if (searchEl && document.activeElement === searchEl) searchEl.blur();
 
@@ -447,46 +598,58 @@ function toggleEnergyPad(event) {
             toggleBtn.classList.add('is-open');
             toggleBtn.setAttribute('aria-expanded', 'true');
         }
-        updateEnergyPadUI();
+        updateEnergyPadUI(true);
         navigator.vibrate?.(8);
     } else {
         closeEnergyPad(true);
     }
 }
 
-
-
 function applyEnergyGlyphInput(btn) {
     if (!btn) return;
     const glyph = btn.dataset.energyGlyph;
     const action = btn.dataset.energyAction;
     const zone = activeEnergyZone || 'chest';
+    if (!energyGlyphs[zone] || typeof energyGlyphs[zone] !== 'object') {
+        energyGlyphs[zone] = createEmptyEnergyZone();
+    }
+
+    const noteInput = document.getElementById('energy-note-input');
+    if (noteInput && document.activeElement === noteInput) noteInput.blur();
+
     let changed = false;
+    let syncNote = false;
 
     if (glyph !== undefined) {
-        energyGlyphs[zone] = (energyGlyphs[zone] || '') + toMonochromeGlyph(glyph);
+        energyGlyphs[zone].glyphs += toMonochromeGlyph(glyph);
         changed = true;
-    } else if (action === 'space') {
-        energyGlyphs[zone] = (energyGlyphs[zone] || '') + ' ';
+    } else if (action === 'toggle-focus') {
+        energyGlyphs[zone].focus = !energyGlyphs[zone].focus;
         changed = true;
+    } else if (action === 'next-zone') {
+        const idx = ENERGY_ZONES.indexOf(zone);
+        const nextZone = ENERGY_ZONES[(idx + 1) % ENERGY_ZONES.length];
+        selectEnergyZone(nextZone);
     } else if (action === 'backspace') {
-        if (energyGlyphs[zone]) {
-            energyGlyphs[zone] = removeLastMonoGlyph(energyGlyphs[zone]);
+        if (energyGlyphs[zone].glyphs) {
+            energyGlyphs[zone].glyphs = removeLastMonoGlyph(energyGlyphs[zone].glyphs);
             changed = true;
         }
     } else if (action === 'clear-row') {
-        if (energyGlyphs[zone]) {
-            energyGlyphs[zone] = '';
+        const st = energyGlyphs[zone];
+        if (st.glyphs || st.note || st.focus) {
+            energyGlyphs[zone] = createEmptyEnergyZone();
             changed = true;
+            syncNote = true;
         }
     } else if (action === 'clear-all') {
         if (hasEnergyGlyphs()) {
             energyGlyphs = createEmptyEnergyGlyphs();
             changed = true;
+            syncNote = true;
         }
     }
 
-    // Миттєвий тактильний відгук навіть при швидких повторних тапах
     btn.classList.remove('is-pressed');
     void btn.offsetWidth;
     btn.classList.add('is-pressed');
@@ -499,9 +662,8 @@ function applyEnergyGlyphInput(btn) {
         localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
         isEdited = true;
         energyPadDirty = true;
-        updateEnergyPadUI();
+        updateEnergyPadUI(syncNote);
         updateReport();
-
     }
 }
 
@@ -509,6 +671,7 @@ function initEnergyPad() {
     const panel = document.getElementById('energy-pad-panel');
     const backdrop = document.getElementById('energy-pad-backdrop');
     const listEl = document.getElementById('energy-zones-list');
+    const noteInput = document.getElementById('energy-note-input');
     if (!panel || !listEl || panel.dataset.bound === 'true') return;
     panel.dataset.bound = 'true';
 
@@ -519,19 +682,44 @@ function initEnergyPad() {
         row.className = 'energy-zone-row';
         row.dataset.zone = zone;
         row.setAttribute('role', 'option');
-        row.innerHTML = `<span class="energy-zone-label">${zone}</span><span class="energy-zone-value is-empty">·</span>`;
+        row.innerHTML =
+            `<span class="energy-zone-label">${zone}</span>` +
+            `<span class="energy-zone-focus"></span>` +
+            `<span class="energy-zone-value is-empty">·</span>` +
+            `<span class="energy-zone-note"></span>`;
+        row.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectEnergyZone(zone);
+        });
         listEl.appendChild(row);
     });
 
-    // Блокуємо спливання click, щоб не вмикався пошук по фону
-    panel.addEventListener('click', (e) => {
-        e.stopPropagation();
-    });
+    if (noteInput) {
+        noteInput.addEventListener('click', (e) => e.stopPropagation());
+        noteInput.addEventListener('input', (e) => {
+            const zone = activeEnergyZone || 'chest';
+            if (!energyGlyphs[zone] || typeof energyGlyphs[zone] !== 'object') {
+                energyGlyphs[zone] = createEmptyEnergyZone();
+            }
+            energyGlyphs[zone].note = e.target.value;
+            localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
+            isEdited = true;
+            energyPadDirty = true;
+            updateEnergyPadUI(false);
+            updateReport();
+        });
+        noteInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                noteInput.blur();
+            }
+        });
+    }
 
-    // Фікс iOS Safari: забороняємо прокрутку фону, коли палець рухається по панелі
+    panel.addEventListener('click', (e) => e.stopPropagation());
+
     panel.addEventListener('touchmove', (e) => {
-        const valEl = e.target.closest('.energy-zone-value');
-        if (valEl && valEl.scrollWidth > valEl.clientWidth) return;
+        if (e.target.closest('.energy-zones-list')) return;
         if (panel.scrollHeight <= panel.clientHeight) {
             e.preventDefault();
         }
@@ -546,17 +734,8 @@ function initEnergyPad() {
         });
     }
 
+    // Миттєве натискання клавіш без затримки на iOS (поле note не перехоплюється)
     panel.addEventListener('pointerdown', (e) => {
-        const zoneRow = e.target.closest('.energy-zone-row');
-        if (zoneRow) {
-            e.preventDefault();
-            e.stopPropagation();
-            activeEnergyZone = zoneRow.dataset.zone;
-            navigator.vibrate?.(6);
-            updateEnergyPadUI();
-            return;
-        }
-
         const keyBtn = e.target.closest('.energy-key');
         if (keyBtn) {
             e.preventDefault();
@@ -566,13 +745,7 @@ function initEnergyPad() {
     });
 
     panel.addEventListener('keydown', (e) => {
-        const zoneRow = e.target.closest('.energy-zone-row');
-        if (zoneRow && (e.key === 'Enter' || e.key === ' ')) {
-            e.preventDefault();
-            activeEnergyZone = zoneRow.dataset.zone;
-            updateEnergyPadUI();
-            return;
-        }
+        if (e.target.closest('#energy-note-input')) return;
         const keyBtn = e.target.closest('.energy-key');
         if (keyBtn && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault();
@@ -592,7 +765,7 @@ function initEnergyPad() {
         }
     });
 
-    updateEnergyPadUI();
+    updateEnergyPadUI(true);
 }
 
 
@@ -3104,10 +3277,12 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
             '■': ['pressure', 'tensions'],
             '●': ['pressure', 'knot'],
             '○': ['numb', 'vacuum'],
+            '░': ['fog', 'numb'],
             '▒': ['fog'],
             '▓': ['mud'],
             '↯': ['static', 'wire'],
             '✹': ['pressure', 'wire'],
+            '☼': ['hot'],
             '♨': ['hot'],
             '❆': ['cold'],
             '⊘': ['tensions']
@@ -3152,10 +3327,16 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
             // Підключаємо сигнали з вертикальної панелі ⚡︎ energy
             if (typeof hasEnergyGlyphs === 'function' && hasEnergyGlyphs()) {
                 ENERGY_ZONES.forEach(zone => {
-                    const rawVal = (energyGlyphs[zone] || '').trim();
-                    if (!rawVal) return;
+                    const st = energyGlyphs[zone];
+                    if (!st) return;
+                    const rawGlyphs = typeof st === 'string' ? st.trim() : (st.glyphs || '').trim();
+                    const hasNote = typeof st === 'object' && !!(st.note && st.note.trim());
+                    const hasFocus = typeof st === 'object' && !!st.focus;
+                    if (!rawGlyphs && !hasNote && !hasFocus) return;
+
                     addGlobalTrigger(zone);
-                    Array.from(rawVal.replace(/[\uFE0E\uFE0F]/g, '')).forEach(ch => {
+                    Array.from(rawGlyphs.replace(/[\uFE0E\uFE0F]/g, '')).forEach(ch => {
+                        addGlobalTrigger(`${zone} ${ch}`);
                         if (ENERGY_GLYPH_TO_TAGS[ch]) {
                             ENERGY_GLYPH_TO_TAGS[ch].forEach(addGlobalTrigger);
                         }
@@ -4994,11 +5175,11 @@ function updateReport() {
         }
 
         if (hasEnergyGlyphs()) {
-            const energyBlock = formatEnergyGlyphReport();
-            displayText += `<strong>energy</strong><pre class="report-energy-block">${escapeEnergyHtml(energyBlock)}</pre>`;
-            copyText += "```\nenergy\n" + energyBlock + "\n```\n";
-            totalCount++;
-        }
+    const energyBlock = formatEnergyGlyphReport();
+    displayText += `<strong>energy</strong><pre class="report-energy-block">${formatEnergyGlyphHtml()}</pre>`;
+    copyText += "```\nenergy\n" + energyBlock + "\n```\n";
+    totalCount++;
+}
 
         if (isAligned) {
             scalesResult.forEach(s => { 
@@ -5421,7 +5602,7 @@ function filterItems() {
                     <span>⚡︎ ENERGY</span>
                     <span class="my-state-energy-edit">змінити</span>
                 </div>
-                <pre class="report-energy-block">${escapeEnergyHtml(formatEnergyGlyphReport())}</pre>
+                <pre class="report-energy-block">${formatEnergyGlyphHtml()}</pre>
             `;
             const stripEl = document.getElementById('best-now-strip');
             if (stripEl && stripEl.parentNode === appContainer) {
@@ -5612,11 +5793,13 @@ function clearSearch() {
             if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
         }
 
-        // Очищаємо вертикальну панель ⚡︎ (усі 9 зон)
+
+        // Очищаємо вертикальну панель ⚡︎ (усі 11 зон)
         energyGlyphs = createEmptyEnergyGlyphs();
         activeEnergyZone = 'chest';
+        energyPadDirty = false;
         localStorage.removeItem('trackerEnergyGlyphs_v7');
-        updateEnergyPadUI();
+        updateEnergyPadUI(true);
         closeEnergyPad(true);
 
         if (typeof isMyStateMode !== 'undefined' && isMyStateMode) {
@@ -5675,21 +5858,15 @@ localStorage.setItem('trackerManualTime_v7', 'false');
 
         energyGlyphs = createEmptyEnergyGlyphs();
      if (selectedItems.energy_glyph_entry && selectedItems.energy_glyph_entry.zones) {
-         ENERGY_ZONES.forEach(z => {
-             if (typeof selectedItems.energy_glyph_entry.zones[z] === 'string') {
-                 energyGlyphs[z] = selectedItems.energy_glyph_entry.zones[z];
-             }
-         });
-         delete selectedItems.energy_glyph_entry;
-     } else if (backup.energyGlyphs && typeof backup.energyGlyphs === 'object') {
-         ENERGY_ZONES.forEach(z => {
-             if (typeof backup.energyGlyphs[z] === 'string') {
-                 energyGlyphs[z] = backup.energyGlyphs[z];
-             }
-         });
-     }
-     localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
-     updateEnergyPadUI();
+            energyGlyphs = normalizeEnergyGlyphs(selectedItems.energy_glyph_entry.zones);
+            delete selectedItems.energy_glyph_entry;
+        } else if (backup.energyGlyphs && typeof backup.energyGlyphs === 'object') {
+            energyGlyphs = normalizeEnergyGlyphs(backup.energyGlyphs);
+        } else {
+            energyGlyphs = createEmptyEnergyGlyphs();
+        }
+        localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
+        updateEnergyPadUI(true);
 
 
         localStorage.setItem('trackerGlyph_v7', glyphText);

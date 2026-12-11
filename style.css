@@ -2685,7 +2685,7 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 
 
 /* =========================================================
-   16. VERTICAL ENERGY GLYPH PAD (9 ТІЛЕСНО-ЕНЕРГЕТИЧНИХ РІВНІВ)
+   16. VERTICAL ENERGY GLYPH PAD (11 ЗОН + 5×4 + NOTE + ⌖)
    ========================================================= */
 
 /* Кнопка-перемикач ⚡︎ у верхній панелі */
@@ -2728,16 +2728,16 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     background: var(--accent);
 }
 
-/* Компактний bottom sheet поверх екрана */
 /* Панель на десктопі: компактний bottom sheet */
 .energy-pad-panel {
     position: fixed;
     bottom: max(12px, env(safe-area-inset-bottom));
     left: 50%;
     width: calc(100% - 20px);
-    max-width: 420px;
-    max-height: calc(100dvh - 76px);
+    max-width: 410px;
+    max-height: calc(100dvh - 48px);
     padding: 12px;
+    box-sizing: border-box;
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 18px;
@@ -2745,10 +2745,10 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     z-index: 106;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    overflow-y: auto;
+    gap: 9px;
+    overflow: hidden;
     overscroll-behavior: contain;
-    touch-action: none;
+    font-variant-emoji: text;
     transform: translate(-50%, 140%);
     opacity: 0;
     pointer-events: none;
@@ -2764,66 +2764,36 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     pointer-events: auto;
 }
 
-
-/* На телефоні: розгортається майже на весь простір під шапкою з акуратними полями */
-@media (max-width: 600px) {
-    .energy-pad-panel {
-        top: auto;
-        bottom: max(20px, env(safe-area-inset-bottom));
-        left: 50%;
-        right: auto;
-        width: calc(100% - 36px);
-        max-width: 390px;
-        max-height: calc(100dvh - 88px);
-        padding: 14px 12px 12px;
-        border-radius: 22px;
-        gap: 10px;
-        justify-content: flex-start;
-        transform: translate(-50%, 140%);
-    }
-    .energy-pad-panel.open {
-        transform: translate(-50%, 0);
-    }
-    .energy-zones-list {
-        flex: none;
-        gap: 1px;
-        padding: 6px;
-    }
-    .energy-zone-row {
-        min-height: 23px;
-        padding: 2px 6px;
-    }
-    .energy-key {
-        height: 40px;
-        min-height: 40px;
-        font-size: 19px;
-    }
-    .energy-util-key {
-        height: 38px;
-        min-height: 38px;
-        font-size: 13px;
-    }
-}
-
-/* Вертикальний контейнер 9 зон */
+/* Вертикальний контейнер 11 зон */
 .energy-zones-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
     padding: 4px;
     background: var(--bg-color);
     border: 1px solid var(--border);
     border-radius: 12px;
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scrollbar-width: none;
+}
+.energy-zones-list::-webkit-scrollbar {
+    display: none;
 }
 
 .energy-zone-row {
     width: 100%;
-    min-height: 24px;
-    padding: 2px 8px;
+    min-height: 22px;
+    padding: 2px 7px;
     margin: 0;
-    display: flex;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 9.2ch 16px auto minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: 4px;
     background: transparent;
     border: 1px solid transparent;
     border-radius: 7px;
@@ -2848,8 +2818,6 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 .energy-zone-label {
-    flex: 0 0 9.5ch;
-    width: 9.5ch;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 11.5px;
     font-weight: 600;
@@ -2857,53 +2825,139 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     line-height: 1.2;
     white-space: nowrap;
 }
+.energy-zone-row:not(.is-empty) .energy-zone-label {
+    color: var(--text-main);
+}
 .energy-zone-row.active .energy-zone-label {
     color: var(--accent);
     font-weight: 700;
 }
 
+.energy-zone-focus {
+    text-align: center;
+    font-family: 'SF Mono', ui-monospace, Menlo, monospace;
+    font-variant-emoji: text;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    color: #c97a2b;
+}
+[data-theme="dark"] .energy-zone-focus {
+    color: #d4b872;
+}
+
 .energy-zone-value {
-    flex: 1;
-    min-width: 0;
     font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
-    font-size: 15px;
+    font-variant-emoji: text;
+    font-size: 13.5px;
     font-weight: 600;
     line-height: 1.25;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     color: var(--text-main);
-    white-space: pre;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.energy-zone-value::-webkit-scrollbar {
-    display: none;
+    white-space: nowrap;
 }
 [data-theme="dark"] .energy-zone-value {
     color: #F0F4F1;
 }
 .energy-zone-value.is-empty {
     color: var(--text-desc);
-    opacity: 0.45;
+    opacity: 0.4;
 }
 
-/* Сітка 6×5 символів */
-.energy-grid {
+.energy-zone-note {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-desc);
+    opacity: 0.72;
+    padding-left: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Компактне поле для внутрішнього звуку / коментаря */
+.energy-note-wrap {
+    flex-shrink: 0;
+}
+.energy-note-input {
+    width: 100%;
+    height: 33px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+[data-theme="dark"] .energy-note-input {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.09);
+}
+.energy-note-input::placeholder {
+    color: var(--text-desc);
+    opacity: 0.5;
+}
+.energy-note-input:focus {
+    border-color: var(--accent);
+    background: var(--card-bg);
+}
+
+/* 20-символьна сітка полярностей (5×4) із мікропідписами */
+.energy-grid-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+}
+.energy-glyph-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.energy-glyph-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.55px;
+    color: var(--text-desc);
+    opacity: 0.44;
+    padding-left: 3px;
+    line-height: 1.1;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Більший візуальний відступ між 2-ю та 3-ю колонкою для розділення пар */
+.energy-glyph-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+.energy-glyph-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+
+/* Службовий ряд під сіткою (5 кнопок) */
+.energy-actions-row {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 5px;
-}
-
-/* Нижній службовий ряд із 4 кнопок */
-.energy-actions-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    flex-shrink: 0;
 }
 
 /* Тактильні монохромні клавіші */
 .energy-key {
-    height: 44px;
-    min-height: 44px;
+    height: 36px;
+    min-height: 36px;
     padding: 0;
     margin: 0;
     display: flex;
@@ -2912,9 +2966,9 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     background: var(--bg-color);
     border: 1px solid var(--border);
     border-radius: 10px;
-    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
+    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', sans-serif;
     font-variant-emoji: text;
-    font-size: 19px;
+    font-size: 17px;
     font-weight: 600;
     line-height: 1;
     color: var(--text-main);
@@ -2927,24 +2981,23 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.08s ease, background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
 }
-@media (max-width: 420px) {
-    .energy-key {
-        height: 42px;
-        min-height: 42px;
-        font-size: 18px;
-    }
-}
 [data-theme="dark"] .energy-key {
     background: rgba(255, 255, 255, 0.055);
     border-color: rgba(255, 255, 255, 0.1);
     color: #EEF2EF;
 }
 
+/* Оптичне вирівнювання розмірів гліфів */
+.energy-key.opt-sm { font-size: 15px; }
+.energy-key.opt-md { font-size: 16.5px; }
+.energy-key.opt-lg { font-size: 18.5px; }
+.energy-key.opt-xl { font-size: 20.5px; }
+
 /* Службові кнопки */
 .energy-util-key {
-    height: 42px;
-    min-height: 42px;
-    font-size: 13px;
+    height: 36px;
+    min-height: 36px;
+    font-size: 15px;
     font-weight: 700;
     background: rgba(72, 94, 80, 0.055);
     border-color: rgba(72, 94, 80, 0.14);
@@ -2954,6 +3007,23 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     background: rgba(163, 191, 168, 0.08);
     border-color: rgba(163, 191, 168, 0.18);
     color: var(--accent);
+}
+.energy-clear-key {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+/* Підсвітка кнопки головного фокусу ⌖, коли у вибраній зоні focus === true */
+.energy-focus-key.is-active {
+    background: rgba(201, 122, 43, 0.16);
+    border-color: rgba(201, 122, 43, 0.55);
+    color: #b86c20;
+}
+[data-theme="dark"] .energy-focus-key.is-active {
+    background: rgba(212, 184, 114, 0.2);
+    border-color: rgba(212, 184, 114, 0.58);
+    color: #d4b872;
 }
 
 /* Миттєвий візуальний відгук при натисканні */
@@ -2984,7 +3054,38 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     color: #ff8a80;
 }
 
-/* Відображення вертикального блоку всередині вікна звіту */
+/* На телефоні: акуратна посадка без зсуву та збереження оптичних розмірів */
+@media (max-width: 600px) {
+    .energy-pad-panel {
+        bottom: max(16px, env(safe-area-inset-bottom));
+        width: calc(100% - 28px);
+        max-width: 390px;
+        max-height: calc(100dvh - 64px);
+        padding: 11px 11px 10px;
+        border-radius: 22px;
+        gap: 8px;
+    }
+    .energy-zones-list {
+        padding: 4px 5px;
+    }
+    .energy-zone-row {
+        min-height: 21px;
+        padding: 1.5px 6px;
+    }
+    .energy-note-input {
+        height: 32px;
+    }
+    .energy-key {
+        height: 35px;
+        min-height: 35px;
+    }
+    .energy-util-key {
+        height: 35px;
+        min-height: 35px;
+    }
+}
+
+/* Відображення вертикального блоку всередині вікна звіту та My State */
 .report-energy-block {
     margin: 2px 0 4px;
     padding: 6px 8px;
@@ -2997,9 +3098,39 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     font-weight: 400;
     line-height: 1.28;
     letter-spacing: 0;
+    text-align: left;
     color: var(--text-main);
     white-space: pre;
     overflow-x: auto;
+}
+
+/* Колірна ієрархія та рівна колонка після ⌖ у звіті й My State */
+.report-energy-block .re-row.is-empty {
+    opacity: 0.36;
+}
+.report-energy-block .re-row.is-active .re-zone {
+    color: var(--text-desc);
+    font-weight: 600;
+}
+.report-energy-block .re-focus {
+    display: inline-block;
+    width: 2ch;
+    white-space: pre;
+}
+.report-energy-block .re-focus.is-on {
+    color: #c97a2b;
+    font-weight: 700;
+}
+[data-theme="dark"] .report-energy-block .re-focus.is-on {
+    color: #d4b872;
+}
+.report-energy-block .re-glyphs {
+    color: var(--text-main);
+    font-weight: 600;
+}
+.report-energy-block .re-note {
+    color: var(--text-desc);
+    font-style: italic;
 }
 
 /* Блокування прокрутки сторінки на десктопі та мобільних */
