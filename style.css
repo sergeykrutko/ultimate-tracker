@@ -3752,3 +3752,42 @@ body.best-now-scroll-lock {
     border-radius: 10px;
     cursor: pointer;
 }
+
+
+
+
+
+/* Компактна кнопка ? на шкалах замість ⋮ */
+.scale-help-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    color: var(--text-desc);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    opacity: 0.65;
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.scale-help-btn.has-note {
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: 0.95;
+}
+
+/* Жорстка фіксація попапа шкали в межах картки */
+.global-scale-header .scale-info-block {
+    width: min(280px, 100%) !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    left: auto !important;
+    right: 0 !important;
+    transform: none;
+}
