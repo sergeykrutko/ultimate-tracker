@@ -3841,6 +3841,28 @@ body.best-now-scroll-lock {
     padding: 5px 9px;
 }
 
+.fab-action-btn .ui-icon {
+    transition: transform 0.16s ease, color 0.16s ease;
+}
+.fab-action-btn.is-cloud-saved {
+    color: #4f9d69;
+}
+[data-theme="dark"] .fab-action-btn.is-cloud-saved {
+    color: #7cc490;
+}
+.fab-action-btn.is-cloud-saved .ui-icon {
+    transform: scale(1.22);
+    stroke-width: 2.4;
+}
+
+.fab-action-btn.is-cloud-saved {
+    color: #4f9d69 !important;
+    opacity: 1 !important;
+}
+[data-theme="dark"] .fab-action-btn.is-cloud-saved {
+    color: #7cc490 !important;
+}
+
 .best-now-strip-icon,
 .fab-assist-star {
     color: #b86c20;

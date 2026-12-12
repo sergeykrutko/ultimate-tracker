@@ -6305,7 +6305,7 @@ function prepareRawDataForCloud() {
             document.body.appendChild(toast);
         }
 
-        toast.innerHTML = `<span>${labelText}</span><button type="button" class="quick-undo-btn">↩️ Доповнити</button>`;
+        toast.innerHTML = `<span>${labelText}</span><button type="button" class="quick-undo-btn">↺ Доповнити</button>`;
         toast.querySelector('.quick-undo-btn').onclick = (e) => {
             e.stopPropagation();
             clearTimeout(quickUndoTimer);
@@ -6316,91 +6316,91 @@ function prepareRawDataForCloud() {
 
         clearTimeout(quickUndoTimer);
         requestAnimationFrame(() => toast.classList.add('visible'));
-        quickUndoTimer = setTimeout(() => toast.classList.remove('visible'), 4000);
+        quickUndoTimer = setTimeout(() => toast.classList.remove('visible'), 7000);
     }
 
     function sendToCloud(event) {
-        if (event) event.stopPropagation();
+    if (event) event.stopPropagation();
 
-        const btn = event ? event.currentTarget : null;
-        if (!btn) return;
+    const btn = event ? event.currentTarget : null;
+    if (!btn || btn.disabled) return;
 
-        const hasGlyphVal = typeof glyphText === 'string' && glyphText.trim().length > 0;
-        if (Object.keys(selectedItems).length === 0 && !hasGlyphVal && !hasEnergyGlyphs()) {
-            alert("Звіт порожній. Спочатку обери стани або додай символи!");
-            return;
-        }
-
-        if (typeof haptic === 'function') haptic();
-
-        if (!isTimeManuallySet) {
-            syncAutoTime();
-            updateReport();
-      }
-
-        const reportEl = document.getElementById('report');
-        const reportText = reportEl.dataset.copyText || "";
-        const rawData = prepareRawDataForCloud();
-        const sentSessionId = currentSessionId;
-        const sentLogTime = getFullLogDateTimeForSheets();
-
-        const isMini = btn.classList.contains('send-cloud-btn-mini');
-        const origText = btn.innerHTML;
-
-        btn.innerHTML = "⏳";
-        btn.disabled = true;
-
-        const formData = new FormData();
-        formData.append('report', reportText);
-        formData.append('rawData', rawData);
-        formData.append('sessionId', sentSessionId);
-        formData.append('logTime', sentLogTime);
-
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            body: formData
-        })
-        .then(res => res.text())
-        .then(text => {
-            if (text.startsWith("Error")) { throw new Error(text); }
-
-            btn.innerHTML = "✅";
-            btn.style.backgroundColor = isMini ? "transparent" : "#34c759";
-            btn.style.color = isMini ? "#34c759" : "white";
-            if (!isMini) btn.style.borderColor = "#34c759";
-
-            isEdited = true; // Гарантуємо збереження сесії в історію для ↩️
-            clearData();
-            showQuickUndoToast("✓ Збережено в Таблицю");
-            syncStatsBackground(); // Тихо оновлюємо цифри на кнопках
-
-            setTimeout(() => {
-                btn.innerHTML = origText;
-                btn.style.backgroundColor = "";
-                btn.style.color = "";
-                btn.style.borderColor = "";
-                btn.disabled = false;
-            }, 2000);
-        })
-        .catch(() => {
-            saveToOfflineQueue({ report: reportText, rawData: rawData, sessionId: sentSessionId, logTime: sentLogTime });
-
-            btn.innerHTML = isMini ? "☁️" : "☁️ В черзі";
-            btn.style.backgroundColor = isMini ? "transparent" : "#d48a49";
-            btn.style.color = isMini ? "#d48a49" : "white";
-
-            isEdited = true;
-            clearData();
-            showQuickUndoToast("☁️ В офлайн-черзі");
-
-            setTimeout(() => {
-                btn.innerHTML = origText;
-                btn.style.backgroundColor = "";
-                btn.style.color = "";
-                btn.disabled = false;
-            }, 2000);
-        });
+    const hasGlyphVal = typeof glyphText === 'string' && glyphText.trim().length > 0;
+    if (Object.keys(selectedItems).length === 0 && !hasGlyphVal && !hasEnergyGlyphs()) {
+        alert("Звіт порожній. Спочатку обери стани або додай символи!");
+        return;
     }
+
+    if (typeof haptic === 'function') haptic();
+
+    if (!isTimeManuallySet) {
+        syncAutoTime();
+        updateReport();
+    }
+
+    const reportEl = document.getElementById('report');
+    const reportText = reportEl.dataset.copyText || "";
+    const rawData = prepareRawDataForCloud();
+    const sentSessionId = currentSessionId;
+    const sentLogTime = getFullLogDateTimeForSheets();
+
+    const isMini = btn.classList.contains('send-cloud-btn-mini');
+    const origText = btn.innerHTML;
+
+    const formData = new FormData();
+    formData.append('report', reportText);
+    formData.append('rawData', rawData);
+    formData.append('sessionId', sentSessionId);
+    formData.append('logTime', sentLogTime);
+
+    // 1. Миттєве підтвердження в інтерфейсі (Optimistic UI)
+    btn.disabled = true;
+    if (isMini) {
+        btn.classList.add('is-cloud-saved');
+    } else {
+        btn.innerHTML = "✓ Збережено";
+        btn.style.backgroundColor = "#34c759";
+        btn.style.color = "white";
+        btn.style.borderColor = "#34c759";
+    }
+
+    isEdited = true; // Гарантуємо збереження сесії в історію для ↩️
+    clearData();
+    showQuickUndoToast("✓ Збережено в Таблицю");
+
+    setTimeout(() => {
+        if (isMini) {
+            btn.classList.remove('is-cloud-saved');
+        } else {
+            btn.innerHTML = origText;
+            btn.style.backgroundColor = "";
+            btn.style.color = "";
+            btn.style.borderColor = "";
+        }
+        btn.disabled = false;
+    }, 1000);
+
+    // 2. Тиха відправка у фоні
+    fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: formData,
+        keepalive: true
+    })
+    .then(res => res.text())
+    .then(text => {
+        if (text.startsWith("Error")) throw new Error(text);
+        syncStatsBackground(); // Тихо оновлюємо цифри на кнопках
+    })
+    .catch(() => {
+        saveToOfflineQueue({
+            report: reportText,
+            rawData: rawData,
+            sessionId: sentSessionId,
+            logTime: sentLogTime
+        });
+        showQuickUndoToast("☁️ В офлайн-черзі");
+    });
+}
 
     function copyAndSendToCloud(event) {
         if (event) event.stopPropagation();
