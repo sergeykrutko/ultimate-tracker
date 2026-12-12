@@ -1,8 +1,4 @@
-> Welcome to **Ultimate Tracker**
-
-# Inner Climate 🌤️ 
-
-### AWRS [delta]
+# AWRS [delta]
 
 - \+5 — 🌊 Presence
 - \+4 — 🌐 Panoramic
@@ -15,6 +11,22 @@
 - \-3 — ⚡ Reactivity
 - \-4 — 🧩 Fragmentation
 - \-5 — 😶‍🌫️ Dissociation
+
+\- - - - -
+
+# MIBO [delta]
+
+{{mind ▼ <-> ▲ body}}
+
+- \+3 – ▲▲▲
+- \+2 – ▲▲·
+- \+1 – ▲··
+- 0 – ▼▲
+- \-1 – ··▼
+- \-2 – ·▼▼
+- \-3 – ▼▼▼
+
+# Inner Climate
 
 ### ARSL [delta]
 
@@ -63,18 +75,6 @@
 - \-2 – ⛓️ Constrained
 - \-3 – 🌊 Powerless
 
-### MIBO [delta]
-
-{{mind ▼ <-> ▲ body}}
-
-- \+3 – ▲▲▲
-- \+2 – ▲▲·
-- \+1 – ▲··
-- 0 – ▼▲
-- \-1 – ··▼
-- \-2 – ·▼▼
-- \-3 – ▼▼▼
-
 ### INTN [delta]
 
 {{perception: threat bias ↔ clear signal}}
@@ -92,8 +92,8 @@
 {{subjective units of disturbance}}
 
 - 10 — 🚨 Unbearable peak
-- 9 — Critical distress
-- 8 — Acute distress *(TIPP threshold)*
+- 9 — ‼️Critical distress
+- 8 — ❗️Acute distress *(TIPP threshold)*
 - 7 — High distress
 - 6 — Moderate-high
 - 5 — ⚠️ Medium discomfort
@@ -141,6 +141,7 @@
 - drop-to-belly – на видиху подумки опусти точку, звідки ти сприймаєш світ, із простору за очима вниз – у центр живота й таз [awrs -3:+3] [mibo -3:0] [routine, rumination, tinkering, compulsive-research, study, indecision-doubt, self-attack, Anxiety]
 - inner-body – переведи увагу всередину долонь, грудей і живота, ловлячи тонку живість, тепло чи пульсацію [awrs -1:+4] [suds 0:5] [routine, solo, rest, wire, ice]
 - micro-release ⭑ – за 5 секунд по черзі відпусти 5 точок: відклей язик від піднебіння, розтисни щелепу, пом’якши погляд, опусти плечі й живіт [awrs -3:+2] [arsl 2:5] [routine, night-wake-up, restless, Anxiety, Irritation, wire, pressure, jaw, shoulders, hurry-up!, Stress, face, colleagues, filming] [Embarrassment]
+- stop-check – на 3 секунди завмри в точній поточній позі й поміть, які м’язи зараз напружені зайво для цієї дії – відпусти лише надлишок, зберігши сам рух [awrs -2:+3] [arsl 1:4] [routine, rush, hurry-up!, driving, walk, filming, teaching, tinkering, shoulders, jaw, neck, wire, pressure]
 - open-space – переведи фокус із самих предметів і думок на порожній простір між ними та паузи тиші [awrs +1:+5] [suds 0:4] [routine, nature, solo, rest]
 - slow-tempo – на 30 секунд свідомо сповільни фізичний рух (крок, жест, наливання води, підйом сходами) на 15–20% [awrs -2:+2] [arsl 2:5] [routine, rush, hurry-up!, frenzy-doing, walk, driving]
 
@@ -156,11 +157,100 @@
 - relational-field – відчувай власну опору в тілі й дивись на людину навпроти як на живу присутність – таку саму, як ти, наповнену життєвою енергією, відпускаючи упередження та проєкції [awrs -1:+4] [suds 0:6] [warm-contact, peer-work, conflict, teaching, practice, hostility-biased, relationship, colleagues, fear-of-rejection, fawning, get-mute, Alienation]
 - symbol-anchor – на 1–2 вдихи пригадай свій знайомий внутрішній символ цілісності в центрі тіла без розкручування сюжету [awrs 0:+4] [intn 0:+3] [routine, solo, creativity, spontaneous-images]
 - threshold-pause ⭑ – зроби 2-секундну мікропаузу на порозі – перед дверима, розблокуванням екрана чи між видихом і вдихом [awrs -2:+3] [arsl 1:4] [routine, hurry-up!, doom-scrolling, tinkering, FOMO, rush]
+- three-centers – із позиції спостерігача за 10–15 секунд по черзі ввімкни три центри дією: 1) тіло – відчуй вагу в опорі й на видиху скинь зайву напругу в плечах чи животі; 2) емоція – перенеси увагу в груди й відміть чесний відгук (тягне, відштовхує чи рівно); 3) інтелект – назви однією короткою фразою (3–6 слів), що саме зараз відбувається і де твій фокус. Утримай усі три точки разом на 2–3 секунди [awrs 0:+5] [suds 0:5] [routine, filming, teaching, warm-contact, peer-work, nature, creativity, walk, Happy-Child]
 - warm-presence – переведи увагу в центр грудей, зроби м’який видих і виклич тихе тепло (як до близької людини чи собаки), лишивши його фоном [awrs 0:+5] [suds 0:5] [routine, warm-contact, solo, rest, Loneliness, Uneasiness, Vulnerability] [Foreboding-Joy]
 
 
 
 *comment: ♥ (Great / Shift) ||* ⏸ *(Pause – зробив у зупинці) || ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
+
+\- - - - -
+
+# factors [mods: pre, in, post]
+
+### TASKS & EVENTS
+
+- 📍 routine – {{фоновий замір / звичайний потік дня}}
+- ⚙️ systems – {{запланована організація систем і справ}}
+- 🎥 filming – {{знімальний день / кіновиробництво}}
+- 🎓 teaching – {{викладання / студенти / консультації}}
+- 📚 study – {{навчання, дослідження, переклад}}
+- 🛋️ therapy – {{власна терапія / аналіз}}
+- 🕵️‍♂️ practice – {{приватна психологічна практика}}
+- 🎨 creativity – {{творчість / хобі}}
+- ⏳ deadline – {{дедлайн / зовнішній тиск}}
+- 🏃‍♂️ rush – {{запізнення / поспіх}}
+- 💸 finances – {{фінанси / покупки}}
+- 🚙 driving – {{авто / керування}}
+- 🙄 waiting – {{очікування / залежність від інших}}
+- 🚨 force-majeure – {{раптовий форс-мажор}}
+- 🚀 air-attack – {{повітряна тривога / обстріл}}
+- 📰 heavy-news – {{важкі новини / зовнішній інфошум}}
+- ❔ unknown – {{контекст неясний}}
+
+### BODY & RECOVERY
+
+- 💤 sleep – {{якість сну / недосип / ранній чи пізній підйом}}
+- 🔋 rest – {{свідома пауза / відновлення}}
+- 🚿 shower – {{душ / ванна}}
+- 🤒 illness – {{хвороба / фізичний біль}}
+- 🚶‍♂️ walk – {{прогулянка / вигул собаки}}
+- 🏋️‍♂️ gym – {{зал / силове тренування}}
+- 🏊‍♂️ pool – {{басейн / плавання}}
+- 🌳 nature – {{природа / сенсорний детокс}}
+- 🍌 sex – {{секс як подія / фізіологічний контакт}}
+
+### INTERNAL TRIGGERS
+
+- ⚡ emotional-lag – {{відкладений удар: спочатку тілесний спазм і раціоналізація, згодом усвідомлення гніву чи страху}}
+- 🎞️ flashback – {{раптове повернення болісного спогаду}}
+- 🦖 primal-alarm – {{рептильний переляк: різка шокуюча картина небезпеки в уяві, миттєвий панцир}}
+- ☠️ death-reminder – {{зіткнення з нагадуванням про смерть чи тлінність}}
+- 💃 visual-trigger – {{сильний візуальний тригер привабливості, що запускає потяг чи фантазії}}
+- 😴 dream – {{наснився яскравий або навантажений сон}}
+- 🔮 spontaneous-images – {{нейтральні, мрійливі асоціативні образи в розслабленому стані}}
+
+### INTAKE & MEDIA
+
+- 💧 water – {{вода}}
+- 🟢 food-green – {{їжа зеленої зони / легка здорова}}
+- 🟡 food-yellow – {{їжа жовтої зони}}
+- 🔴 food-red – {{їжа червоної зони / важка чи тригерна}}
+- 🍽️ food
+- 🍽️ eating-out – {{ресторан / кафе}}
+- ☕️ caffeine – {{кофеїн}}
+- 🍬 sugar – {{цукор / солодке}}
+- 💊 meds – {{ліки / БАДи}}
+- 📺 media – {{кіно / серіали}}
+- 📖 reading – {{книга / стаття}}
+- 🤖 ai-chat – {{робота чи рефлексія в чаті з ШІ}}
+
+### SOCIAL DYNAMICS
+
+**Interaction:**
+
+- 🫂 warm-contact – {{теплий, підтримуючий контакт}}
+- 👥 peer-work – {{рівні партнерські чи робочі відносини}}
+- ⚔️ conflict – {{відкритий конфлікт / напруга}}
+- 🧛‍♂️ toxic-vibe – {{токсичний фон від інших}}
+- 💔 rejection – {{факт відкидання / різкого нерозуміння}}
+- 🏝 solo – {{фізично наодинці}}
+
+**People:**
+
+- Ira
+- Chech
+- colleagues
+- friends
+- parents
+- students
+- psycho-group
+- strangers
+- neighbors
+
+
+
+*comment: **before**: pre ◷, **during**: in ▶, **after**: post ✓*
 
 \- - - - -
 
@@ -427,94 +517,6 @@
 
 \- - - - -
 
-# factors [mods: pre, in, post]
-
-### TASKS & EVENTS
-
-- 📍 routine – {{фоновий замір / звичайний потік дня}}
-- ⚙️ systems – {{запланована організація систем і справ}}
-- 🎥 filming – {{знімальний день / кіновиробництво}}
-- 🎓 teaching – {{викладання / студенти / консультації}}
-- 📚 study – {{навчання, дослідження, переклад}}
-- 🛋️ therapy – {{власна терапія / аналіз}}
-- 🕵️‍♂️ practice – {{приватна психологічна практика}}
-- 🎨 creativity – {{творчість / хобі}}
-- ⏳ deadline – {{дедлайн / зовнішній тиск}}
-- 🏃‍♂️ rush – {{запізнення / поспіх}}
-- 💸 finances – {{фінанси / покупки}}
-- 🚙 driving – {{авто / керування}}
-- 🙄 waiting – {{очікування / залежність від інших}}
-- 🚨 force-majeure – {{раптовий форс-мажор}}
-- 🚀 air-attack – {{повітряна тривога / обстріл}}
-- 📰 heavy-news – {{важкі новини / зовнішній інфошум}}
-- ❔ unknown – {{контекст неясний}}
-
-### BODY & RECOVERY
-
-- 💤 sleep – {{якість сну / недосип / ранній чи пізній підйом}}
-- 🔋 rest – {{свідома пауза / відновлення}}
-- 🚿 shower – {{душ / ванна}}
-- 🤒 illness – {{хвороба / фізичний біль}}
-- 🚶‍♂️ walk – {{прогулянка / вигул собаки}}
-- 🏋️‍♂️ gym – {{зал / силове тренування}}
-- 🏊‍♂️ pool – {{басейн / плавання}}
-- 🌳 nature – {{природа / сенсорний детокс}}
-- 🍌 sex – {{секс як подія / фізіологічний контакт}}
-
-### INTERNAL TRIGGERS
-
-- ⚡ emotional-lag – {{відкладений удар: спочатку тілесний спазм і раціоналізація, згодом усвідомлення гніву чи страху}}
-- 🎞️ flashback – {{раптове повернення болісного спогаду}}
-- 🦖 primal-alarm – {{рептильний переляк: різка шокуюча картина небезпеки в уяві, миттєвий панцир}}
-- ☠️ death-reminder – {{зіткнення з нагадуванням про смерть чи тлінність}}
-- 💃 visual-trigger – {{сильний візуальний тригер привабливості, що запускає потяг чи фантазії}}
-- 😴 dream – {{наснився яскравий або навантажений сон}}
-- 🔮 spontaneous-images – {{нейтральні, мрійливі асоціативні образи в розслабленому стані}}
-
-### INTAKE & MEDIA
-
-- 💧 water – {{вода}}
-- 🟢 food-green – {{їжа зеленої зони / легка здорова}}
-- 🟡 food-yellow – {{їжа жовтої зони}}
-- 🔴 food-red – {{їжа червоної зони / важка чи тригерна}}
-- 🍽️ food
-- 🍽️ eating-out – {{ресторан / кафе}}
-- ☕️ caffeine – {{кофеїн}}
-- 🍬 sugar – {{цукор / солодке}}
-- 💊 meds – {{ліки / БАДи}}
-- 📺 media – {{кіно / серіали}}
-- 📖 reading – {{книга / стаття}}
-- 🤖 ai-chat – {{робота чи рефлексія в чаті з ШІ}}
-
-### SOCIAL DYNAMICS
-
-**Interaction:**
-
-- 🫂 warm-contact – {{теплий, підтримуючий контакт}}
-- 👥 peer-work – {{рівні партнерські чи робочі відносини}}
-- ⚔️ conflict – {{відкритий конфлікт / напруга}}
-- 🧛‍♂️ toxic-vibe – {{токсичний фон від інших}}
-- 💔 rejection – {{факт відкидання / різкого нерозуміння}}
-- 🏝 solo – {{фізично наодинці}}
-
-**People:**
-
-- Ira
-- Chech
-- colleagues
-- friends
-- parents
-- students
-- psycho-group
-- strangers
-- neighbors
-
-
-
-*comment: **before**: pre ◷, **during**: in ▶, **after**: post ✓*
-
-\- - - - -
-
 # thoughts
 
 ### Distortions & Filters
@@ -644,6 +646,7 @@
 - **sublimation** – {{перенаправлення заряду в творчість чи реальну справу}}
 - **humor** – {{здорове зняття напруги без знецінення}}
 - **conscious-pause** – {{свідоме відкладення емоції до доречного моменту}}
+- **mentalizing** – external-considering (Зовнішнє врахування) {{тверезе врахування реального стану, контексту й обмежень іншого, щоб зменшити тертя в контакті без догоджання, здачі кордонів і очікування вдячності}} – 
 
 
 
@@ -777,6 +780,7 @@
 - **90-Sec-Test ⭑⭑** – Помітив гострий імпульс щось негайно зробити (написати, з’їсти, купити, зірватися)? Постав таймер на 90 секунд і побудь із хвилею в тілі без дії. {{Фізіологічний пік адреналіну спадає за півтори хвилини, відділяючи сліпий потяг від свідомої потреби.}} [arsl 3:5] [awrs -3:0] [acting-out, hurry-up!, sugar/junk, doom-scrolling, frenzy-doing] [Impulsive-one**] [Escapist*] [FOMO*, sleep-procrastination*, fear-of-call*] [Adrenaline-Seeker**] [runaway-urge**, visual-trigger*]
 - **Choose-vs-Must ⭑⭑⭑** – Заміни жорстке «я повинен / треба» на «я обираю це зробити, тому що…». Якщо реальної вигоди немає – чесно відмовся. {{Перемикає з режиму примусу на автономію, знімаючи внутрішній опір і прокрастинацію.}} [awrs -2:+2] [flow -3:-1] [suds 0:6] [should, try-harder, postpone, i-must-please] [High-Achiever*] [Stubborn-one*] [Pressured, Trapped, avoidance, Passive-one*] [mental*, energy, fear-of-engulfment*] [Rebellious-one**]
 - **Critic-Audit ⭑** – Злови фразу самокритики й постав два питання: 1) На чий голос із минулого схожі ці слова й тон? 2) Чи сказав би ти це в обличчя близькому другу? {{Розкриває чужий інтроєкт і зупиняє жорстоку атаку на ідентичність у зонах провини й сорому.}} [awrs -4:+1] [valn -3:-1] [suds 0:6] [self-attack, devaluation, Shame, Guilt, imposter] [Judge/Critic**] [Insecure-Child**] [Bullied-Teenager*]
+- **Center-Check ⭑** – Запитай себе: яким каналом я зараз тягну цю ситуацію – головою, емоцією чи дією тіла – і чи цей канал підходить для задачі? Якщо голова прораховує те, що потребує проживання почуття або простого фізичного кроку – перемкни інструмент. {{Ловить «неправильну роботу центрів»: коли інтелект намагається вирішити емоційний біль аналізом, а гарячкова дія замінює паузу чи контакт.}} [awrs -2:+2] [mibo -3:+3] [rumination, tinkering, compulsive-research, frenzy-doing, indecision-doubt, emotional-lag, Confusion, avoidance] [Detached-Intellectual**] [Hyperactive-one*] [Anxious-Worrier*]
 - **Drop-Test ⭑** – Уяви, що рішення вже прийняте або ти вже погодився на прохання. Влови першу секунду реакції тіла: розширення й легкість означають «Так», стиснення й важкість – «Ні». {{Тілесний детектор вибору та кордонів (варіант стоячи – помітити мікрохитання вперед/назад). Працює поза панікою та сильним виснаженням.}} [awrs -1:+2] [arsl 0:3] [vitl 4:10] [suds 0:6] [indecision-doubt, i-must-please, fawning, avoid-conflict] [Passive-one*] [People-Pleaser*] [postpone, avoidance, Pressured, Trapped] [material, energy*, masking*]
 - **Empathic-Baggage ⭑** – Після важкої розмови, новин чи натовпу запитай: «Це справді моє, чи я підхопив чужий стан?». Якщо чуже – на довгому видиху подумки поверни стан його власнику й переведи увагу в опору стоп. {{Швидкий фільтр емоційних кордонів при гіперемпатії та емоційному зараженні.}} [awrs -2:+2] [flow -2:0] [emotional-contamination, toxic-vibe, heavy-news, doom-scrolling] [People-Pleaser*] [emotional**, energy*, fear-of-engulfment*]
 - **HALT-Scanner ⭑** – Перевір 4 базові дефіцити: голод (Hungry), злість (Angry), самотність (Lonely) чи втому (Tired). Відклади стратегічні рішення й оцінку життя, доки не закриєш тілесний ресурс. {{Фільтр «бюджету тіла»: зупиняє перетворення фізичного виснаження на екзистенційну кризу.}} [vitl 0:4] [valn -3:-1] [awrs -3:0] [hungry, tired, sleepy, Loneliness, existential, victim-apathy] [Burnout**] [Apathy*]
@@ -940,4 +944,4 @@
 
 *comment: ♥ (Great / Shift), ✓ (Helped), ✘ (No effect), ↯ (Worse / Backfired)*
 
-> 🪷
+> **Ultimate** 🪷 **Tracker**

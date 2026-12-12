@@ -60,9 +60,26 @@
 </div>
 
 <div id="report-fab" class="report-fab" style="padding: 6px 12px; min-width: 110px;">
-    <span onclick="toggleReportPanel()" style="flex:1; text-align: center; padding: 0 8px 0 4px;">📝 (<span id="fab-count">0</span>)</span>
-    <button class="panel-icon-btn send-cloud-btn-mini" onclick="sendToCloud(event)" title="Тихо зберегти в Таблицю (без DayOne)" style="background: transparent; border: none; border-left: 1px solid rgba(125, 133, 127, 0.25); border-radius: 0; font-size: 17px; font-weight: 900; padding: 4px 8px; box-shadow: none; color: inherit;">✓</button>
-    <button class="panel-icon-btn" onclick="copyAndSendToCloud(event)" title="Скопіювати та Відправити в DayOne" style="background: transparent; border: none; font-size: 17px; padding: 4px 4px; box-shadow: none;">📋</button>
+    <span class="fab-report-trigger" onclick="toggleReportPanel()">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <line x1="9" y1="12" x2="15" y2="12"/>
+            <line x1="9" y1="16" x2="13" y2="16"/>
+        </svg>
+        <span class="fab-count-wrap">(<span id="fab-count">0</span>)</span>
+    </span>
+    <button class="panel-icon-btn send-cloud-btn-mini fab-action-btn" onclick="sendToCloud(event)" title="Тихо зберегти в Таблицю (без DayOne)">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+    </button>
+    <button class="panel-icon-btn fab-action-btn" onclick="copyAndSendToCloud(event)" title="Скопіювати та Відправити в DayOne">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+    </button>
 </div>
 
 <div id="report-panel" class="report-panel">
@@ -1197,25 +1214,32 @@ function getFormattedDateTime() {
 
 
 
-// 🟢 СТАТИСТИКА
+// 🟢 СТАТИСТИКА ('month' -> 'all' -> 'off')
 let trackerStats = JSON.parse(localStorage.getItem('trackerStats_v7')) || {};
-
-let statsMode = localStorage.getItem('trackerStatsMode') || 'month'; // 'month' або 'all'
+let statsMode = localStorage.getItem('trackerStatsMode') || 'month';
+document.documentElement.setAttribute('data-stats', statsMode);
 
 function toggleStatsMode(event) {
-    if(event) event.stopPropagation();
-    statsMode = statsMode === 'month' ? 'all' : 'month';
+    if (event) event.stopPropagation();
+    if (statsMode === 'month') statsMode = 'all';
+    else if (statsMode === 'all') statsMode = 'off';
+    else statsMode = 'month';
+
     localStorage.setItem('trackerStatsMode', statsMode);
     updateStatsModeBtn();
-    saveAndRender(); 
+    saveAndRender();
 }
 
 function updateStatsModeBtn() {
+    document.documentElement.setAttribute('data-stats', statsMode);
     const btn = document.getElementById('stats-mode-btn');
-    if(btn) {
-        btn.innerText = statsMode === 'month' ? '30D' : 'ALL';
-        if (statsMode === 'all') btn.classList.add('active-toggle');
-        else btn.classList.remove('active-toggle');
+    if (btn) {
+        if (statsMode === 'month') btn.innerText = '30D';
+        else if (statsMode === 'all') btn.innerText = 'ALL';
+        else btn.innerText = 'OFF';
+
+        btn.classList.toggle('active-toggle', statsMode === 'all');
+        btn.classList.toggle('stats-is-off', statsMode === 'off');
     }
 }
 
@@ -1784,7 +1808,8 @@ let isShortcutEnabled = true;
                 flushQuoteBuffer();
             }
 
-            if (line.startsWith('# ') && (nextH1IsCategory || !currentCat)) { // 🟢 3. Головна категорія лише після розділювача / цитати / старту
+            const isCurrentTopScale = currentCat && (currentCat.type === 'scale-category' || currentCat.type === 'delta-category');
+if (line.startsWith('# ') && (nextH1IsCategory || !currentCat || isCurrentTopScale)) { // 🟢 3. Головна категорія після розділювача / цитати / старту / топової шкали
                 nextH1IsCategory = false;
                 let catTitle = line.substring(2).trim();
                 let isScale = false; let isDelta = false; let tags = null; let mods = null;
@@ -2165,14 +2190,85 @@ function buildSyncLinksHtml(statKey) {
 
 
 // ==========================================
+    // ХЕЛПЕРИ ДЛЯ ШКАЛ (ШАПКА, ЗАХИСТ ТАПУ, ГРАДІЄНТ)
+    // ==========================================
+    function formatScaleHeaderHtml(scaleItems, state, isDelta = false) {
+        if (!state || !Array.isArray(scaleItems) || scaleItems.length === 0) return '';
+        const maxIdx = scaleItems.length - 1;
+        const clamp = (i) => Math.max(0, Math.min(maxIdx, Number.isFinite(i) ? i : 0));
+
+        const cleanHeaderLabel = (raw) => {
+            if (!raw) return '';
+            const main = String(raw)
+                .replace(/^[-—–:]\s*/, '')
+                .replace(/\s*\*?\([^)]*\)\*?\s*$/, '')
+                .trim();
+            return renderInlineMarkdown(main);
+        };
+
+        if (!isDelta) {
+            const it = scaleItems[clamp(state.index)];
+            if (!it) return '';
+            const numStr = formatScaleNum(it.number, scaleItems);
+            const lbl = cleanHeaderLabel(it.label);
+            return `<span class="scale-val-num">${numStr}</span>${lbl ? `<span class="scale-val-sep">·</span><span class="scale-val-lbl">${lbl}</span>` : ''}`;
+        }
+
+        const inIdx = clamp(state.inIdx);
+        const outIdx = clamp(state.outIdx);
+        const inIt = scaleItems[inIdx];
+        const outIt = scaleItems[outIdx];
+        const inNum = inIt ? formatScaleNum(inIt.number, scaleItems) : state.inText;
+        const outNum = outIt ? formatScaleNum(outIt.number, scaleItems) : state.outText;
+
+        const numPart = state.outTouched ? `${inNum} → ${outNum}` : `${inNum}`;
+        const activeIt = (state.outTouched && state.lastActive !== 'IN') ? outIt : inIt;
+        const lbl = cleanHeaderLabel(activeIt && activeIt.label);
+
+        return `<span class="scale-val-num">${numPart}</span>${lbl ? `<span class="scale-val-sep">·</span><span class="scale-val-lbl">${lbl}</span>` : ''}`;
+    }
+
+    function getScaleTrackBg(idx, originIdx, maxIdx, isActive, colorVar = 'var(--accent)') {
+        if (!isActive || maxIdx <= 0) return 'var(--border)';
+        const percent = (idx / maxIdx) * 100;
+        const originPercent = (originIdx / maxIdx) * 100;
+        const fillStart = Math.min(percent, originPercent);
+        const fillEnd = Math.max(percent, originPercent);
+        return `linear-gradient(to right, var(--border) ${fillStart}%, ${colorVar} ${fillStart}%, ${colorVar} ${fillEnd}%, var(--border) ${fillEnd}%)`;
+    }
+
+    // Активація стартового значення (0) коротким тапом без хибних спрацювань при скролі
+    function attachZeroTapActivation(sliderEl, isActiveFn, activateFn) {
+        if (!sliderEl) return;
+        let sx = 0, sy = 0, moved = false, startVal = '', wasActive = false;
+
+        sliderEl.addEventListener('pointerdown', (e) => {
+            sx = e.clientX;
+            sy = e.clientY;
+            moved = false;
+            startVal = sliderEl.value;
+            wasActive = isActiveFn();
+        }, { passive: true });
+
+        sliderEl.addEventListener('pointermove', (e) => {
+            if (!moved && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) {
+                moved = true;
+            }
+        }, { passive: true });
+
+        sliderEl.addEventListener('pointerup', () => {
+            if (!moved && !wasActive && sliderEl.value === startVal) {
+                activateFn(parseInt(sliderEl.value, 10));
+            }
+        });
+    }
+
+    // ==========================================
     // УНІВЕРСАЛЬНА ШКАЛА (ОДИНАРНА)
     // ==========================================
     function buildScaleDOM(title, scaleItems, isGlobal = false, rawDesc = "") {
-
-
-        
         const widget = document.createElement('div');
-        widget.className = 'category-block global-scale-widget delta-widget' + (isGlobal ? '' : ' inline-scale-widget');
+        widget.className = 'category-block global-scale-widget single-scale-widget' + (isGlobal ? '' : ' inline-scale-widget');
 
         let desc = ""; let infoText = "";
         if (rawDesc) {
@@ -2185,30 +2281,48 @@ function buildSyncLinksHtml(statKey) {
 
         const stateId = `scaleCat_${title}`;
         const isSelected = selectedItems[stateId] !== undefined;
+        const maxIdx = Math.max(0, scaleItems.length - 1);
+        const centerIdx = Math.floor(maxIdx / 2);
         const originIdx = getScaleOriginIdx(scaleItems);
-const currentIndex = isSelected ? selectedItems[stateId].index : originIdx;
+        const rawIdx = isSelected ? selectedItems[stateId].index : originIdx;
+        const currentIndex = Math.max(0, Math.min(maxIdx, Number.isFinite(rawIdx) ? rawIdx : originIdx));
+        if (isSelected) selectedItems[stateId].index = currentIndex;
         let currentNote = isSelected ? (selectedItems[stateId].note || "") : "";
 
         if (isSelected) widget.classList.add('active');
 
         const header = document.createElement('div');
-        header.className = 'global-scale-header';
-        header.style.position = 'relative';
-        
+        header.className = 'global-scale-header scale-head-flex';
+
         const titleContainer = document.createElement('div');
-        titleContainer.style.display = 'flex'; titleContainer.style.flexDirection = 'column'; titleContainer.style.flex = '1';
-        
+        titleContainer.className = 'scale-head-left';
+        titleContainer.title = 'Тапни, щоб зафіксувати стартове значення';
+        titleContainer.onclick = (e) => {
+            if (e.target.closest('.scale-info-block')) return;
+            e.stopPropagation();
+            if (!selectedItems[stateId]) {
+                const it = scaleItems[originIdx];
+                selectedItems[stateId] = {
+                    category: title,
+                    index: originIdx,
+                    text: formatScaleNum(it.number, scaleItems),
+                    note: ""
+                };
+                if (typeof haptic === 'function') haptic();
+                saveAndRender();
+            }
+        };
+
         const titleRow = document.createElement('div');
-        titleRow.style.display = 'flex'; titleRow.style.alignItems = 'center'; titleRow.style.gap = '6px';
-        
-        // СТАТИСТИКА
+        titleRow.className = 'scale-title-row';
+
         let statsHtml = '';
-let linksHtml = '';
-if (trackerStats[title]) {
-    let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
-    if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}" style="margin-left:8px;">${count}</span>`;
-    linksHtml = buildSyncLinksHtml(title);
-}
+        let linksHtml = '';
+        if (trackerStats[title]) {
+            let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
+            if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}">${count}</span>`;
+            linksHtml = buildSyncLinksHtml(title);
+        }
 
         const titleSpan = document.createElement('span');
         titleSpan.className = 'global-scale-title';
@@ -2218,40 +2332,44 @@ if (trackerStats[title]) {
 
         if (desc) {
             const descSpan = document.createElement('span');
-            descSpan.className = 'scale-desc'; descSpan.innerHTML = renderInlineMarkdown(desc);
+            descSpan.className = 'scale-desc';
+            descSpan.innerHTML = renderInlineMarkdown(desc);
             titleContainer.appendChild(descSpan);
         }
 
-        // МЕНЮ (⋮) ТА ОЧИСТИТИ (✕)
+        const valSpan = document.createElement('div');
+        valSpan.id = `float-val-${stateId}`;
+        valSpan.className = 'scale-head-val';
+        if (isSelected) {
+            valSpan.innerHTML = formatScaleHeaderHtml(scaleItems, selectedItems[stateId], false);
+        } else {
+            valSpan.style.display = 'none';
+        }
+
         const rightWrap = document.createElement('div');
-        rightWrap.style.cssText = 'display:flex; align-items:center; gap:4px; position:absolute; right:0; top:50%; transform:translateY(-50%); z-index:10;';
+        rightWrap.className = 'scale-head-right';
 
         const clearBtn = document.createElement('button');
-        clearBtn.className = 'clear-btn'; clearBtn.style.visibility = isSelected ? 'visible' : 'hidden'; clearBtn.style.fontSize = '14px'; clearBtn.innerText = '✕';
+        clearBtn.type = 'button';
+        clearBtn.className = 'clear-btn scale-clear-btn';
+        clearBtn.style.visibility = isSelected ? 'visible' : 'hidden';
+        clearBtn.innerText = '✕';
         clearBtn.onclick = (e) => clearScaleCat(title, e);
 
         const menuBtn = document.createElement('div');
-menuBtn.innerHTML = '?';
-menuBtn.className = 'unified-menu-btn scale-help-btn' + (currentNote.trim() ? ' has-note' : '');
-menuBtn.title = 'Опис і коментар';
-        menuBtn.style.cssText = 'color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; padding:4px 8px; cursor:pointer; transition:all 0.2s; line-height: 1; user-select:none; display:flex; align-items:center; justify-content:center;';
+        menuBtn.innerHTML = '?';
+        menuBtn.className = 'unified-menu-btn scale-help-btn' + (currentNote.trim() ? ' has-note' : '');
+        menuBtn.title = 'Опис і коментар';
 
         rightWrap.appendChild(clearBtn);
         rightWrap.appendChild(menuBtn);
-
-        // ЦЕНТРАЛЬНЕ ЗНАЧЕННЯ
-        const valSpan = document.createElement('span');
-        valSpan.id = `float-val-scaleCat_${title}`;
-        valSpan.style.cssText = 'color:var(--accent); font-weight:800; font-size:13px; position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); white-space:nowrap; pointer-events:none;';
-        valSpan.innerText = isSelected ? (scaleItems[currentIndex].label ? scaleItems[currentIndex].label.replace(/^[-—–:]\s*/, '') : '') : '';
-        if (!isSelected) valSpan.style.display = 'none';
 
         header.appendChild(titleContainer);
         header.appendChild(valSpan);
         header.appendChild(rightWrap);
         widget.appendChild(header);
 
-        // ЄДИНЕ ВІКНО НАЛАШТУВАНЬ ДЛЯ ШКАЛ (POPOVER)
+        // POPOVER
         const popupDiv = document.createElement('div');
         popupDiv.className = 'scale-info-block';
         popupDiv.style.cssText = 'width: min(280px, 100%) !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; padding: 12px; margin: 0 !important; max-height: 25vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important; left: auto !important; right: 0 !important; top: calc(100% + 4px) !important;';
@@ -2267,22 +2385,22 @@ menuBtn.title = 'Опис і коментар';
             popupDiv.appendChild(infoSection); hasTopContent = true;
         }
         if (linksHtml) {
-    const synSection = document.createElement('div');
-    synSection.style.marginBottom = '8px';
-    if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
-    synSection.innerHTML = linksHtml;
-    popupDiv.appendChild(synSection);
-    hasTopContent = true;
-}
+            const synSection = document.createElement('div');
+            synSection.style.marginBottom = '8px';
+            if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
+            synSection.innerHTML = linksHtml;
+            popupDiv.appendChild(synSection);
+            hasTopContent = true;
+        }
 
-        // ПОЛЕ КОМЕНТАРЯ У ВІКНІ
         const unifiedNoteWrap = document.createElement('div');
         unifiedNoteWrap.style.cssText = 'display:block; width:100%;';
         if (hasTopContent) { unifiedNoteWrap.style.borderTop = '1px dashed var(--border)'; unifiedNoteWrap.style.paddingTop = '8px'; }
         const isSaved = currentNote.trim() !== '';
-        unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." value="${currentNote}" style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
-        
+        unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
+
         const noteInput = unifiedNoteWrap.querySelector('input');
+        noteInput.value = currentNote;
         noteInput.onclick = (e) => e.stopPropagation();
         noteInput.onfocus = () => { noteInput.style.opacity = '1'; noteInput.style.borderBottom = '1px solid var(--accent)'; };
         noteInput.onblur = (e) => {
@@ -2292,33 +2410,31 @@ menuBtn.title = 'Опис і коментар';
         };
         noteInput.oninput = (e) => {
             if (!selectedItems[stateId]) {
-                const maxIdx = scaleItems.length - 1;
                 selectedItems[stateId] = { category: title, index: originIdx, text: formatScaleNum(scaleItems[originIdx].number, scaleItems), note: "" };
                 widget.classList.add('active'); clearBtn.style.visibility = 'visible';
             }
             selectedItems[stateId].note = e.target.value; saveData(); updateReport();
         };
-        
-        popupDiv.appendChild(unifiedNoteWrap);
-        header.appendChild(popupDiv); 
 
-        // ЛОГІКА ВІДКРИТТЯ
+        popupDiv.appendChild(unifiedNoteWrap);
+        header.appendChild(popupDiv);
+
         menuBtn.onclick = (e) => {
             e.stopPropagation();
             const isOpen = popupDiv.classList.contains('open');
-            document.querySelectorAll('.scale-info-block.open, .option-info.open').forEach(el => { 
-                el.classList.remove('open'); 
+            document.querySelectorAll('.scale-info-block.open, .option-info.open').forEach(el => {
+                el.classList.remove('open');
                 const icon = el.parentElement.querySelector('.unified-menu-btn');
-                if(icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
+                if (icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
             });
-            if (!isOpen) { 
-                popupDiv.classList.add('open'); 
-                menuBtn.style.opacity = '1'; 
-                menuBtn.style.color = 'var(--accent)'; 
-                window.activeUnifiedMenuId = stateId; 
-            } else { 
-                menuBtn.style.opacity = '0.6'; 
-                menuBtn.style.color = 'var(--text-desc)'; 
+            if (!isOpen) {
+                popupDiv.classList.add('open');
+                menuBtn.style.opacity = '1';
+                menuBtn.style.color = 'var(--accent)';
+                window.activeUnifiedMenuId = stateId;
+            } else {
+                menuBtn.style.opacity = '0.6';
+                menuBtn.style.color = 'var(--text-desc)';
                 window.activeUnifiedMenuId = null;
             }
         };
@@ -2329,18 +2445,62 @@ menuBtn.title = 'Опис і коментар';
             menuBtn.style.color = 'var(--accent)';
         }
 
-        const maxIdx = scaleItems.length - 1; const centerIdx = Math.floor(maxIdx / 2);
-const percent = (currentIndex / maxIdx) * 100; const originPercent = (originIdx / maxIdx) * 100;
-const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(percent, originPercent);
-        const bgStyle = isSelected ? `background: linear-gradient(to right, var(--border) ${fillStart}%, var(--accent) ${fillStart}%, var(--accent) ${fillEnd}%, var(--border) ${fillEnd}%); border: 1px solid var(--accent);` : '';
+       // ТРЕК І РИСКА НУЛЯ (МЕЖІ В ОДИН РЯДОК)
+        const originPercent = maxIdx > 0 ? (originIdx / maxIdx) * 100 : 0;
+        const showZeroTick = originPercent > 0 && originPercent < 100;
+        const bgVal = getScaleTrackBg(currentIndex, originIdx, maxIdx, isSelected, 'var(--accent)');
+        const minLabel = formatScaleNum(scaleItems[0].number, scaleItems);
+        const maxLabel = formatScaleNum(scaleItems[maxIdx].number, scaleItems);
 
         const sliderContainer = document.createElement('div');
-        sliderContainer.className = 'slider-container';
-        sliderContainer.innerHTML = `<input type="range" min="0" max="${maxIdx}" value="${currentIndex}" class="global-slider" style="${bgStyle} margin-bottom: 0;" oninput="updateScaleSlider('${title}', this.value, this)" onchange="saveAndRender()"><div class="global-slider-labels">
-    <span>${formatScaleNum(scaleItems[0].number, scaleItems)}</span>
-    <span>${formatScaleNum(scaleItems[centerIdx].number, scaleItems)}</span>
-    <span>${formatScaleNum(scaleItems[maxIdx].number, scaleItems)}</span>
-</div>`;
+        sliderContainer.className = 'scale-sliders-wrap';
+
+        const inlineRow = document.createElement('div');
+        inlineRow.className = 'scale-inline-row';
+
+        const minEl = document.createElement('span');
+        minEl.className = 'scale-edge-lbl is-min';
+        minEl.textContent = minLabel;
+
+        const maxEl = document.createElement('span');
+        maxEl.className = 'scale-edge-lbl is-max';
+        maxEl.textContent = maxLabel;
+
+        const trackWrap = document.createElement('div');
+        trackWrap.className = 'scale-track-wrap';
+        if (showZeroTick) {
+            const tick = document.createElement('span');
+            tick.className = 'scale-zero-tick';
+            tick.style.left = `${originPercent}%`;
+            trackWrap.appendChild(tick);
+        }
+
+        const sliderEl = document.createElement('input');
+        sliderEl.type = 'range';
+        sliderEl.min = '0';
+        sliderEl.max = String(maxIdx);
+        sliderEl.value = String(currentIndex);
+        sliderEl.className = `global-slider${isSelected ? ' active-out' : ''}`;
+        sliderEl.style.background = bgVal;
+        sliderEl.oninput = () => updateScaleSlider(title, sliderEl.value, sliderEl);
+        sliderEl.onchange = () => saveAndRender();
+
+        attachZeroTapActivation(
+            sliderEl,
+            () => selectedItems[stateId] !== undefined,
+            (val) => {
+                updateScaleSlider(title, val, sliderEl);
+                if (typeof haptic === 'function') haptic();
+                saveAndRender();
+            }
+        );
+
+        trackWrap.appendChild(sliderEl);
+        inlineRow.appendChild(minEl);
+        inlineRow.appendChild(trackWrap);
+        inlineRow.appendChild(maxEl);
+        sliderContainer.appendChild(inlineRow);
+
         widget.appendChild(sliderContainer);
         return widget;
     }
@@ -2350,7 +2510,7 @@ const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(per
     // ==========================================
     function buildDeltaScaleDOM(title, scaleItems, isGlobal = false, rawDesc = "") {
         const widget = document.createElement('div');
-        widget.className = 'category-block global-scale-widget' + (isGlobal ? '' : ' inline-scale-widget');
+        widget.className = 'category-block global-scale-widget delta-widget' + (isGlobal ? '' : ' inline-scale-widget');
 
         let desc = ""; let infoText = "";
         if (rawDesc) {
@@ -2359,34 +2519,60 @@ const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(per
             desc = tempDesc.replace(infoRegex, '').replace(/^(?:\s*<br>\s*)+|(?:\s*<br>\s*)+$/gi, '').trim();
         }
 
+        widget.dataset.searchText = scaleItems.map(i => i.label ? i.label.toLowerCase() : '').join(' ') + ' ' + title.toLowerCase() + ' ' + (desc ? desc.toLowerCase() : '') + ' ' + (infoText ? infoText.toLowerCase() : '');
+
         const stateId = `deltaCat_${title}`;
         const isSelected = selectedItems[stateId] !== undefined;
-        const maxIdx = scaleItems.length - 1; const centerIdx = Math.floor(maxIdx / 2);
-const originIdx = getScaleOriginIdx(scaleItems);
-let inIdx = isSelected ? selectedItems[stateId].inIdx : originIdx;
-let outIdx = isSelected ? selectedItems[stateId].outIdx : originIdx;
+        const maxIdx = Math.max(0, scaleItems.length - 1);
+        const centerIdx = Math.floor(maxIdx / 2);
+        const originIdx = getScaleOriginIdx(scaleItems);
+        const clampIdx = (i) => Math.max(0, Math.min(maxIdx, Number.isFinite(i) ? i : originIdx));
+        let inIdx = isSelected ? clampIdx(selectedItems[stateId].inIdx) : originIdx;
+        let outIdx = isSelected ? clampIdx(selectedItems[stateId].outIdx) : originIdx;
+        if (isSelected) {
+            selectedItems[stateId].inIdx = inIdx;
+            selectedItems[stateId].outIdx = outIdx;
+        }
         let currentNote = isSelected ? (selectedItems[stateId].note || "") : "";
 
         if (isSelected) widget.classList.add('active');
 
         const header = document.createElement('div');
-        header.className = 'global-scale-header';
-        header.style.position = 'relative';
-        
+        header.className = 'global-scale-header scale-head-flex';
+
         const titleContainer = document.createElement('div');
-        titleContainer.style.display = 'flex'; titleContainer.style.flexDirection = 'column'; titleContainer.style.flex = '1';
-        
+        titleContainer.className = 'scale-head-left';
+        titleContainer.title = 'Тапни, щоб зафіксувати стартове значення';
+        titleContainer.onclick = (e) => {
+            if (e.target.closest('.scale-info-block')) return;
+            e.stopPropagation();
+            if (!selectedItems[stateId]) {
+                const originNum = formatScaleNum(scaleItems[originIdx].number, scaleItems);
+                selectedItems[stateId] = {
+                    category: title,
+                    inIdx: originIdx,
+                    outIdx: originIdx,
+                    inText: originNum,
+                    outText: originNum,
+                    note: "",
+                    outTouched: false,
+                    lastActive: 'IN'
+                };
+                if (typeof haptic === 'function') haptic();
+                saveAndRender();
+            }
+        };
+
         const titleRow = document.createElement('div');
-        titleRow.style.display = 'flex'; titleRow.style.alignItems = 'center'; titleRow.style.gap = '6px';
-        
-        // СТАТИСТИКА
+        titleRow.className = 'scale-title-row';
+
         let statsHtml = '';
-let linksHtml = '';
-if (trackerStats[title]) {
-    let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
-    if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}" style="margin-left:8px;">${count}</span>`;
-    linksHtml = buildSyncLinksHtml(title);
-}
+        let linksHtml = '';
+        if (trackerStats[title]) {
+            let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
+            if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}">${count}</span>`;
+            linksHtml = buildSyncLinksHtml(title);
+        }
 
         const titleSpan = document.createElement('span');
         titleSpan.className = 'global-scale-title';
@@ -2396,46 +2582,44 @@ if (trackerStats[title]) {
 
         if (desc) {
             const descSpan = document.createElement('span');
-            descSpan.className = 'scale-desc'; descSpan.innerHTML = renderInlineMarkdown(desc);
+            descSpan.className = 'scale-desc';
+            descSpan.innerHTML = renderInlineMarkdown(desc);
             titleContainer.appendChild(descSpan);
         }
 
-        // МЕНЮ (⋮) ТА ОЧИСТИТИ (✕)
-        const rightWrap = document.createElement('div');
-        rightWrap.style.cssText = 'display:flex; align-items:center; gap:4px; position:absolute; right:0; top:50%; transform:translateY(-50%); z-index:10;';
-
-        const clearBtn = document.createElement('button');
-        clearBtn.className = 'clear-btn'; clearBtn.style.visibility = isSelected ? 'visible' : 'hidden'; clearBtn.style.fontSize = '14px'; clearBtn.innerText = '✕';
-        clearBtn.onclick = (e) => { e.stopPropagation(); delete selectedItems[stateId]; saveAndRender(); };
-
-        const menuBtn = document.createElement('div');
-menuBtn.innerHTML = '?';
-menuBtn.className = 'unified-menu-btn scale-help-btn' + (currentNote.trim() ? ' has-note' : '');
-menuBtn.title = 'Опис і коментар';
-        menuBtn.style.cssText = 'color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; padding:4px 8px; cursor:pointer; transition:all 0.2s; line-height: 1; user-select:none; display:flex; align-items:center; justify-content:center;';
-
-        rightWrap.appendChild(clearBtn);
-        rightWrap.appendChild(menuBtn);
-
-        const valSpan = document.createElement('span');
+        const valSpan = document.createElement('div');
         valSpan.id = `float-val-${stateId}`;
-        valSpan.style.cssText = 'color:var(--accent); font-weight:800; font-size:13px; position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); white-space:nowrap; pointer-events:none;';
-
+        valSpan.className = 'scale-head-val';
         if (isSelected) {
-            let lastActive = selectedItems[stateId].lastActive || 'OUT';
-            let activeIdx = lastActive === 'IN' ? selectedItems[stateId].inIdx : selectedItems[stateId].outIdx;
-            const activeIt = scaleItems[activeIdx];
-            valSpan.innerText = activeIt.label ? activeIt.label.replace(/^[-—–:]\s*/, '') : activeIt.number;
+            valSpan.innerHTML = formatScaleHeaderHtml(scaleItems, selectedItems[stateId], true);
         } else {
             valSpan.style.display = 'none';
         }
 
-        header.appendChild(titleContainer); 
+        const rightWrap = document.createElement('div');
+        rightWrap.className = 'scale-head-right';
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'clear-btn scale-clear-btn';
+        clearBtn.style.visibility = isSelected ? 'visible' : 'hidden';
+        clearBtn.innerText = '✕';
+        clearBtn.onclick = (e) => { e.stopPropagation(); delete selectedItems[stateId]; saveAndRender(); };
+
+        const menuBtn = document.createElement('div');
+        menuBtn.innerHTML = '?';
+        menuBtn.className = 'unified-menu-btn scale-help-btn' + (currentNote.trim() ? ' has-note' : '');
+        menuBtn.title = 'Опис і коментар';
+
+        rightWrap.appendChild(clearBtn);
+        rightWrap.appendChild(menuBtn);
+
+        header.appendChild(titleContainer);
         header.appendChild(valSpan);
         header.appendChild(rightWrap);
         widget.appendChild(header);
 
-        // ЄДИНЕ ВІКНО НАЛАШТУВАНЬ (POPOVER)
+        // POPOVER
         const popupDiv = document.createElement('div');
         popupDiv.className = 'scale-info-block';
         popupDiv.style.cssText = 'width: min(280px, 100%) !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; padding: 12px; margin: 0 !important; max-height: 25vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important; left: auto !important; right: 0 !important; top: calc(100% + 4px) !important;';
@@ -2451,22 +2635,22 @@ menuBtn.title = 'Опис і коментар';
             popupDiv.appendChild(infoSection); hasTopContent = true;
         }
         if (linksHtml) {
-    const synSection = document.createElement('div');
-    synSection.style.marginBottom = '8px';
-    if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
-    synSection.innerHTML = linksHtml;
-    popupDiv.appendChild(synSection);
-    hasTopContent = true;
-}
+            const synSection = document.createElement('div');
+            synSection.style.marginBottom = '8px';
+            if (hasTopContent) { synSection.style.borderTop = '1px dashed var(--border)'; synSection.style.paddingTop = '8px'; }
+            synSection.innerHTML = linksHtml;
+            popupDiv.appendChild(synSection);
+            hasTopContent = true;
+        }
 
-        // ПОЛЕ КОМЕНТАРЯ У ВІКНІ
         const unifiedNoteWrap = document.createElement('div');
         unifiedNoteWrap.style.cssText = 'display:block; width:100%;';
         if (hasTopContent) { unifiedNoteWrap.style.borderTop = '1px dashed var(--border)'; unifiedNoteWrap.style.paddingTop = '8px'; }
         const isSaved = currentNote.trim() !== '';
-        unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." value="${currentNote}" style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
-        
+        unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
+
         const noteInput = unifiedNoteWrap.querySelector('input');
+        noteInput.value = currentNote;
         noteInput.onclick = (e) => e.stopPropagation();
         noteInput.onfocus = () => { noteInput.style.opacity = '1'; noteInput.style.borderBottom = '1px solid var(--accent)'; };
         noteInput.onblur = (e) => {
@@ -2476,37 +2660,36 @@ menuBtn.title = 'Опис і коментар';
         };
         noteInput.oninput = (e) => {
             if (!selectedItems[stateId]) {
-               selectedItems[stateId] = {
-    category: title, inIdx: originIdx, outIdx: originIdx,
-    inText: formatScaleNum(scaleItems[originIdx].number, scaleItems),
-    outText: formatScaleNum(scaleItems[originIdx].number, scaleItems),
-    note: "", outTouched: false
-};
+                selectedItems[stateId] = {
+                    category: title, inIdx: originIdx, outIdx: originIdx,
+                    inText: formatScaleNum(scaleItems[originIdx].number, scaleItems),
+                    outText: formatScaleNum(scaleItems[originIdx].number, scaleItems),
+                    note: "", outTouched: false, lastActive: 'IN'
+                };
                 widget.classList.add('active'); clearBtn.style.visibility = 'visible';
             }
             selectedItems[stateId].note = e.target.value; saveData(); updateReport();
         };
-        
+
         popupDiv.appendChild(unifiedNoteWrap);
         header.appendChild(popupDiv);
 
-        // ЛОГІКА ВІДКРИТТЯ
         menuBtn.onclick = (e) => {
             e.stopPropagation();
             const isOpen = popupDiv.classList.contains('open');
-            document.querySelectorAll('.scale-info-block.open, .option-info.open').forEach(el => { 
-                el.classList.remove('open'); 
+            document.querySelectorAll('.scale-info-block.open, .option-info.open').forEach(el => {
+                el.classList.remove('open');
                 const icon = el.parentElement.querySelector('.unified-menu-btn');
-                if(icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
+                if (icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
             });
-            if (!isOpen) { 
-                popupDiv.classList.add('open'); 
-                menuBtn.style.opacity = '1'; 
-                menuBtn.style.color = 'var(--accent)'; 
-                window.activeUnifiedMenuId = stateId; 
-            } else { 
-                menuBtn.style.opacity = '0.6'; 
-                menuBtn.style.color = 'var(--text-desc)'; 
+            if (!isOpen) {
+                popupDiv.classList.add('open');
+                menuBtn.style.opacity = '1';
+                menuBtn.style.color = 'var(--accent)';
+                window.activeUnifiedMenuId = stateId;
+            } else {
+                menuBtn.style.opacity = '0.6';
+                menuBtn.style.color = 'var(--text-desc)';
                 window.activeUnifiedMenuId = null;
             }
         };
@@ -2517,187 +2700,222 @@ menuBtn.title = 'Опис і коментар';
             menuBtn.style.color = 'var(--accent)';
         }
 
-        // 🟢 ФІКС: Зберігаємо стан (розгорнуто/згорнуто), щоб він не збивався при русі повзунка
+        // СТАН РОЗГОРТАННЯ OUT
         window.expandedDeltas = window.expandedDeltas || new Set();
         window.collapsedDeltas = window.collapsedDeltas || new Set();
 
         let isDeltaExpanded = false;
-        if (window.expandedDeltas.has(stateId)) {
-            isDeltaExpanded = true;
-        } else if (window.collapsedDeltas.has(stateId)) {
-            isDeltaExpanded = false;
-        } else if (isSelected && selectedItems[stateId].outTouched) {
-            isDeltaExpanded = true; 
-        }
+        if (window.expandedDeltas.has(stateId)) isDeltaExpanded = true;
+        else if (window.collapsedDeltas.has(stateId)) isDeltaExpanded = false;
+        else if (isSelected && selectedItems[stateId].outTouched) isDeltaExpanded = true;
+
+        const originPercent = maxIdx > 0 ? (originIdx / maxIdx) * 100 : 0;
+        const showZeroTick = originPercent > 0 && originPercent < 100;
+        const minLabel = formatScaleNum(scaleItems[0].number, scaleItems);
+        const maxLabel = formatScaleNum(scaleItems[maxIdx].number, scaleItems);
 
         const slidersWrap = document.createElement('div');
-        slidersWrap.style.cssText = 'display:flex; flex-direction:column; gap:2px; margin-top:8px;';
+        slidersWrap.className = 'scale-sliders-wrap is-delta';
 
-        function createRow(type, currentVal, showLabels, isExpandedInitially) {
+        function createRow(type, currentVal, isExpandedInitially) {
             const row = document.createElement('div');
-            // 🟢 ФІКС ДИЗАЙНУ: align-items: flex-start замість center. Це гарантує, що при появі цифр знизу, верхня частина не буде стрибати!
-            row.style.cssText = 'display:flex; align-items:flex-start; gap:8px; width:100%; margin-top:-7px;';
-            row.className = `delta-row-${type.toLowerCase()}`;
-            
-            const labelWrap = document.createElement('div');
-            // 🟢 ФІКС ДИЗАЙНУ: height: 20px жорстко центрує текст IN/OUT рівно навпроти кружечка повзунка
-            labelWrap.style.cssText = 'display:flex; align-items:center; gap:4px; width:28px; height:20px; margin-top:4px;';
-            const label = document.createElement('span');
-            label.innerText = type; 
-            label.style.cssText = 'font-size:11px; font-weight:800; color:var(--text-desc);';
-            labelWrap.appendChild(label);
+            row.className = `delta-row delta-row-${type.toLowerCase()}`;
+
+            const labelWrap = document.createElement(type === 'IN' ? 'button' : 'div');
+            if (type === 'IN') labelWrap.type = 'button';
+            labelWrap.className = `delta-row-label${type === 'IN' ? ' is-toggle' : ''}`;
+
+            const labelText = document.createElement('span');
+            labelText.innerText = type;
+            labelWrap.appendChild(labelText);
 
             if (type === 'IN') {
                 const chevron = document.createElement('span');
-                chevron.className = 'delta-chevron';
-                chevron.innerHTML = '▼';
-                chevron.style.cssText = `font-size:8px; color:var(--text-desc); transition:transform 0.2s; cursor:pointer; display:inline-block; transform: ${isExpandedInitially ? 'rotate(0deg)' : 'rotate(-90deg)'}; padding:2px;`;
+                chevron.className = `delta-chevron${isExpandedInitially ? ' is-open' : ''}`;
+                chevron.innerHTML = '▾';
                 labelWrap.appendChild(chevron);
-                
-                labelWrap.style.cursor = 'pointer';
+
                 labelWrap.onclick = (e) => {
                     e.stopPropagation();
-                    
                     window.expandedDeltas = window.expandedDeltas || new Set();
                     window.collapsedDeltas = window.collapsedDeltas || new Set();
 
-                    const widgetEl = row.closest('.global-scale-widget');
-                    const outR = widgetEl.querySelector('.delta-row-out');
-                    const inL = widgetEl.querySelector('.in-row-labels');
-                    const inSlider = widgetEl.querySelector('.delta-row-in .slider-container');
-                    
+                    const outR = slidersWrap.querySelector('.delta-row-out');
                     const isCurrentlyHidden = outR.style.display === 'none';
-                    
+
                     if (isCurrentlyHidden) {
                         window.expandedDeltas.add(stateId);
                         window.collapsedDeltas.delete(stateId);
                         outR.style.display = 'flex';
-                        chevron.style.transform = 'rotate(0deg)';
-                        if (inL) inL.style.display = 'none';
-                        if (inSlider) inSlider.style.paddingBottom = '4px';
+                        chevron.classList.add('is-open');
                     } else {
                         window.expandedDeltas.delete(stateId);
                         window.collapsedDeltas.add(stateId);
                         outR.style.display = 'none';
-                        chevron.style.transform = 'rotate(-90deg)';
-                        if (inL) inL.style.display = 'block';
-                        if (inSlider) inSlider.style.paddingBottom = '14px';
+                        chevron.classList.remove('is-open');
                     }
+                    if (typeof haptic === 'function') haptic();
                 };
             }
 
-            const percent = (currentVal / maxIdx) * 100; const originPercent = (originIdx / maxIdx) * 100;
-const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(percent, originPercent);
             const color = type === 'IN' ? 'var(--text-desc)' : 'var(--accent)';
-            
             let isSliderActive = false;
             if (isSelected) {
-                if (type === 'IN') isSliderActive = true; 
-                if (type === 'OUT' && selectedItems[stateId].outTouched === true) isSliderActive = true; 
+                if (type === 'IN') isSliderActive = true;
+                if (type === 'OUT' && selectedItems[stateId].outTouched === true) isSliderActive = true;
             }
 
-            let bgStyle = isSliderActive ? `background: linear-gradient(to right, var(--border) ${fillStart}%, ${color} ${fillStart}%, ${color} ${fillEnd}%, var(--border) ${fillEnd}%); border: 1px solid ${color};` : `background: var(--border); border: 1px solid var(--border);`;
-            
-            const thumbClass = isSliderActive ? (type === 'IN' ? 'active-in' : 'active-out') : '';
+            const minEl = document.createElement('span');
+            minEl.className = `scale-edge-lbl is-min${type === 'OUT' ? ' is-spacer' : ''}`;
+            minEl.textContent = type === 'IN' ? minLabel : '';
+            if (type === 'OUT') minEl.setAttribute('aria-hidden', 'true');
 
-            const sliderDiv = document.createElement('div');
-            sliderDiv.className = 'slider-container'; sliderDiv.style.flex = '1'; sliderDiv.style.margin = '0'; 
-            
-            sliderDiv.style.paddingBottom = showLabels ? '22px' : '4px';
+            const maxEl = document.createElement('span');
+            maxEl.className = `scale-edge-lbl is-max${type === 'OUT' ? ' is-spacer' : ''}`;
+            maxEl.textContent = type === 'IN' ? maxLabel : '';
+            if (type === 'OUT') maxEl.setAttribute('aria-hidden', 'true');
 
-            let labelsHtml = `
-                <div class="global-slider-labels ${type === 'IN' ? 'in-row-labels' : ''}" style="display: ${showLabels ? 'block' : 'none'};">
-                    <span>${formatScaleNum(scaleItems[0].number, scaleItems)}</span>
-<span>${formatScaleNum(scaleItems[centerIdx].number, scaleItems)}</span>
-<span>${formatScaleNum(scaleItems[maxIdx].number, scaleItems)}</span>
-                </div>`;
+            const trackWrap = document.createElement('div');
+            trackWrap.className = 'scale-track-wrap';
+            if (showZeroTick) {
+                const tick = document.createElement('span');
+                tick.className = 'scale-zero-tick';
+                tick.style.left = `${originPercent}%`;
+                trackWrap.appendChild(tick);
+            }
 
-            sliderDiv.innerHTML = `
-                <input type="range" min="0" max="${maxIdx}" value="${currentVal}" class="global-slider ${thumbClass}" style="${bgStyle} margin-bottom: 0;" 
-                onpointerdown="if('${type}' === 'OUT') markOutTouched('${title}')"
-                oninput="updateDeltaSlider('${title}', '${type}', this.value, this)" 
-                onchange="saveAndRender()">
-                ${labelsHtml}
-            `;
+            const sliderEl = document.createElement('input');
+            sliderEl.type = 'range';
+            sliderEl.min = '0';
+            sliderEl.max = String(maxIdx);
+            sliderEl.value = String(currentVal);
+            sliderEl.className = `global-slider${isSliderActive ? (type === 'IN' ? ' active-in' : ' active-out') : ''}`;
+            sliderEl.style.background = getScaleTrackBg(currentVal, originIdx, maxIdx, isSliderActive, color);
+            sliderEl.oninput = () => updateDeltaSlider(title, type, sliderEl.value, sliderEl);
+            sliderEl.onchange = () => saveAndRender();
 
-            row.appendChild(labelWrap); row.appendChild(sliderDiv); 
+            attachZeroTapActivation(
+                sliderEl,
+                () => type === 'IN'
+                    ? selectedItems[stateId] !== undefined
+                    : !!(selectedItems[stateId] && selectedItems[stateId].outTouched),
+                (val) => {
+                    if (type === 'OUT') markOutTouched(title, val);
+                    else updateDeltaSlider(title, 'IN', val, sliderEl);
+                    if (typeof haptic === 'function') haptic();
+                    saveAndRender();
+                }
+            );
+
+            trackWrap.appendChild(sliderEl);
+            row.appendChild(labelWrap);
+            row.appendChild(minEl);
+            row.appendChild(trackWrap);
+            row.appendChild(maxEl);
             return row;
         }
 
-        slidersWrap.appendChild(createRow('IN', inIdx, !isDeltaExpanded, isDeltaExpanded)); 
-        
-        const outRow = createRow('OUT', outIdx, true, false);
-        outRow.style.display = isDeltaExpanded ? 'flex' : 'none'; 
+        slidersWrap.appendChild(createRow('IN', inIdx, isDeltaExpanded));
+
+        const outRow = createRow('OUT', outIdx, false);
+        outRow.style.display = isDeltaExpanded ? 'flex' : 'none';
         slidersWrap.appendChild(outRow);
-        
+
         widget.appendChild(slidersWrap);
-        
         return widget;
     }
 
     function updateDeltaSlider(category, type, val, sliderEl) {
         const items = findScaleItems(category);
-        if(!items.length) return;
-        
-        const idx = parseInt(val);
+        if (!items.length) return;
+
+        const idx = Math.max(0, Math.min(items.length - 1, parseInt(val, 10)));
         const it = items[idx];
-       const formattedNum = formatScaleNum(it.number, items);
+        const formattedNum = formatScaleNum(it.number, items);
         const stateId = `deltaCat_${category}`;
-        
+
         if (!selectedItems[stateId]) {
             const originIdx = getScaleOriginIdx(items);
-selectedItems[stateId] = {
-    category, inIdx: originIdx, outIdx: originIdx,
-    inText: formatScaleNum(items[originIdx].number, items),
-    outText: formatScaleNum(items[originIdx].number, items),
-    note: "",
-    outTouched: false
-};
+            selectedItems[stateId] = {
+                category, inIdx: originIdx, outIdx: originIdx,
+                inText: formatScaleNum(items[originIdx].number, items),
+                outText: formatScaleNum(items[originIdx].number, items),
+                note: "",
+                outTouched: false,
+                lastActive: 'IN'
+            };
         }
-        
-        if (type === 'IN') { 
-            selectedItems[stateId].inIdx = idx; 
-            selectedItems[stateId].inText = formattedNum; 
-            selectedItems[stateId].lastActive = 'IN'; 
-        } else { 
-            selectedItems[stateId].outIdx = idx; 
-            selectedItems[stateId].outText = formattedNum; 
-            selectedItems[stateId].lastActive = 'OUT'; 
-            selectedItems[stateId].outTouched = true; // 🟢 ДОДАНО: Фіксуємо, що OUT був активований
+
+        if (type === 'IN') {
+            selectedItems[stateId].inIdx = idx;
+            selectedItems[stateId].inText = formattedNum;
+            selectedItems[stateId].lastActive = 'IN';
+        } else {
+            selectedItems[stateId].outIdx = idx;
+            selectedItems[stateId].outText = formattedNum;
+            selectedItems[stateId].lastActive = 'OUT';
+            selectedItems[stateId].outTouched = true;
         }
-        
+
         const centralValSpan = document.getElementById(`float-val-${stateId}`);
-        if(centralValSpan) {
-            const activeLbl = it.label ? it.label.replace(/^[-—–:]\s*/, '') : it.number;
-            centralValSpan.innerText = activeLbl;
-            centralValSpan.style.display = 'block';
+        if (centralValSpan) {
+            centralValSpan.innerHTML = formatScaleHeaderHtml(items, selectedItems[stateId], true);
+            centralValSpan.style.display = 'flex';
         }
-        
+
         const widget = sliderEl ? sliderEl.closest('.global-scale-widget') : null;
-        if(widget) {
+        if (widget) {
             widget.classList.add('active');
-            widget.querySelector('.clear-btn').style.visibility = 'visible';
+            const cBtn = widget.querySelector('.clear-btn');
+            if (cBtn) cBtn.style.visibility = 'visible';
         }
 
         if (sliderEl) {
-            const maxIdx = items.length - 1; const originIdx = getScaleOriginIdx(items);
-const percent = (idx / maxIdx) * 100; const originPercent = (originIdx / maxIdx) * 100;
-const fillStart = Math.min(percent, originPercent); const fillEnd = Math.max(percent, originPercent);
-            
-            // 🟢 ВИПРАВЛЕНО: Якщо рухаємо IN, або якщо це OUT і він активний — фарбуємо. Інакше — сірий.
-            let isRowActive = (type === 'IN') || (type === 'OUT' && selectedItems[stateId].outTouched);
-            
+            const maxIdx = items.length - 1;
+            const originIdx = getScaleOriginIdx(items);
+            const isRowActive = (type === 'IN') || (type === 'OUT' && selectedItems[stateId].outTouched);
+            const color = type === 'IN' ? 'var(--text-desc)' : 'var(--accent)';
+            sliderEl.style.background = getScaleTrackBg(idx, originIdx, maxIdx, isRowActive, color);
             if (isRowActive) {
-                const color = type === 'IN' ? 'var(--text-desc)' : 'var(--accent)';
-                sliderEl.style.background = `linear-gradient(to right, var(--border) ${fillStart}%, ${color} ${fillStart}%, ${color} ${fillEnd}%, var(--border) ${fillEnd}%)`;
-                sliderEl.style.border = `1px solid ${color}`;
                 sliderEl.classList.add(type === 'IN' ? 'active-in' : 'active-out');
-            } else {
-                sliderEl.style.background = `var(--border)`;
-                sliderEl.style.border = `1px solid var(--border)`;
             }
         }
-        
+
+        updateReport();
+    }
+
+    function markOutTouched(category, outIdxOverride = null) {
+        const items = findScaleItems(category);
+        if (!items.length) return;
+        const stateId = `deltaCat_${category}`;
+        const originIdx = getScaleOriginIdx(items);
+        const safeOutIdx = Number.isFinite(outIdxOverride)
+            ? Math.max(0, Math.min(items.length - 1, outIdxOverride))
+            : (selectedItems[stateId] ? selectedItems[stateId].outIdx : originIdx);
+
+        if (!selectedItems[stateId]) {
+            selectedItems[stateId] = {
+                category, inIdx: originIdx, outIdx: safeOutIdx,
+                inText: formatScaleNum(items[originIdx].number, items),
+                outText: formatScaleNum(items[safeOutIdx].number, items),
+                note: "",
+                outTouched: true,
+                lastActive: 'OUT'
+            };
+        } else {
+            selectedItems[stateId].outIdx = safeOutIdx;
+            selectedItems[stateId].outText = formatScaleNum(items[safeOutIdx].number, items);
+            selectedItems[stateId].outTouched = true;
+            selectedItems[stateId].lastActive = 'OUT';
+        }
+
+        const valSpan = document.getElementById(`float-val-${stateId}`);
+        if (valSpan) {
+            valSpan.innerHTML = formatScaleHeaderHtml(items, selectedItems[stateId], true);
+            valSpan.style.display = 'flex';
+        }
+
+        saveData();
         updateReport();
     }
 
@@ -3547,7 +3765,7 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
             const isSmartCat = (catLower === 'practices' || catLower === 'now');
             let activeTriggers = [];
             let currentTopItems = [];
-            let recCount = 0;
+            let recCount = null;
             let isFilteringActive = false;
 
             if (isSmartCat) {
@@ -3708,8 +3926,8 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
                 }
 
                 recCount = (isSmartSortEnabled && hasTriageInput)
-                    ? currentTopItems.length
-                    : blockData.items.filter(i => i.type === 'item').length;
+    ? currentTopItems.length
+    : null;
             }
 
 
@@ -3758,13 +3976,16 @@ if (catLower === 'practices') {
     // 3. Формуємо підпис кнопки з лічильником (якщо фільтр активний)
     let starLabel = starFilterLevel > 0 ? `${starIcon} (${starredCount})` : starIcon;
 
+    // 4. Формуємо підпис смарт-кнопки (число показуємо лише коли є активний підбір)
+    let smartLabel = recCount !== null ? `✦ (${recCount})` : '✦';
+
     smartBtnHtml = `
         <button class="smart-toggle ${starFilterLevel > 0 ? 'active' : ''}" 
         onclick="toggleStarFilter(event)" 
         style="color: #e5a000; border-color: #e5a000; ${starFilterLevel > 0 ? 'background: rgba(229, 160, 0, 0.1);' : ''}" 
         title="Універсальні / Улюблені">${starLabel}</button>
         
-        <button class="smart-toggle ${isSmartSortEnabled ? 'active' : ''}" onclick="toggleSmartSort(event)">✨ (${recCount})</button>
+        <button class="smart-toggle ${isSmartSortEnabled ? 'active' : ''}" onclick="toggleSmartSort(event)">${smartLabel}</button>
     `;
 }
 
@@ -4581,8 +4802,8 @@ if (linksHtml) statsContent += linksHtml;
                     assistBtn.classList.toggle('has-matches', hasDynamicState);
                     assistBtn.classList.toggle('is-open', !!window.isBestNowSheetOpen);
                     assistBtn.innerHTML = hasDynamicState
-                        ? `<span class="fab-assist-star">✨</span><span class="fab-assist-count">${totalRecs}</span>`
-                        : `<span class="fab-assist-star">✨</span>`;
+    ? `<span class="fab-assist-star">✦</span><span class="fab-assist-count">${totalRecs}</span>`
+    : `<span class="fab-assist-star">✦</span>`;
                 } else {
                     assistBtn.style.display = 'none';
                     if (window.isBestNowSheetOpen) closeBestNowSheet(true);
@@ -4620,11 +4841,11 @@ if (linksHtml) statsContent += linksHtml;
                 clickableArea.className = 'option-clickable-area';
                 clickableArea.style.width = '100%';
                 clickableArea.innerHTML = `
-                    <div class="option-name" style="padding-right: 16px; font-size: 12px; font-weight: 700;">${renderInlineMarkdown(itemName)}${activeMetaHtml}</div>
-                    <div style="position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%) !important; display: flex; gap: 2px; z-index: 2; align-items: center;">
-                        <span class="unified-menu-btn" style="color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; cursor:pointer; padding: 4px 6px; transition: all 0.2s; line-height:1; user-select:none;">⋮</span>
-                    </div>
-                `;
+    <div class="option-name" style="padding-right: 16px; font-size: 12px; font-weight: 700;">${renderInlineMarkdown(itemName)}${activeMetaHtml}</div>
+    <div class="hub-menu-wrap" style="position: absolute; top: 50%; right: 6px; transform: translateY(-50%); display: flex; gap: 2px; z-index: 2; align-items: center;">
+        <span class="unified-menu-btn" style="color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; cursor:pointer; padding: 4px 6px; transition: all 0.2s; line-height:1; user-select:none;">⋮</span>
+    </div>
+`;
                 clickableArea.onclick = (e) => {
                     e.stopPropagation();
                     document.querySelectorAll('.option-info.open').forEach(el => {
@@ -4775,7 +4996,7 @@ if (linksHtml) statsContent += linksHtml;
             const sheetTitle = document.getElementById('best-now-sheet-title');
             const sheetBody = document.getElementById('best-now-sheet-body');
             if (sheetTitle) {
-                sheetTitle.innerText = hasDynamicState ? `✨ Best Now (${totalRecs})` : '✨ Універсальні';
+                sheetTitle.innerText = hasDynamicState ? `✦ Best Now (${totalRecs})` : '✦ Універсальні';
             }
             if (sheetBody) {
                 renderHubSections(sheetBody, 'sheet_');
@@ -4830,7 +5051,7 @@ if (linksHtml) statsContent += linksHtml;
                 iconBtn.type = 'button';
                 iconBtn.className = 'best-now-strip-icon';
                 iconBtn.title = isIdle ? 'Інша пара' : 'Розгорнути Best Now';
-                iconBtn.innerText = '✨';
+                iconBtn.innerText = '✦';
                 iconBtn.onclick = isIdle ? reshuffleIdleBestNow : toggleStripExpand;
                 stripHead.appendChild(iconBtn);
 
@@ -4918,40 +5139,34 @@ if (linksHtml) statsContent += linksHtml;
 
     function updateScaleSlider(category, val, sliderEl) {
         const items = findScaleItems(category);
-        if(!items.length) return;
-        
-        const idx = parseInt(val);
+        if (!items.length) return;
+
+        const idx = Math.max(0, Math.min(items.length - 1, parseInt(val, 10)));
         const it = items[idx];
         const formattedNum = formatScaleNum(it.number, items);
-        
-        selectedItems[`scaleCat_${category}`] = { category, index: idx, text: formattedNum };
-        
-        // Оновлюємо текст і показуємо блок
-        const valSpan = document.getElementById(`float-val-scaleCat_${category}`);
-        if(valSpan) {
-            valSpan.innerText = it.label ? it.label.replace(/^[-—–:]\s*/, '') : '';
-            valSpan.style.display = 'block'; // ЗМІНЕНО: тепер просто показуємо блок
+        const stateId = `scaleCat_${category}`;
+        const prevNote = selectedItems[stateId] ? (selectedItems[stateId].note || "") : "";
+
+        selectedItems[stateId] = { category, index: idx, text: formattedNum, note: prevNote };
+
+        const valSpan = document.getElementById(`float-val-${stateId}`);
+        if (valSpan) {
+            valSpan.innerHTML = formatScaleHeaderHtml(items, selectedItems[stateId], false);
+            valSpan.style.display = 'flex';
         }
-        
+
         const widget = sliderEl ? sliderEl.closest('.global-scale-widget') : null;
-        if(widget) {
+        if (widget) {
             widget.classList.add('active');
             const clearBtn = widget.querySelector('.clear-btn');
-            if(clearBtn) clearBtn.style.visibility = 'visible';
+            if (clearBtn) clearBtn.style.visibility = 'visible';
         }
 
-        // Анімація двостороннього заповнення (рух тексту ВИДАЛЕНО)
         if (sliderEl) {
             const maxIdx = items.length - 1;
-const originIdx = getScaleOriginIdx(items);
-const percent = (idx / maxIdx) * 100;
-const originPercent = (originIdx / maxIdx) * 100;
-
-const fillStart = Math.min(percent, originPercent);
-const fillEnd = Math.max(percent, originPercent);
-            
-            sliderEl.style.background = `linear-gradient(to right, var(--border) ${fillStart}%, var(--accent) ${fillStart}%, var(--accent) ${fillEnd}%, var(--border) ${fillEnd}%)`;
-            sliderEl.style.border = "1px solid var(--accent)";
+            const originIdx = getScaleOriginIdx(items);
+            sliderEl.style.background = getScaleTrackBg(idx, originIdx, maxIdx, true, 'var(--accent)');
+            sliderEl.classList.add('active-out');
         }
 
         updateReport();
