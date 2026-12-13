@@ -176,7 +176,7 @@
 
 
 
-*comment: **tension**: ⚡, pain: 💢, heavy/pressure: 🪨,* pulling/viscous: 🕸️, *pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, stormy/flow: 🌊, **wellbeing**:* 💛
+*comment: **tension**: ⚡, pain: 💢, heavy/pressure: 🪨, pulling/viscous: 🕸️, pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, stormy/flow: 🌊, **wellbeing**: 💛*
 
 \- - - - -
 
@@ -964,3 +964,4 @@
 
 > 🪷
 
+q
