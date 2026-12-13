@@ -123,7 +123,7 @@
 
 \- - - - -
 
-# now [mods: ▶, ♥]
+# now [quick: 👁, 👂, 👃, 🌬, 👆] [mods: ▶, ♥]
 
 **Sensory Channels**
 
@@ -254,7 +254,7 @@
 
 \- - - - -
 
-# body
+# body [quick: +, –, •]
 
 ### felt-sense
 
@@ -387,7 +387,7 @@
 
 \- - - - -
 
-# emotions [mods: ↗, ↙, ⊡, ×, ≈]
+# emotions [quick: +, –, •] [mods: ↗, ↙, ⊡, ×, ≈]
 
 - SEEK
 - RAGE
@@ -517,7 +517,7 @@
 
 \- - - - -
 
-# thoughts
+# thoughts [quick: 💬, 🖼, •]
 
 ### Distortions & Filters
 
@@ -592,7 +592,13 @@
 
 \- - - - -
 
-# reactions [mods: ⊡, ✘, ✓]
+# urges [quick: +, –, •]
+
+- sugar
+
+\- - - - -
+
+# doing [quick: ✓, ⊡, ✘, •] [mods: ⊡, ✘, ✓]
 
 ### Escape & Dopamine
 
@@ -944,4 +950,4 @@
 
 *comment: ♥ (Great / Shift), ✓ (Helped), ✘ (No effect), ↯ (Worse / Backfired)*
 
-> **Ultimate** 🪷 **Tracker** 
+> **Ultimate** 🪷 **Tracker**

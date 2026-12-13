@@ -394,10 +394,10 @@ em {
     border-left: 4px solid #d0d009;
 }
 
-[id*="somatic" i] .category-header {
+[id*="Doing" i] .category-header {
     border-left: 4px solid #5a9cb8;
 }
-[data-theme="dark"] [id*="somatic" i] .category-header {
+[data-theme="dark"] [id*="Doing" i] .category-header {
     border-left: 4px solid #7cb0c9;
 }
 
@@ -412,11 +412,13 @@ em {
 
 [id*="affects" i] .category-header,
 [id*="needs" i] .category-header,
+[id*="urges" i] .category-header,
 [id*="boundaries" i] .category-header {
     border-left: 4px solid #e54709;
 }
 [data-theme="dark"] [id*="affects" i] .category-header,
 [data-theme="dark"] [id*="needs" i] .category-header,
+[data-theme="dark"] [id*="urges" i] .category-header,
 [data-theme="dark"] [id*="boundaries" i] .category-header {
     border-left: 4px solid #c45b43;
 }
@@ -4277,4 +4279,292 @@ body.best-now-scroll-lock {
     line-height: 1 !important;
     margin-top: 0 !important;
     margin-bottom: 0 !important;
+}
+
+
+
+
+
+/* Вирівнювання навігаційних стрілок і зниження їхньої візуальної ваги */
+.cat-nav-controls {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 34px;
+    flex-shrink: 0;
+}
+
+.category-header .subgroups-toggle-btn,
+.category-header .category-chevron,
+.subheader-title .subheader-chevron {
+    opacity: 0.28 !important;
+    transition: opacity 0.15s ease, transform 0.2s ease;
+}
+
+@media (hover: hover) {
+    .cat-nav-controls:hover .subgroups-toggle-btn,
+    .cat-nav-controls:hover .category-chevron,
+    .subheader-title:hover .subheader-chevron {
+        opacity: 0.65 !important;
+    }
+}
+
+.quick-tap-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Швидкі кнопки зрізу на шапках категорій */
+.quick-tap-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-right: 6px;
+    padding-right: 10px;
+    position: relative;
+}
+
+.quick-tap-group::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 16px;
+    background: var(--border);
+    opacity: 0.65;
+}
+
+.quick-tap-btn {
+    position: relative;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    opacity: 0.68;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+}
+
+.quick-tap-btn .qt-sym {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.quick-tap-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.quick-tap-btn:hover {
+    opacity: 1;
+    background: rgba(125, 133, 127, 0.09);
+}
+
+.quick-tap-btn:active {
+    transform: scale(0.88);
+}
+
+.quick-tap-btn.active {
+    opacity: 1;
+    background: var(--accent-light);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.quick-tap-btn .qt-cnt {
+    position: absolute;
+    top: -3px;
+    right: -2px;
+    min-width: 13px;
+    height: 13px;
+    padding: 0 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.quick-stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--border);
+    font-size: 11px;
+    color: var(--text-desc);
+}
+
+.quick-stats-bar .qs-mode {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--accent-light);
+    color: var(--accent);
+}
+
+.quick-stats-bar .qs-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.quick-stats-bar .qs-item svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.quick-stats-bar .qs-item b {
+    color: var(--text-main);
+    font-weight: 800;
+}
+
+.quick-stats-bar .qs-sep {
+    opacity: 0.4;
+}
+
+@media (max-width: 480px) {
+    .category-header.has-quick-taps .cat-analytic-wrap {
+        display: none;
+    }
+    .cat-nav-controls {
+        min-width: 28px;
+        gap: 5px;
+    }
+    .quick-tap-group {
+        gap: 2px;
+        margin-right: 4px;
+        padding-right: 7px;
+    }
+    .quick-tap-btn {
+        flex: 0 0 28px;
+        width: 28px;
+        height: 28px;
+        font-size: 15px;
+    }
+    .quick-tap-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+
+
+
+
+/* Активні швидкі кнопки у режимі My State */
+#app-container.my-state-mode .category-block.has-active-quick .category-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+}
+
+#app-container.my-state-mode .category-block.has-active-quick .category-header-left {
+    flex: 0 1 auto !important;
+    width: auto !important;
+}
+
+#app-container.my-state-mode .category-block.has-active-quick .category-header-right {
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+#app-container.my-state-mode .category-block.has-active-quick .category-header-right > :not(.quick-tap-group) {
+    display: none !important;
+}
+
+#app-container.my-state-mode .category-block.has-active-quick .quick-tap-group {
+    display: inline-flex !important;
+    border-right: none !important;
+    padding-right: 0 !important;
+    margin-right: 0 !important;
+    gap: 4px !important;
+}
+
+#app-container.my-state-mode .category-block.has-active-quick .quick-tap-btn:not(.active) {
+    display: none !important;
+}
+
+#app-container.my-state-mode .category-block.has-active-quick .quick-tap-btn.active {
+    pointer-events: auto !important;
+}
+
+
+
+
+
+.quick-tap-btn .qt-sym {
+    pointer-events: none;
+}
+
+/* Спокійна світла підказка при наведенні миші */
+.quick-tooltip {
+    position: fixed;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text-desc);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(2px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.quick-tooltip.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.quick-tooltip .qt-sub {
+    font-size: 9.5px;
+    font-weight: 500;
+    opacity: 0.65;
 }

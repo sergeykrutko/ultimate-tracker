@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -294,9 +294,26 @@
 
 
 
+    let iosHapticLabel = null;
     function haptic() {
-    if (navigator.vibrate) navigator.vibrate(10); // 10 мілісекунд — ідеальний легкий "тік"
-}
+        if (navigator.vibrate) {
+            navigator.vibrate(10);
+            return;
+        }
+        try {
+            if (!iosHapticLabel) {
+                iosHapticLabel = document.createElement('label');
+                iosHapticLabel.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;';
+                const inp = document.createElement('input');
+                inp.type = 'checkbox';
+                inp.setAttribute('switch', '');
+                iosHapticLabel.appendChild(inp);
+                iosHapticLabel.addEventListener('click', (e) => e.stopPropagation());
+                document.body.appendChild(iosHapticLabel);
+            }
+            iosHapticLabel.click();
+        } catch (e) {}
+    }
 
 
 
@@ -1843,8 +1860,23 @@ if (line.startsWith('# ') && (nextH1IsCategory || !currentCat || isCurrentTopSca
                     catTitle = catTitle.replace(modsMatch[0], '').trim();
                 }
 
+                let quick = null;
+                let quickHints = {};
+                const quickMatch = catTitle.match(/\[quick:\s*(.+?)\]/i);
+                if (quickMatch) {
+                    quick = [];
+                    quickMatch[1].split(',').forEach(part => {
+                        const [rawSym, ...hintParts] = part.split('=');
+                        const sym = (rawSym || '').trim();
+                        if (!sym) return;
+                        quick.push(sym);
+                        if (hintParts.length > 0) quickHints[sym] = hintParts.join('=').trim();
+                    });
+                    catTitle = catTitle.replace(quickMatch[0], '').trim();
+                }
+
                 catTitle = catTitle.replace(/\*/g, '').trim();
-                currentCat = { type: isDelta ? 'delta-category' : (isScale ? 'scale-category' : 'category'), title: catTitle, items: [], tags: tags, mods: mods || [], desc: isScale ? headerHiddenInfo : "" };
+                currentCat = { type: isDelta ? 'delta-category' : (isScale ? 'scale-category' : 'category'), title: catTitle, items: [], tags: tags, mods: mods || [], quick: quick || [], quickHints: quickHints, desc: isScale ? headerHiddenInfo : "" };
                 blocks.push(currentCat);
                 return;
             }
@@ -3404,7 +3436,8 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
     function collapseAllCategories() {
         // 1. Згортаємо всі відкриті категорії та верхній блок Inner Climate
         document.querySelectorAll('#app-container .category-header').forEach(header => {
-            header.parentElement.classList.remove('expanded');
+            const catBlock = header.closest('.category-block');
+            if (catBlock) catBlock.classList.remove('expanded');
         });
         document.querySelectorAll('#app-container > .expanded').forEach(block => {
             block.classList.remove('expanded');
@@ -3684,11 +3717,14 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
             if (blockData.type === 'scale-category' || blockData.type === 'delta-category') {
                 processStat(blockData.title);
             } else {
-                // Перевіряємо звичайні картки та вбудовані шкали
+                // Перевіряємо звичайні картки, вбудовані шкали та швидкі кнопки
                 blockData.items.forEach(item => {
                     if (item.type === 'item' && item.name) processStat(item.name);
                     if ((item.type === 'inline-scale' || item.type === 'inline-delta') && item.title) processStat(item.title);
                 });
+                if (Array.isArray(blockData.quick)) {
+                    blockData.quick.forEach(sym => processStat(`${blockData.title}:${sym}`));
+                }
             }
             catTotals[blockData.title] = cTotal;
             grandTotalClicks += cTotal;
@@ -3751,6 +3787,7 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
             const customArr = selectedItems[`custom_${category}`] || [];
             selectedInCat += customArr.length;
             // Враховуємо вбудовані шкали та дельти в бейджі
+            // Враховуємо вбудовані шкали, дельти та швидкі тапи в бейджі
             blockData.items.forEach(item => {
                 if (item.type === 'inline-scale' && selectedItems[`scaleCat_${item.title}`]) {
                     selectedInCat++;
@@ -3759,6 +3796,10 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
                     selectedInCat++;
                 }
             });
+            const quickState = selectedItems[`quick_${category}`];
+            if (quickState && quickState.counts) {
+                selectedInCat += Object.values(quickState.counts).reduce((sum, n) => sum + n, 0);
+            }
 
            // --- ПСИХОЛОГІЧНИЙ ТРІАЖ 5.0 (Точні теги + Центр шкал + Криза + Now) ---
             const catLower = category.toLowerCase();
@@ -4021,15 +4062,43 @@ if (category === 'Inbox') {
                 </div>
                 <div class="category-header-right">
                     ${smartBtnHtml}
-                    ${hasSubheaders ? `<div class="subgroups-toggle-btn" title="Всі підгрупи">⇕</div>` : ''}
-                    <div class="category-chevron">▼</div>
+                    <div class="cat-nav-controls">
+                        ${hasSubheaders ? `<div class="subgroups-toggle-btn" title="Всі підгрупи">⇕</div>` : ''}
+                        <div class="category-chevron">▼</div>
+                    </div>
                 </div>
             `;
 
+            if (blockData.quick && blockData.quick.length > 0) {
+                header.classList.add('has-quick-taps');
+                const quickGroup = document.createElement('div');
+                quickGroup.className = 'quick-tap-group';
+                const quickCounts = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts) || {};
+
+                blockData.quick.forEach(sym => {
+                    const count = quickCounts[sym] || 0;
+                    const qBtn = document.createElement('button');
+                    qBtn.type = 'button';
+                    qBtn.className = `quick-tap-btn ${count > 0 ? 'active' : ''}`;
+                    qBtn.dataset.quickSym = sym;
+                    qBtn.dataset.tooltip = getQuickTooltip(category, sym, blockData.quickHints);
+                    qBtn.innerHTML = count > 1
+                        ? `<span class="qt-sym">${renderQuickSymbol(sym)}</span><sup class="qt-cnt">${count}</sup>`
+                        : `<span class="qt-sym">${renderQuickSymbol(sym)}</span>`;
+                    qBtn.onclick = (e) => tapQuickBtn(category, sym, e);
+                    attachLongPress(qBtn, () => resetQuickBtn(category, sym), 350);
+                    quickGroup.appendChild(qBtn);
+                });
+
+                const rightBox = header.querySelector('.category-header-right');
+                rightBox.insertBefore(quickGroup, rightBox.firstChild);
+            }
+
             // 1. Бронебійний клік по самій шапці (▼ або фон)
             header.addEventListener('click', (e) => {
-                // Якщо клікнули по ⇕ або смарт-фільтрах — шапка не реагує!
-                if (e.target.closest('.subgroups-toggle-btn') || e.target.closest('.smart-toggle')) return;
+                // Якщо клікнули по ⇕, смарт-фільтрах або швидких кнопках – шапка не реагує!
+                if (e.target.closest('.subgroups-toggle-btn') || e.target.closest('.smart-toggle') || e.target.closest('.quick-tap-group')) return;
+
                 
                 const isNowExpanded = block.classList.toggle('expanded');
                 if (!isNowExpanded) {
@@ -4676,6 +4745,21 @@ if (linksHtml) statsContent += linksHtml;
 
             });
 
+            if (blockData.quick && blockData.quick.length > 0) {
+                const statParts = [];
+                blockData.quick.forEach(sym => {
+                    const st = trackerStats[`${category}:${sym}`];
+                    const val = st ? (statsMode === 'month' ? st.month : st.all) : 0;
+                    if (val > 0) statParts.push(`<span class="qs-item">${sym} <b>${val}</b></span>`);
+                });
+                if (statParts.length > 0) {
+                    const qStatsBar = document.createElement('div');
+                    qStatsBar.className = 'quick-stats-bar';
+                    qStatsBar.innerHTML = `<span class="qs-mode">${statsMode === 'month' ? '30D' : 'ALL'}</span>${statParts.join('<span class="qs-sep">·</span>')}`;
+                    containerWrap.prepend(qStatsBar);
+                }
+            }
+
             contentDiv.appendChild(containerWrap);
 
            // МАГІЯ: Перевіряємо, чи є в цій категорії хоча б одна звичайна кнопка (не шкала)
@@ -5110,6 +5194,210 @@ if (linksHtml) statsContent += linksHtml;
         // ==========================================
     }
 
+    function renderQuickSymbol(sym) {
+    const map = {
+        '👁': '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+        '👂': '<svg viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 5.5-5.5 5.8-5.5 9.5a3.2 3.2 0 1 1-6.4 0"/><path d="M14.8 8.5a2.4 2.4 0 0 0-4.8 0v1a2 2 0 1 1 0 4"/></svg>',
+        '👃': '<svg viewBox="0 0 24 24"><path d="M11 4.5 15.6 14c1 2-.2 4.5-2.4 4.5h-2.4a2.2 2.2 0 0 1-2.2-2.2"/><path d="M11.6 16c-.5-.7-1.6-.6-2 .1"/></svg>',
+        '🌬': '<svg viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H3"/><path d="M9.6 4.6A2 2 0 1 1 11 8H3"/><path d="M12.6 19.4A2 2 0 1 0 14 16H3"/></svg>',
+        '🦶': '<svg viewBox="0 0 24 24"><path d="M10 10.5c2.2-.8 5.2-.2 5.4 2.6.1 1.7-1.1 2.9-1.1 4.8 0 1.4-1 2.4-2.3 2.4s-2.3-1-2.3-2.5c0-1.9-1.2-3.4-1.2-5 0-1.1.5-1.9 1.5-2.3Z"/><circle cx="9.2" cy="6.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.2" cy="5.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="6.7" r="0.9" fill="currentColor" stroke="none"/><circle cx="16.5" cy="8.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
+        '👆': '<svg viewBox="0 0 24 24"><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3L2.4 16a2 2 0 0 1 2.8-2.8L7 15"/></svg>',
+        '✋': '<svg viewBox="0 0 24 24"><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3L2.4 16a2 2 0 0 1 2.8-2.8L7 15"/></svg>',
+        '💬': '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5Z"/></svg>',
+        '🖼': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="m21 15.5-4.5-4.5a1.8 1.8 0 0 0-2.6 0L6.5 18.5"/></svg>'
+    };
+    const clean = String(sym || '').replace(/[\uFE0E\uFE0F]/g, '').trim();
+    return map[clean] || sym;
+}
+
+
+function getQuickTooltip(category, sym, customHints) {
+        if (customHints && customHints[sym]) return customHints[sym];
+        const cat = String(category || '').toLowerCase().trim();
+        const s = String(sym || '').replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+        const byCat = {
+            'now:👁': 'Бачу – візуальний контакт',
+            'now:👂': 'Чую – звуки й тиша',
+            'now:👃': 'Запах / смак',
+            'now:🌬': 'Дихаю – вдих і видих',
+            'now:👆': 'Дотик – шкіра й опора',
+            'now:✋': 'Дотик – шкіра й опора',
+            'now:🦶': 'Опора – вага тіла',
+            'body:+': 'Комфорт – легкість, тепло',
+            'body:–': 'Напруга – спазм, дискомфорт',
+            'body:•': 'Тілесне відчуття як факт',
+            'emotions:+': 'Притягнення – тепло, інтерес',
+            'emotions:–': 'Відштовхування – мінус, спротив',
+            'emotions:•': 'Рівно або невизначено',
+            'thoughts:💬': 'Слова – внутрішній голос, думка',
+            'thoughts:🖼': 'Образ – картинка, сценарій в уяві',
+            'thoughts:•': 'Думка як факт',
+            'urges:+': 'Хочу – потяг до чогось',
+            'urges:–': 'Не хочу – імпульс уникнути',
+            'urges:•': 'Фоновий імпульс без вектора',
+            'doing:✓': 'Свідома дія / вибір',
+            'doing:⊡': 'Пауза – помітив і втримався',
+            'doing:✘': 'Автопілот – зрив у реакцію',
+            'doing:•': 'Дія як факт (нейтральний рух)'
+        };
+        if (byCat[`${cat}:${s}`]) return byCat[`${cat}:${s}`];
+        const fallback = {
+            '👁': 'Бачу', '👂': 'Чую', '👃': 'Запах / смак', '🌬': 'Дихаю',
+            '👆': 'Дотик / опора', '✋': 'Дотик / опора', '🦶': 'Опора',
+            '💬': 'Слова / думка', '🖼': 'Образ в уяві',
+            '+': 'Плюс / притягнення', '–': 'Мінус / напруга', '•': 'Нейтрально / факт',
+            '✓': 'Свідомо', '⊡': 'Утримався', '✘': 'Автопілот'
+        };
+        return fallback[s] || '';
+    }
+
+    let quickTooltipEl = null;
+    let quickTooltipTimer = null;
+    let quickTooltipTarget = null;
+
+    function hideQuickTooltip() {
+        clearTimeout(quickTooltipTimer);
+        quickTooltipTimer = null;
+        quickTooltipTarget = null;
+        if (quickTooltipEl) quickTooltipEl.classList.remove('visible');
+    }
+
+    function showQuickTooltip(btn) {
+        const text = btn.dataset.tooltip;
+        if (!text) return;
+        if (!quickTooltipEl) {
+            quickTooltipEl = document.createElement('div');
+            quickTooltipEl.id = 'quick-tooltip';
+            quickTooltipEl.className = 'quick-tooltip';
+            document.body.appendChild(quickTooltipEl);
+        }
+        const isActive = btn.classList.contains('active');
+        quickTooltipEl.innerHTML = isActive
+            ? `<span>${text}</span><span class="qt-sub">утримання – скинути</span>`
+            : `<span>${text}</span>`;
+
+        const rect = btn.getBoundingClientRect();
+        quickTooltipEl.style.left = '0px';
+        quickTooltipEl.style.top = '0px';
+        const tipRect = quickTooltipEl.getBoundingClientRect();
+
+        let left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(10, Math.min(window.innerWidth - tipRect.width - 10, left));
+        let top = rect.top - tipRect.height - 8;
+        if (top < 10) top = rect.bottom + 8;
+
+        quickTooltipEl.style.left = left + 'px';
+        quickTooltipEl.style.top = top + 'px';
+        quickTooltipEl.classList.add('visible');
+    }
+
+    document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const btn = e.target.closest('.quick-tap-btn');
+        if (!btn) {
+            if (quickTooltipTarget) hideQuickTooltip();
+            return;
+        }
+        if (btn === quickTooltipTarget) return;
+
+        hideQuickTooltip();
+        quickTooltipTarget = btn;
+        quickTooltipTimer = setTimeout(() => {
+            if (quickTooltipTarget === btn) showQuickTooltip(btn);
+        }, 450);
+    });
+
+    document.addEventListener('pointerout', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const fromBtn = e.target.closest('.quick-tap-btn');
+        if (fromBtn && (!e.relatedTarget || !fromBtn.contains(e.relatedTarget))) {
+            hideQuickTooltip();
+        }
+    });
+    document.addEventListener('pointerdown', hideQuickTooltip, { passive: true });
+    window.addEventListener('scroll', hideQuickTooltip, { passive: true });
+
+
+    let lastQuickResetAt = 0;
+
+    function toSuperscript(num) {
+        const map = { '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹' };
+        return String(num).split('').map(ch => map[ch] || ch).join('');
+    }
+
+    function getCategorySelectedCount(category) {
+        let count = Object.values(selectedItems).filter(i => i && i.category === category).length;
+        const customArr = selectedItems[`custom_${category}`] || [];
+        count += customArr.length;
+        const blockData = parsedBlocks.find(b => b.title === category);
+        if (blockData && Array.isArray(blockData.items)) {
+            blockData.items.forEach(item => {
+                if (item.type === 'inline-scale' && selectedItems[`scaleCat_${item.title}`]) count++;
+                if (item.type === 'inline-delta' && selectedItems[`deltaCat_${item.title}`]) count++;
+            });
+        }
+        const quickState = selectedItems[`quick_${category}`];
+        if (quickState && quickState.counts) {
+            count += Object.values(quickState.counts).reduce((sum, n) => sum + n, 0);
+        }
+        return count;
+    }
+
+    function syncQuickUI(category, sym) {
+        const block = document.getElementById(`cat-${category.replace(/\s+/g, '-')}`);
+        if (block) {
+            const count = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;
+            const qBtn = Array.from(block.querySelectorAll('.quick-tap-btn')).find(b => b.dataset.quickSym === sym);
+            if (qBtn) {
+                qBtn.classList.toggle('active', count > 0);
+                let cntEl = qBtn.querySelector('.qt-cnt');
+                if (count > 1) {
+                    if (!cntEl) {
+                        cntEl = document.createElement('sup');
+                        cntEl.className = 'qt-cnt';
+                        qBtn.appendChild(cntEl);
+                    }
+                    cntEl.textContent = count;
+                } else if (cntEl) {
+                    cntEl.remove();
+                }
+            }
+            const badge = block.querySelector('.category-badge');
+            if (badge) {
+                const totalInCat = getCategorySelectedCount(category);
+                badge.textContent = totalInCat;
+                badge.classList.toggle('has-items', totalInCat > 0);
+            }
+        }
+        saveData();
+        updateReport();
+        if (typeof isMyStateMode !== 'undefined' && isMyStateMode) {
+            filterItems();
+        }
+    }
+
+    function tapQuickBtn(category, sym, event) {
+        if (event) event.stopPropagation();
+        if (Date.now() - lastQuickResetAt < 400) return;
+        const key = `quick_${category}`;
+        if (!selectedItems[key]) selectedItems[key] = { quickCat: category, counts: {} };
+        selectedItems[key].counts[sym] = (selectedItems[key].counts[sym] || 0) + 1;
+        isEdited = true;
+        if (typeof haptic === 'function') haptic();
+        syncQuickUI(category, sym);
+    }
+
+    function resetQuickBtn(category, sym) {
+        const key = `quick_${category}`;
+        if (!selectedItems[key] || !selectedItems[key].counts[sym]) return;
+        lastQuickResetAt = Date.now();
+        delete selectedItems[key].counts[sym];
+        if (Object.keys(selectedItems[key].counts).length === 0) delete selectedItems[key];
+        isEdited = true;
+        if (typeof haptic === 'function') haptic();
+        syncQuickUI(category, sym);
+    }
+
     function toggleItem(id, category, name, parent) {
         if (selectedItems[id]) delete selectedItems[id]; 
         else selectedItems[id] = { category, name, parent: parent || null, scale: null, mods: [] };
@@ -5358,7 +5646,21 @@ function updateReport() {
                 if (customArr.length > 0) {
                     const customMapped = customArr.map(c => `*_${c}_*`);
                     catParts.push(...customMapped);
-                    totalCount += customMapped.length;
+                    totalCount += customArr.length;
+                }
+
+                const quickObj = selectedItems[`quick_${category}`];
+                if (quickObj && quickObj.counts) {
+                    const orderedSyms = (block.quick && block.quick.length)
+                        ? block.quick.filter(s => quickObj.counts[s] > 0)
+                        : Object.keys(quickObj.counts).filter(s => quickObj.counts[s] > 0);
+                    if (orderedSyms.length > 0) {
+                        const quickStr = orderedSyms
+                            .map(s => quickObj.counts[s] > 1 ? `${s}${toSuperscript(quickObj.counts[s])}` : s)
+                            .join(' ');
+                        catParts.unshift(quickStr);
+                        totalCount += orderedSyms.reduce((sum, s) => sum + quickObj.counts[s], 0);
+                    }
                 }
 
                 if (catParts.length > 0) {
@@ -5472,6 +5774,7 @@ function filterItems() {
     const appContainer = document.getElementById('app-container');
     if (isSearching) appContainer.classList.add('search-compact-mode');
     else appContainer.classList.remove('search-compact-mode');
+    appContainer.classList.toggle('my-state-mode', typeof isMyStateMode !== 'undefined' && isMyStateMode && !isTextSearching);
 
     document.getElementById('clear-search-btn').style.display = (hasAnyText || isSearchBlankFocus) ? 'block' : 'none';
 
@@ -5760,12 +6063,26 @@ function filterItems() {
         });
 
         // 6. СТАТУС ВІДОБРАЖЕННЯ КАТЕГОРІЇ
+        const activeQuickBtns = block.querySelectorAll('.quick-tap-btn.active');
+        const activeQuickTaps = Array.from(activeQuickBtns).reduce((sum, b) => {
+            const cntEl = b.querySelector('.qt-cnt');
+            return sum + (cntEl ? (parseInt(cntEl.textContent, 10) || 1) : 1);
+        }, 0);
+        const hasActiveQuick = activeQuickTaps > 0;
+        block.classList.toggle('has-active-quick', hasActiveQuick);
+
         if (isSearching) {
+            if (typeof isMyStateMode !== 'undefined' && isMyStateMode && !isTextSearching && hasActiveQuick) {
+                totalVisibleItems += activeQuickTaps;
+            }
             if (hasVisibleInBlock) {
                 block.style.display = 'block';
                 block.classList.add('expanded');
+            } else if (typeof isMyStateMode !== 'undefined' && isMyStateMode && !isTextSearching && hasActiveQuick) {
+                block.style.display = 'block';
+                block.classList.remove('expanded');
             } else {
-                block.style.display = 'none'; 
+                block.style.display = 'none';
             }
         } else {
             block.style.display = 'block';
@@ -6247,7 +6564,7 @@ function prepareRawDataForCloud() {
 
         for (let key in dataToSend) {
             let item = dataToSend[key];
-            if (!key.startsWith('scaleCat_') && !key.startsWith('deltaCat_') && !key.startsWith('custom_') && !key.startsWith('energy_glyph_') ) {
+            if (!key.startsWith('scaleCat_') && !key.startsWith('deltaCat_') && !key.startsWith('custom_') && !key.startsWith('energy_glyph_') && !key.startsWith('quick_')) {
                 let isCustom = false;
                 if (customCards[item.category]) {
                     for (let sub in customCards[item.category]) {
