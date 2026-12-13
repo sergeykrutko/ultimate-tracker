@@ -49,7 +49,7 @@
                     </div>
                     <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
 
-                        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Тема">🌙</button>
+                        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Тема">☾</button>
                     </div>
                 </div>
             </div>
@@ -1472,9 +1472,9 @@ let isShortcutEnabled = true;
 
 
 
-    function applyTheme() {
+   function applyTheme() {
         document.documentElement.setAttribute('data-theme', currentTheme);
-        document.getElementById('theme-toggle').innerText = currentTheme === 'dark' ? '☀️' : '🌙';
+        document.getElementById('theme-toggle').innerText = currentTheme === 'dark' ? '☼' : '☾';
     }
     
     function toggleTheme() {
@@ -1488,7 +1488,9 @@ let isShortcutEnabled = true;
         const btn = document.getElementById('layout-toggle');
         if (currentLayout === 'grid') btn.innerText = '⊞';
         else if (currentLayout === 'list') btn.innerText = '☰';
-        else if (currentLayout === 'cloud') btn.innerText = '☁️';
+        else if (currentLayout === 'cloud') {
+            btn.innerHTML = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 18H9a6 6 0 1 1 5.7-7.8h2.8a4 4 0 1 1 0 7.8Z"/></svg>';
+        }
     }
     
     function toggleLayout() {
@@ -2981,38 +2983,7 @@ function buildSyncLinksHtml(statKey) {
         updateReport();
     }
 
-function markOutTouched(category) {
-        const stateId = `deltaCat_${category}`;
-        // Якщо картка ще не була активна, активуємо її
-        if (!selectedItems[stateId]) {
-            const items = findScaleItems(category);
-const originIdx = getScaleOriginIdx(items);
-selectedItems[stateId] = {
-    category, inIdx: originIdx, outIdx: originIdx,
-    inText: formatScaleNum(items[originIdx].number, items),
-    outText: formatScaleNum(items[originIdx].number, items),
-    note: "",
-    outTouched: true,
-    lastActive: 'OUT'
-};
-        } else {
-            // Якщо вже активна, просто фіксуємо дотик
-            selectedItems[stateId].outTouched = true;
-            selectedItems[stateId].lastActive = 'OUT';
-        }
-        
-        // Оновлюємо текст над шкалою (щоб він показував значення OUT)
-        const valSpan = document.getElementById(`float-val-${stateId}`);
-        if (valSpan) {
-            const activeIt = findScaleItems(category)[selectedItems[stateId].outIdx];
-            const activeLbl = activeIt.label ? activeIt.label.replace(/^[-—–:]\s*/, '') : activeIt.number;
-            valSpan.innerText = activeLbl;
-            valSpan.style.display = 'block';
-        }
-        
-        saveData();
-        updateReport();
-    }
+
 
 
 
@@ -3716,14 +3687,30 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
         globalRawTriggers = Array.from(globalRawTriggersSet);
 
-// ⚡ ЗВОРОТНИЙ ЗВ'ЯЗОК: Додаємо обрані вручну Частини у тригери для Практик
-        try {
-            Object.values(selectedItems).forEach(i => {
-                if (i && i.category && i.name && String(i.category).toLowerCase().includes('parts')) {
-                    globalRawTriggers.push(String(i.name).toLowerCase().trim());
+parsedBlocks.forEach(blockData => {
+            if (blockData.type !== 'category' && blockData.type !== 'scale-category' && blockData.type !== 'delta-category') return;
+
+            let cTotal = 0;
+            const processStat = (key) => {
+                if (trackerStats[key]) {
+                    cTotal += (statsMode === 'month' ? trackerStats[key].month : trackerStats[key].all);
                 }
-            });
-        } catch(e) {}
+            };
+
+            if (blockData.type === 'scale-category' || blockData.type === 'delta-category') {
+                processStat(blockData.title);
+            } else {
+                blockData.items.forEach(item => {
+                    if (item.type === 'item' && item.name) processStat(item.name);
+                    if ((item.type === 'inline-scale' || item.type === 'inline-delta') && item.title) processStat(item.title);
+                });
+                if (Array.isArray(blockData.quick)) {
+                    blockData.quick.forEach(sym => processStat(`${blockData.title}:${sym}`));
+                }
+            }
+            catTotals[blockData.title] = cTotal;
+            grandTotalClicks += cTotal;
+        });
 
 
         
@@ -3815,24 +3802,6 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
                 return;
             }
 
-
-// ДОДАЄМО РЕНДЕР ДЛЯ ГЛОБАЛЬНОЇ ДЕЛЬТИ
-            if (blockData.type === 'delta-category') {
-                const scaleItems = blockData.items.filter(i => i.type === 'scale-item');
-                const comments = blockData.items.filter(i => i.type === 'comment');
-                if (scaleItems.length === 0) return;
-
-                const widget = buildDeltaScaleDOM(category, scaleItems, true, blockData.desc);
-
-                comments.forEach(c => {
-    const cDiv = buildCommentEl(c.text);
-    cDiv.style.marginBottom = '8px';
-    widget.insertBefore(cDiv, widget.children[1]);
-});
-
-                container.appendChild(widget);
-                return;
-            }
 
 
 
@@ -4113,9 +4082,8 @@ if (category === 'Inbox') {
                 </div>
                 <div class="category-header-right">
                     ${smartBtnHtml}
-                    <div class="cat-nav-controls">
-                        ${hasSubheaders ? `<div class="subgroups-toggle-btn" title="Всі підгрупи">⇕</div>` : `<div class="subgroups-toggle-btn is-spacer" aria-hidden="true">⇕</div>`}
-                        <div class="category-chevron">▼</div>
+                    <div class="cat-nav-controls" title="${hasSubheaders ? 'Розгорнути все → згорнути підгрупи → закрити' : 'Розгорнути / згорнути'}">
+                        <div class="category-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5 L18.5 8.5 L12 16.5 Z"/></svg></div>
                     </div>
                 </div>
             `;
@@ -4145,37 +4113,42 @@ if (category === 'Inbox') {
                 rightBox.insertBefore(quickGroup, rightBox.firstChild);
             }
 
-            // 1. Бронебійний клік по самій шапці (▼ або фон)
+            // 1. Клік по назві зліва або порожній зоні шапки: відкрити зі згорнутими підгрупами / згорнути розділ
+            // 1. Клік по назві зліва або порожній зоні шапки: відкрити зі згорнутими підгрупами / згорнути розділ
             header.addEventListener('click', (e) => {
-                // Якщо клікнули по ⇕, смарт-фільтрах або швидких кнопках – шапка не реагує!
-                if (e.target.closest('.subgroups-toggle-btn') || e.target.closest('.smart-toggle') || e.target.closest('.quick-tap-group')) return;
+                if (e.target.closest('.smart-toggle') || e.target.closest('.quick-tap-group')) return;
+                if (hasSubheaders && e.target.closest('.cat-nav-controls')) return;
 
-                
+                delete block.dataset.navStep;
                 const isNowExpanded = block.classList.toggle('expanded');
                 if (!isNowExpanded) {
                     block.querySelectorAll('.subheader-wrap').forEach(w => w.classList.add('collapsed'));
                 }
             });
 
-            // 2. Бронебійний клік по кнопці ⇕
-            const toggleBtn = header.querySelector('.subgroups-toggle-btn:not(.is-spacer)');
-            if (toggleBtn) {
-                toggleBtn.addEventListener('click', (e) => {
-                    e.stopPropagation(); // Блокуємо, щоб клік не пішов на шапку
-                    
+            // 2. Права кнопка: розгорнути все -> згорнути підгрупи -> згорнути категорію
+            const navControls = header.querySelector('.cat-nav-controls');
+            if (hasSubheaders && navControls) {
+                navControls.addEventListener('click', (e) => {
+                    e.stopPropagation();
                     const isCategoryExpanded = block.classList.contains('expanded');
-                    const subWraps = block.querySelectorAll('.subheader-wrap');
-                    
+                    const subWraps = Array.from(block.querySelectorAll('.subheader-wrap'));
+                    const allCollapsed = subWraps.every(w => w.classList.contains('collapsed'));
+                    const anyCollapsed = subWraps.some(w => w.classList.contains('collapsed'));
+
                     if (!isCategoryExpanded) {
                         block.classList.add('expanded');
                         subWraps.forEach(w => w.classList.remove('collapsed'));
+                        delete block.dataset.navStep;
+                    } else if (allCollapsed && block.dataset.navStep === 'subs-collapsed') {
+                        block.classList.remove('expanded');
+                        delete block.dataset.navStep;
+                    } else if (anyCollapsed) {
+                        subWraps.forEach(w => w.classList.remove('collapsed'));
+                        delete block.dataset.navStep;
                     } else {
-                        const anyCollapsed = Array.from(subWraps).some(w => w.classList.contains('collapsed'));
-                        if (anyCollapsed) {
-                            subWraps.forEach(w => w.classList.remove('collapsed'));
-                        } else {
-                            subWraps.forEach(w => w.classList.add('collapsed'));
-                        }
+                        subWraps.forEach(w => w.classList.add('collapsed'));
+                        block.dataset.navStep = 'subs-collapsed';
                     }
                 });
             }
@@ -4339,15 +4312,14 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                             <span>${item.title}</span>${historicalBadgeHtml}
                             ${activeSubCount > 0 ? `<span style="background: var(--accent); color: white; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 6px; line-height: 1.2; margin-left: 4px;">${activeSubCount}</span>` : ''}
                         </div>
-                        <span class="subheader-chevron">▼</span>
+                        <span class="subheader-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5 L18.5 8.5 L12 16.5 Z"/></svg></span>
                     `;
 
-                    // Бронебійний клік по підкатегорії
                     subTitle.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        // 🟢 МАГІЯ: Забороняємо згортати підзаголовок Інбоксу
                         if (category !== "Inbox") {
                             subWrap.classList.toggle('collapsed');
+                            delete block.dataset.navStep;
                         }
                     });
                     
@@ -4801,7 +4773,7 @@ if (linksHtml) statsContent += linksHtml;
                 blockData.quick.forEach(sym => {
                     const st = trackerStats[`${category}:${sym}`];
                     const val = st ? (statsMode === 'month' ? st.month : st.all) : 0;
-                    if (val > 0) statParts.push(`<span class="qs-item">${sym} <b>${val}</b></span>`);
+                    if (val > 0) statParts.push(`<span class="qs-item">${renderQuickSymbol(sym)} <b>${val}</b></span>`);
                 });
                 if (statParts.length > 0) {
                     const qStatsBar = document.createElement('div');
@@ -5311,6 +5283,8 @@ function getQuickTooltip(category, sym, customHints) {
             'thoughts:•': 'Думка як факт',
             'doing:+': 'Потяг «хочу до» – імпульс притягнення, ще без дії',
             'doing:–': 'Імпульс «хочу від» – уникнення, спротив, втеча',
+            'doing:→': 'Потяг «до» – тягне наблизитися, отримати',
+            'doing:←': 'Імпульс «від» – тягне уникнути, відкласти, втекти',
             'doing:⊡': 'Контейнер – помітив імпульс і втримав паузу',
             'doing:✘': 'Автопілот – очевидний зрив у реакцію',
             'doing:•': 'Дія / рух як факт',

@@ -310,6 +310,7 @@ em {
     font-size: 13px;
     color: var(--text-desc);
     transition: transform 0.3s;
+    pointer-events: none;
 }
 
 .category-content {
@@ -3846,9 +3847,7 @@ body.best-now-scroll-lock {
 .fab-action-btn .ui-icon {
     transition: transform 0.16s ease, color 0.16s ease;
 }
-.fab-action-btn.is-cloud-saved {
-    color: #4f9d69;
-}
+
 [data-theme="dark"] .fab-action-btn.is-cloud-saved {
     color: #7cc490;
 }
@@ -4263,6 +4262,7 @@ body.best-now-scroll-lock {
 
 /* Режим OFF: приховує всю візуальну статистику */
 [data-stats="off"] .cat-analytic-wrap,
+[data-stats="off"] .quick-stats-bar,
 [data-stats="off"] .stats-badge {
     display: none !important;
 }
@@ -4293,6 +4293,8 @@ body.best-now-scroll-lock {
     gap: 8px;
     min-width: 34px;
     flex-shrink: 0;
+    cursor: pointer;
+    padding: 4px 2px;
 }
 
 .category-header .subgroups-toggle-btn,
@@ -4461,7 +4463,7 @@ body.best-now-scroll-lock {
 
 @media (max-width: 480px) {
 
-    #cat-Now .quick-tap-btn:not(:last-child) {
+    [id="cat-now" i] .quick-tap-btn:not(:last-child) {
         flex: 0 0 25px;
         width: 25px;
     }
@@ -4732,8 +4734,11 @@ body.best-now-scroll-lock {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 42px;
-    box-sizing: border-box;
+}
+
+.header-brand,
+.header-container .header-actions {
+    height: 38px;
 }
 
 .header-container .search-bar {
@@ -4792,13 +4797,161 @@ body.best-now-scroll-lock {
 @media (max-width: 480px) {
     .header-container {
         gap: 8px;
-        min-height: 42px;
-    box-sizing: border-box;
     }
     .header-brand {
         font-size: 13px;
     }
     .header-container .header-actions {
         gap: 6px;
+    }
+}
+
+
+
+
+
+/* 1. Прибираємо сірий квадрат на кнопках FAB та вирівнюємо роздільник пошуку */
+.fab-action-btn:active,
+.fab-action-btn:focus-visible {
+    background: transparent !important;
+    outline: none;
+}
+
+.fab-action-btn:active .ui-icon {
+    transform: scale(0.88);
+}
+
+.fab-search-btn {
+    border-right: 1px solid rgba(125, 133, 127, 0.25);
+    padding: 5px 10px 5px 4px;
+    margin-right: 2px;
+}
+
+/* 2. Єдиний відцентрований SVG-шеврон категорій */
+.cat-nav-controls {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.category-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    transition: transform 0.22s ease, opacity 0.15s ease;
+}
+
+.category-chevron svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+}
+
+/* 3. Чисте монохромне меню ⋯ без пунктирної рамки */
+.header-more-menu {
+    padding: 4px;
+    gap: 2px;
+    border-radius: 12px;
+}
+
+.header-menu-row {
+    min-width: 38px;
+    height: 30px;
+    padding: 0 4px;
+    border-radius: 8px;
+}
+
+.header-menu-row:hover {
+    background: var(--accent-light);
+}
+
+.header-more-menu .stats-mode-btn {
+    border: none;
+    background: transparent;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    padding: 0 4px;
+    color: var(--text-main);
+}
+
+.header-more-menu .stats-mode-btn.active-toggle {
+    background: transparent;
+    color: var(--accent);
+}
+
+.header-more-menu .stats-mode-btn.stats-is-off {
+    color: var(--text-desc);
+    opacity: 0.45;
+}
+
+.header-more-menu .icon-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+    font-variant-emoji: text;
+}
+
+/* 4. Дрібне полірування: рівна кольорова смужка, пошук без Best Now і #cat-now на iPhone */
+.category-header {
+    border-radius: 0;
+}
+
+#app-container.search-compact-mode:not(.my-state-mode) #best-now-strip {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .cat-nav-controls {
+        width: 22px;
+        min-width: 22px;
+    }
+    [id="cat-now" i] .quick-tap-btn:not(:last-child) {
+        flex: 0 0 25px;
+        width: 25px;
+    }
+}
+
+
+
+/* Вирівнювання трикутників підгруп по одній вертикалі з шапкою категорії */
+.subheader-chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 20px;
+    margin-right: 2px;
+    flex-shrink: 0;
+    transition: transform 0.22s ease, opacity 0.15s ease;
+}
+
+.subheader-chevron svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+}
+
+@media (max-width: 480px) {
+    .subheader-chevron {
+        width: 22px;
     }
 }

@@ -410,7 +410,7 @@
 
 \- - - - -
 
-# doing [quick: ✓,  ⊡, ✘, +, -, •] [mods: ⊡, ✘, ✓]
+# doing [quick: ✓,  ⊡, ✘, →, ←, •] [mods: ⊡, ✘, ✓]
 
 ### Escape & Dopamine
 
