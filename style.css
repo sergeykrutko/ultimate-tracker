@@ -4461,7 +4461,7 @@ body.best-now-scroll-lock {
 
 @media (max-width: 480px) {
 
-    #cat-Now .quick-tap-btn {
+    #cat-Now .quick-tap-btn:not(:last-child) {
         flex: 0 0 25px;
         width: 25px;
     }
@@ -4691,4 +4691,114 @@ body.best-now-scroll-lock {
 
 #app-container.search-compact-mode .fold-section-body.is-collapsed {
     display: contents;
+}
+
+
+
+
+
+
+/* Невидима розпірка замість ⇕ для ідеальної вертикалі всіх • і | */
+.subgroups-toggle-btn.is-spacer {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+
+/* Двостадійна ієрархія: чіткий хребет Стадії 1 (•) і приглушені нюанси Стадії 2 */
+.quick-tap-btn:not([data-quick-sym="•"]) {
+    opacity: 0.34;
+}
+
+.quick-tap-btn:not([data-quick-sym="•"]):hover {
+    opacity: 0.85;
+}
+
+.quick-tap-btn.active {
+    opacity: 1 !important;
+}
+
+.quick-tap-btn[data-quick-sym="•"] {
+    font-size: 21px;
+    opacity: 0.88;
+}
+
+
+
+
+/* Спокійна шапка: бренд ліворуч + акуратно згруповані іконки праворуч */
+.header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 42px;
+    box-sizing: border-box;
+}
+
+.header-container .search-bar {
+    height: 38px;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.header-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    color: var(--text-main);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.header-brand .brand-emoji {
+    font-size: 16px;
+    line-height: 1;
+}
+
+.header-container .header-actions {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Поле пошуку розгортається замість бренду прямо до іконок */
+.header-container .search-wrapper {
+    display: none;
+    flex: 1;
+    min-width: 0;
+}
+
+.header-container.search-active .header-brand {
+    display: none;
+}
+
+.header-container.search-active .search-wrapper {
+    display: block;
+}
+
+.header-container.search-active .search-clear-btn {
+    display: block !important;
+}
+
+@media (max-width: 480px) {
+    .header-container {
+        gap: 8px;
+        min-height: 42px;
+    box-sizing: border-box;
+    }
+    .header-brand {
+        font-size: 13px;
+    }
+    .header-container .header-actions {
+        gap: 6px;
+    }
 }

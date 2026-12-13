@@ -19,8 +19,12 @@
 <body>
 
 <div class="wrapper">
-   <div class="header-container" id="top-anchor" style="display: flex; gap: 12px; align-items: center;">
-        <div class="search-wrapper" style="flex: 1;">
+   <div class="header-container" id="top-anchor">
+        <div class="header-brand" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="На початок">
+            <span class="brand-text">Ultimate</span>
+            <span class="brand-text">Tracker</span>
+        </div>
+        <div class="search-wrapper">
             <input type="text" class="search-bar" id="search-input" placeholder="Search...">
             <button id="clear-search-btn" class="search-clear-btn" onclick="clearSearch()">✕</button>
         </div>
@@ -1433,6 +1437,7 @@ let isShortcutEnabled = true;
             searchEl.dataset.focused = 'false';
             savedSearchContext = null;
             document.getElementById('fab-search-btn')?.classList.remove('active');
+            document.querySelector('.header-container')?.classList.remove('search-active');
         }
 
         savedMyStateScroll = window.scrollY;
@@ -1529,8 +1534,22 @@ let isShortcutEnabled = true;
     }
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeHeaderMoreMenu();
-    });
+        const searchEl = document.getElementById('search-input');
+        const isSearchOpen = searchEl && (searchEl.dataset.focused === 'true' || searchEl.value.trim() !== '');
+
+        if (e.key === 'Escape') {
+            closeHeaderMoreMenu();
+            if (isSearchOpen) closeSearchDashboard(true);
+            return;
+        }
+        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            const tag = document.activeElement?.tagName;
+            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !isSearchOpen) {
+                e.preventDefault();
+                openSearchDashboard(true);
+             }
+           }
+       }); 
 
 
 
@@ -4095,7 +4114,7 @@ if (category === 'Inbox') {
                 <div class="category-header-right">
                     ${smartBtnHtml}
                     <div class="cat-nav-controls">
-                        ${hasSubheaders ? `<div class="subgroups-toggle-btn" title="Всі підгрупи">⇕</div>` : ''}
+                        ${hasSubheaders ? `<div class="subgroups-toggle-btn" title="Всі підгрупи">⇕</div>` : `<div class="subgroups-toggle-btn is-spacer" aria-hidden="true">⇕</div>`}
                         <div class="category-chevron">▼</div>
                     </div>
                 </div>
@@ -4139,7 +4158,7 @@ if (category === 'Inbox') {
             });
 
             // 2. Бронебійний клік по кнопці ⇕
-            const toggleBtn = header.querySelector('.subgroups-toggle-btn');
+            const toggleBtn = header.querySelector('.subgroups-toggle-btn:not(.is-spacer)');
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', (e) => {
                     e.stopPropagation(); // Блокуємо, щоб клік не пішов на шапку
@@ -5266,7 +5285,8 @@ if (linksHtml) statsContent += linksHtml;
 
 function getQuickTooltip(category, sym, customHints) {
         if (customHints && customHints[sym]) return customHints[sym];
-        const cat = String(category || '').toLowerCase().trim();
+        const rawCat = String(category || '').toLowerCase().trim();
+        const cat = rawCat === 'do' ? 'doing' : rawCat;
         const s = String(sym || '').replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
         const byCat = {
             'now:👁': 'Бачу – візуальний контакт',
@@ -5289,13 +5309,12 @@ function getQuickTooltip(category, sym, customHints) {
             'thoughts:💬': 'Слова – внутрішній голос, думка',
             'thoughts:🖼': 'Образ – картинка, сценарій в уяві',
             'thoughts:•': 'Думка як факт',
-            'urges:+': 'Хочу – потяг до чогось',
-            'urges:–': 'Не хочу – імпульс уникнути',
-            'urges:•': 'Фоновий імпульс без вектора',
-            'doing:✓': 'Свідома дія / вибір',
-            'doing:⊡': 'Пауза – помітив і втримався',
-            'doing:✘': 'Автопілот – зрив у реакцію',
-            'doing:•': 'Дія як факт (нейтральний рух)'
+            'doing:+': 'Потяг «хочу до» – імпульс притягнення, ще без дії',
+            'doing:–': 'Імпульс «хочу від» – уникнення, спротив, втеча',
+            'doing:⊡': 'Контейнер – помітив імпульс і втримав паузу',
+            'doing:✘': 'Автопілот – очевидний зрив у реакцію',
+            'doing:•': 'Дія / рух як факт',
+            'doing:✓': 'Свідома дія / вибір'
         };
         if (byCat[`${cat}:${s}`]) return byCat[`${cat}:${s}`];
         const fallback = {
@@ -6253,7 +6272,10 @@ function openSearchDashboard(focusInput = true) {
     searchEl.dataset.scrollingBlur = 'false';
     isKeyboardOpening = true;
     const headerEl = document.querySelector('.header-container');
-    if (headerEl) headerEl.classList.remove('header-hidden');
+    if (headerEl) {
+        headerEl.classList.remove('header-hidden');
+        headerEl.classList.add('search-active');
+    }
 
     document.getElementById('fab-search-btn')?.classList.add('active');
 
@@ -6280,17 +6302,17 @@ function toggleSearchFromFab(event) {
 
 function closeSearchDashboard(restoreScroll = true) {
     const searchEl = document.getElementById('search-input');
+    const ctx = savedSearchContext;
+    savedSearchContext = null;
+
     if (searchEl) {
         searchEl.value = '';
-        searchEl.blur();
         searchEl.dataset.focused = 'false';
         searchEl.dataset.scrollingBlur = 'false';
     }
     document.getElementById('fab-search-btn')?.classList.remove('active');
+    document.querySelector('.header-container')?.classList.remove('search-active');
     filterItems();
-
-    const ctx = savedSearchContext;
-    savedSearchContext = null;
 
     if (restoreScroll && ctx) {
         ctx.expandedCatIds.forEach(id => {
@@ -6303,17 +6325,22 @@ function closeSearchDashboard(restoreScroll = true) {
         });
 
         const targetY = ctx.scrollY;
+        window.scrollTo({ top: targetY, behavior: 'instant' });
+        if (searchEl) searchEl.blur();
+        window.scrollTo({ top: targetY, behavior: 'instant' });
+
         requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
+            if (savedSearchContext === null && Math.abs(window.scrollY - targetY) > 4) {
                 window.scrollTo({ top: targetY, behavior: 'instant' });
-            });
+            }
         });
-        // Страховка на випадок, якщо iOS ще завершує анімацію закриття клавіатури
         setTimeout(() => {
             if (savedSearchContext === null && Math.abs(window.scrollY - targetY) > 10) {
                 window.scrollTo({ top: targetY, behavior: 'instant' });
             }
         }, 220);
+    } else if (searchEl) {
+        searchEl.blur();
     }
 }
 
