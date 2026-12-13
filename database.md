@@ -127,17 +127,6 @@
 - r-knee
 - r-feet
 
-### micro-habits
-
-- bubbles
-- fidgeting — {{маніпулювання предметами в руках}}
-- leg-bouncing — дриґання ногою
-- lips-lick
-- pacing — {{ходіння туди-сюди}}
-- ticking — {{тік оком, клацання суставами}}
-- sing-song
-- word-repeat
-
 ### basic states & drives
 
 - arousal — {{сексуальне збудження }}
@@ -187,7 +176,7 @@
 
 
 
-*comment: tension: ⚡, pain: 💢, heavy/pressure: 🪨,* pulling/viscous: 🕸️, *pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, stormy/flow: 🌊, wellbeing:* 💛
+*comment: **tension**: ⚡, pain: 💢, heavy/pressure: 🪨,* pulling/viscous: 🕸️, *pulsing/buzz: 🌀, empty/numb: ⚪, fog/murky: 🌫️, hot: 🔥, cold: ❄️, stormy/flow: 🌊, **wellbeing**:* 💛
 
 \- - - - -
 
@@ -411,6 +400,17 @@
 \- - - - -
 
 # doing [quick: ✓,  ⊡, ✘, →, ←, •] [mods: ⊡, ✘, ✓]
+
+### Micro-habits
+
+- bubbles
+- fidgeting — {{маніпулювання предметами в руках}}
+- leg-bouncing — дриґання ногою
+- lips-lick
+- pacing — {{ходіння туди-сюди}}
+- ticking — {{тік оком, клацання суставами}}
+- sing-song
+- word-repeat
 
 ### Escape & Dopamine
 
