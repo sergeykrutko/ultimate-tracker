@@ -60,6 +60,12 @@
 </div>
 
 <div id="report-fab" class="report-fab" style="padding: 6px 12px; min-width: 110px;">
+    <button type="button" id="fab-search-btn" class="panel-icon-btn fab-action-btn fab-search-btn" onclick="toggleSearchFromFab(event)" title="Пошук">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+    </button>
     <span class="fab-report-trigger" onclick="toggleReportPanel()">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
@@ -1194,20 +1200,9 @@ const bestNowSheet = document.getElementById('best-now-sheet');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
                 const wasFocused = searchInput.dataset.focused === 'true' || document.activeElement === searchInput;
-
                 if (hasText || wasFocused) {
                     e.preventDefault();
                     closeSearchDashboard(true);
-                } else {
-                    e.preventDefault();
-                    if (savedScrollPosition === null) {
-                        savedScrollPosition = window.scrollY;
-                    }
-                    searchInput.dataset.focused = 'true';
-                    searchInput.focus({ preventScroll: true });
-                    if (!document.getElementById('quick-access-hub')) {
-                        filterItems();
-                    }
                 }
             }
         }
@@ -1436,7 +1431,8 @@ let isShortcutEnabled = true;
             searchEl.value = '';
             searchEl.blur();
             searchEl.dataset.focused = 'false';
-            savedScrollPosition = null;
+            savedSearchContext = null;
+            document.getElementById('fab-search-btn')?.classList.remove('active');
         }
 
         savedMyStateScroll = window.scrollY;
@@ -1816,10 +1812,25 @@ let isShortcutEnabled = true;
             if (line.startsWith('# !')) return;
 
             if (line.startsWith('>')) {
-                quoteBuffer.push(line.substring(1).trim());
+                const rawQuote = line.substring(1).trim();
+                const foldMatch = rawQuote.match(/^\[(?:fold|toggle)\]\s*(.*)$/i);
+                if (foldMatch) {
+                    flushQuoteBuffer();
+                    const foldTitle = (foldMatch[1] || 'depth').replace(/\*/g, '').trim();
+                    blocks.push({
+                        type: 'section-toggle',
+                        title: foldTitle,
+                        id: 'fold_' + foldTitle.toLowerCase().replace(/[^a-zа-яіїєґ0-9]+/gi, '_')
+                    });
+                    currentCat = null;
+                    currentScale = null;
+                    nextH1IsCategory = true;
+                    return;
+                }
+                quoteBuffer.push(rawQuote);
                 currentCat = null;
                 currentScale = null;
-                nextH1IsCategory = true; // 🟢 Цитата (напр. > **🎯 MAIN PASS**) теж відкриває новий мета-розділ
+                nextH1IsCategory = true;
                 return;
             } else {
                 flushQuoteBuffer();
@@ -3468,12 +3479,13 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
 
 
-    function renderApp() {
-        
-       
+    let foldSectionStates = JSON.parse(localStorage.getItem('trackerFoldSections_v7') || '{}');
 
+    function renderApp() {
         const container = document.getElementById('app-container');
         container.innerHTML = '';
+        let currentSectionTarget = container;
+        const foldSectionPairs = [];
 
         let topPractices = [];
         let topNowItems = [];
@@ -3704,36 +3716,45 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
 
         parsedBlocks.forEach(blockData => {
-            if (blockData.type !== 'category' && blockData.type !== 'scale-category' && blockData.type !== 'delta-category') return;
+            if (blockData.type === 'section-toggle') {
+                const isOpen = foldSectionStates[blockData.id] === true;
 
-            let cTotal = 0;
-            const processStat = (key) => {
-                if (trackerStats[key]) {
-                    cTotal += (statsMode === 'month' ? trackerStats[key].month : trackerStats[key].all);
-                }
-            };
+                const toggleDiv = document.createElement('button');
+                toggleDiv.type = 'button';
+                toggleDiv.className = `section-divider-toggle ${isOpen ? 'is-open' : ''}`;
+                toggleDiv.dataset.foldId = blockData.id;
+                toggleDiv.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                toggleDiv.innerHTML = `
+                    <span class="sdt-line"></span>
+                    <span class="sdt-label">${renderInlineMarkdown(blockData.title)}</span>
+                    <span class="sdt-badge" style="display:none;"></span>
+                    <span class="sdt-chevron">▾</span>
+                    <span class="sdt-line"></span>
+                `;
 
-            // Перевіряємо шкали-заголовки
-            if (blockData.type === 'scale-category' || blockData.type === 'delta-category') {
-                processStat(blockData.title);
-            } else {
-                // Перевіряємо звичайні картки, вбудовані шкали та швидкі кнопки
-                blockData.items.forEach(item => {
-                    if (item.type === 'item' && item.name) processStat(item.name);
-                    if ((item.type === 'inline-scale' || item.type === 'inline-delta') && item.title) processStat(item.title);
-                });
-                if (Array.isArray(blockData.quick)) {
-                    blockData.quick.forEach(sym => processStat(`${blockData.title}:${sym}`));
-                }
+                const sectionBody = document.createElement('div');
+                sectionBody.className = `fold-section-body ${isOpen ? '' : 'is-collapsed'}`;
+                sectionBody.dataset.foldId = blockData.id;
+
+                toggleDiv.onclick = (e) => {
+                    e.stopPropagation();
+                    const nowOpen = !sectionBody.classList.toggle('is-collapsed');
+                    toggleDiv.classList.toggle('is-open', nowOpen);
+                    toggleDiv.setAttribute('aria-expanded', nowOpen ? 'true' : 'false');
+                    foldSectionStates[blockData.id] = nowOpen;
+                    localStorage.setItem('trackerFoldSections_v7', JSON.stringify(foldSectionStates));
+                    if (typeof haptic === 'function') haptic();
+                };
+
+                container.appendChild(toggleDiv);
+                container.appendChild(sectionBody);
+                foldSectionPairs.push({ toggleDiv, sectionBody });
+                currentSectionTarget = sectionBody;
+                return;
             }
-            catTotals[blockData.title] = cTotal;
-            grandTotalClicks += cTotal;
-        });
 
-        
-
-        parsedBlocks.forEach(blockData => {
             if (blockData.type === 'markdown') {
+                currentSectionTarget = container;
                 const mdDiv = document.createElement('div');
                 mdDiv.className = 'md-quote';
                 mdDiv.innerHTML = renderMarkdown(blockData.content);
@@ -3749,16 +3770,30 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
                 if (scaleItems.length === 0) return;
 
                 const widget = buildScaleDOM(category, scaleItems, true, blockData.desc);
-
                 comments.forEach(c => {
-    const cDiv = buildCommentEl(c.text);
-    cDiv.style.marginBottom = '8px';
-    widget.insertBefore(cDiv, widget.children[1]);
-});
+                    const cDiv = buildCommentEl(c.text);
+                    cDiv.style.marginBottom = '8px';
+                    widget.insertBefore(cDiv, widget.children[1]);
+                });
 
-                container.appendChild(widget);
+                currentSectionTarget.appendChild(widget);
                 return;
-            
+            }
+
+            if (blockData.type === 'delta-category') {
+                const scaleItems = blockData.items.filter(i => i.type === 'scale-item');
+                const comments = blockData.items.filter(i => i.type === 'comment');
+                if (scaleItems.length === 0) return;
+
+                const widget = buildDeltaScaleDOM(category, scaleItems, true, blockData.desc);
+                comments.forEach(c => {
+                    const cDiv = buildCommentEl(c.text);
+                    cDiv.style.marginBottom = '8px';
+                    widget.insertBefore(cDiv, widget.children[1]);
+                });
+
+                currentSectionTarget.appendChild(widget);
+                return;
             }
 
 
@@ -3796,10 +3831,7 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
                     selectedInCat++;
                 }
             });
-            const quickState = selectedItems[`quick_${category}`];
-            if (quickState && quickState.counts) {
-                selectedInCat += Object.values(quickState.counts).reduce((sum, n) => sum + n, 0);
-            }
+            
 
            // --- ПСИХОЛОГІЧНИЙ ТРІАЖ 5.0 (Точні теги + Центр шкал + Криза + Now) ---
             const catLower = category.toLowerCase();
@@ -4819,8 +4851,27 @@ if (linksHtml) statsContent += linksHtml;
 
 
             block.appendChild(contentDiv);
-            container.appendChild(block);
+            (category === 'Inbox' ? container : currentSectionTarget).appendChild(block);
         });
+
+        // Індикатор вибраних елементів на згорнутому розділювачі
+        foldSectionPairs.forEach(({ toggleDiv, sectionBody }) => {
+            let hiddenSelected = 0;
+            sectionBody.querySelectorAll('.category-badge.has-items').forEach(b => {
+                hiddenSelected += parseInt(b.textContent, 10) || 0;
+            });
+            hiddenSelected += sectionBody.querySelectorAll('.global-scale-widget.active:not(.inline-scale-widget)').length;
+            sectionBody.querySelectorAll('.quick-tap-btn.active').forEach(b => {
+                const cntEl = b.querySelector('.qt-cnt');
+                hiddenSelected += cntEl ? (parseInt(cntEl.textContent, 10) || 1) : 1;
+            });
+            const badgeEl = toggleDiv.querySelector('.sdt-badge');
+            if (badgeEl) {
+                badgeEl.textContent = hiddenSelected;
+                badgeEl.style.display = hiddenSelected > 0 ? 'inline-flex' : 'none';
+            }
+        });
+
         updateReport();
 
 
@@ -5199,6 +5250,8 @@ if (linksHtml) statsContent += linksHtml;
         '👁': '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
         '👂': '<svg viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 5.5-5.5 5.8-5.5 9.5a3.2 3.2 0 1 1-6.4 0"/><path d="M14.8 8.5a2.4 2.4 0 0 0-4.8 0v1a2 2 0 1 1 0 4"/></svg>',
         '👃': '<svg viewBox="0 0 24 24"><path d="M11 4.5 15.6 14c1 2-.2 4.5-2.4 4.5h-2.4a2.2 2.2 0 0 1-2.2-2.2"/><path d="M11.6 16c-.5-.7-1.6-.6-2 .1"/></svg>',
+        '👅': '<svg viewBox="0 0 24 24"><path d="M4 7.5Q12 13 20 7.5"/><path d="M8 9.6v3.9a4 4 0 0 0 8 0V9.6"/><path d="M12 10.4v4.1"/></svg>',
+        '💧': '<svg viewBox="0 0 24 24"><path d="M12 3.2 17.4 9a7.5 7.5 0 1 1-10.8 0L12 3.2Z"/></svg>',
         '🌬': '<svg viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H3"/><path d="M9.6 4.6A2 2 0 1 1 11 8H3"/><path d="M12.6 19.4A2 2 0 1 0 14 16H3"/></svg>',
         '🦶': '<svg viewBox="0 0 24 24"><path d="M10 10.5c2.2-.8 5.2-.2 5.4 2.6.1 1.7-1.1 2.9-1.1 4.8 0 1.4-1 2.4-2.3 2.4s-2.3-1-2.3-2.5c0-1.9-1.2-3.4-1.2-5 0-1.1.5-1.9 1.5-2.3Z"/><circle cx="9.2" cy="6.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.2" cy="5.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="6.7" r="0.9" fill="currentColor" stroke="none"/><circle cx="16.5" cy="8.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
         '👆': '<svg viewBox="0 0 24 24"><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3L2.4 16a2 2 0 0 1 2.8-2.8L7 15"/></svg>',
@@ -5218,9 +5271,13 @@ function getQuickTooltip(category, sym, customHints) {
         const byCat = {
             'now:👁': 'Бачу – візуальний контакт',
             'now:👂': 'Чую – звуки й тиша',
-            'now:👃': 'Запах / смак',
-            'now:🌬': 'Дихаю – вдих і видих',
+            'now:👅': 'Смак – їжа, напій, відчуття в роті',
+            'now:🌬': 'Дихаю – повітря й запахи',
             'now:👆': 'Дотик – шкіра й опора',
+            'now:•': 'Згадав себе – я зараз тут',
+
+            'now:👃': 'Запах / смак',
+            'now:💧': 'Смак – їжа, напій, відчуття в роті',
             'now:✋': 'Дотик – шкіра й опора',
             'now:🦶': 'Опора – вага тіла',
             'body:+': 'Комфорт – легкість, тепло',
@@ -5336,10 +5393,7 @@ function getQuickTooltip(category, sym, customHints) {
                 if (item.type === 'inline-delta' && selectedItems[`deltaCat_${item.title}`]) count++;
             });
         }
-        const quickState = selectedItems[`quick_${category}`];
-        if (quickState && quickState.counts) {
-            count += Object.values(quickState.counts).reduce((sum, n) => sum + n, 0);
-        }
+        
         return count;
     }
 
@@ -6111,7 +6165,7 @@ function filterItems() {
 
     // 8. ОФОРМЛЕННЯ РЕЖИМУ "MY STATE" (Банер + Energy-карта + Порожній стан)
     if (typeof isMyStateMode !== 'undefined' && isMyStateMode && !isSearchBlankFocus) {
-        const activeGlobalScales = document.querySelectorAll('#app-container > .global-scale-widget.active').length;
+        const activeGlobalScales = document.querySelectorAll('#app-container .global-scale-widget.active:not(.inline-scale-widget)').length;
         const hasEnergy = typeof hasEnergyGlyphs === 'function' && hasEnergyGlyphs();
         const totalInView = totalVisibleItems + activeGlobalScales + (hasEnergy ? 1 : 0);
 
@@ -6163,24 +6217,103 @@ function filterItems() {
 }
 
 
-    function closeSearchDashboard(restoreScroll = true) {
-    const searchInput = document.getElementById('search-input');
-    if (searchInput) {
-        searchInput.value = '';
-        searchInput.blur();
-        searchInput.dataset.focused = 'false';
-        searchInput.dataset.scrollingBlur = 'false';
+    let savedSearchContext = null;
+
+function captureSearchContext() {
+    if (savedSearchContext !== null) return;
+    savedSearchContext = {
+        scrollY: window.scrollY,
+        expandedCatIds: Array.from(document.querySelectorAll('#app-container .category-block.expanded'))
+            .map(el => el.id)
+            .filter(Boolean),
+        expandedSubIds: Array.from(document.querySelectorAll('#app-container .subheader-wrap:not(.collapsed)'))
+            .map(el => el.id)
+            .filter(Boolean)
+    };
+}
+
+function openSearchDashboard(focusInput = true) {
+    const searchEl = document.getElementById('search-input');
+    if (!searchEl) return;
+
+    if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
+    if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
+    if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
+    if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+    const reportPanel = document.getElementById('report-panel');
+    if (reportPanel && reportPanel.classList.contains('open')) {
+        reportPanel.classList.remove('open');
+        const fab = document.getElementById('report-fab');
+        if (fab) fab.classList.remove('hidden');
+    }
+
+    captureSearchContext();
+
+    searchEl.dataset.focused = 'true';
+    searchEl.dataset.scrollingBlur = 'false';
+    isKeyboardOpening = true;
+    const headerEl = document.querySelector('.header-container');
+    if (headerEl) headerEl.classList.remove('header-hidden');
+
+    document.getElementById('fab-search-btn')?.classList.add('active');
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (focusInput) {
+        searchEl.focus({ preventScroll: true });
     }
     filterItems();
+    setTimeout(() => { isKeyboardOpening = false; }, 1200);
+}
 
-    if (restoreScroll && savedScrollPosition !== null) {
-        const targetY = savedScrollPosition;
-        savedScrollPosition = null;
-        requestAnimationFrame(() => {
-            window.scrollTo({ top: targetY, behavior: 'auto' });
+function toggleSearchFromFab(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const searchEl = document.getElementById('search-input');
+    if (!searchEl) return;
+    const isOpen = searchEl.dataset.focused === 'true' || searchEl.value.trim() !== '';
+    if (typeof haptic === 'function') haptic();
+    if (isOpen) closeSearchDashboard(true);
+    else openSearchDashboard(true);
+}
+
+function closeSearchDashboard(restoreScroll = true) {
+    const searchEl = document.getElementById('search-input');
+    if (searchEl) {
+        searchEl.value = '';
+        searchEl.blur();
+        searchEl.dataset.focused = 'false';
+        searchEl.dataset.scrollingBlur = 'false';
+    }
+    document.getElementById('fab-search-btn')?.classList.remove('active');
+    filterItems();
+
+    const ctx = savedSearchContext;
+    savedSearchContext = null;
+
+    if (restoreScroll && ctx) {
+        ctx.expandedCatIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('expanded');
         });
-    } else if (!restoreScroll) {
-        savedScrollPosition = null;
+        ctx.expandedSubIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('collapsed');
+        });
+
+        const targetY = ctx.scrollY;
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: targetY, behavior: 'instant' });
+            });
+        });
+        // Страховка на випадок, якщо iOS ще завершує анімацію закриття клавіатури
+        setTimeout(() => {
+            if (savedSearchContext === null && Math.abs(window.scrollY - targetY) > 10) {
+                window.scrollTo({ top: targetY, behavior: 'instant' });
+            }
+        }, 220);
     }
 }
 
@@ -6235,13 +6368,7 @@ function clearSearch() {
         }
 
         // 4. Очищаємо пошук і ЖОРСТКО вимикаємо режим компактного пошуку
-        const searchInput = document.getElementById('search-input');
-        if (searchInput) {
-            searchInput.value = '';
-            searchInput.blur();
-            searchInput.dataset.focused = 'false';
-            filterItems(); // 👈 ФІКС БАГУ: ця функція миттєво зніме компактний режим!
-        }
+        closeSearchDashboard(false);
 
 
         // 5. Рендеримо і плавно скролимо вниз до Інбоксу
@@ -6473,25 +6600,18 @@ const scrollBtn = document.getElementById('scroll-btn');
 const searchInput = document.getElementById('search-input');
 let lastScrollY = window.scrollY;
 let isKeyboardOpening = false; 
-let savedScrollPosition = null; // Пам'ять для скролу
+
 
 searchInput.addEventListener('focus', () => {
-    // Якщо починаємо новий пошук, запам'ятовуємо, де ми були
-    if (savedScrollPosition === null) {
-        savedScrollPosition = window.scrollY;
+    if (searchInput.dataset.focused !== 'true' || (!searchInput.value.trim() && !document.getElementById('quick-access-hub'))) {
+        openSearchDashboard(false);
     }
+});
 
-    searchInput.dataset.focused = 'true';
-    searchInput.dataset.scrollingBlur = 'false'; // Очищаємо мітку скролу
-    isKeyboardOpening = true;
-    header.classList.remove('header-hidden');
-    
-    // Миттєво стрибаємо на самий верх, щоб бачити результати
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    
-    filterItems(); // 🟢 МАГІЯ: Відкриваємо дашборд при кліку!
-    
-    setTimeout(() => { isKeyboardOpening = false; }, 1200); 
+searchInput.addEventListener('click', () => {
+    if (searchInput.dataset.focused !== 'true' || (!searchInput.value.trim() && !document.getElementById('quick-access-hub'))) {
+        openSearchDashboard(true);
+    }
 });
 
 searchInput.addEventListener('blur', () => {
@@ -6791,7 +6911,9 @@ function prepareRawDataForCloud() {
         }, 1000);
     }
 
-    // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону)
+    let lastIdleRotateAt = Date.now();
+
+    // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону + свіжа пара Best Now)
     function wakeUpTime() {
         if (Object.keys(selectedItems).length === 0 && !(typeof glyphText === 'string' && glyphText.trim()) && !hasEnergyGlyphs() && !isEdited) {
             if (typeof syncAutoTime === 'function') {
@@ -6802,6 +6924,12 @@ function prepareRawDataForCloud() {
                 const timeInput = document.getElementById('log-time');
                 if (timeInput) timeInput.value = logTimeValue;
                 updateDateDisplay();
+            }
+            if (Date.now() - lastIdleRotateAt > 5 * 60 * 1000) {
+                lastIdleRotateAt = Date.now();
+                window.idleRotationSeed = Math.floor(Math.random() * 2147483647) + 1;
+                renderApp();
+                return;
             }
             updateReport();
         }
@@ -6852,17 +6980,7 @@ window.addEventListener("pageshow", wakeUpTime);
 
             // Потрібна впевнена довга вертикальна потяжка (125px+)
             if (diffY > 125 && diffY > diffX * 2) {
-                const header = document.querySelector('.header-container');
-                if (header) header.classList.remove('header-hidden');
-
-                if (savedScrollPosition === null) {
-                    savedScrollPosition = window.scrollY;
-                }
-                searchInput.dataset.focused = 'true';
-                searchInput.focus({ preventScroll: true });
-                if (!document.getElementById('quick-access-hub')) {
-                    filterItems();
-                }
+                openSearchDashboard(true);
             }
         }
     }, { passive: true });

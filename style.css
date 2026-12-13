@@ -4460,8 +4460,18 @@ body.best-now-scroll-lock {
 }
 
 @media (max-width: 480px) {
-    .category-header.has-quick-taps .cat-analytic-wrap {
+
+    #cat-Now .quick-tap-btn {
+        flex: 0 0 25px;
+        width: 25px;
+    }
+
+
+    .category-header.has-quick-taps .cat-analytic-bar-bg {
         display: none;
+    }
+    .category-header.has-quick-taps .cat-analytic-wrap {
+        margin-left: 4px;
     }
     .cat-nav-controls {
         min-width: 28px;
@@ -4567,4 +4577,118 @@ body.best-now-scroll-lock {
     font-size: 9.5px;
     font-weight: 500;
     opacity: 0.65;
+}
+
+
+
+/* Тихий фон у спокої та виразний сигнал при спрацюванні тригерів */
+.best-now-strip.is-idle {
+    opacity: 0.58;
+    transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.best-now-strip.is-idle:hover,
+.best-now-strip.is-idle.expanded {
+    opacity: 1;
+}
+
+.best-now-strip:not(.is-idle) {
+    opacity: 1;
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+
+/* Кнопка пошуку у нижній плашці FAB */
+.fab-search-btn {
+    border-right: 1px solid var(--border);
+    padding-right: 8px;
+    margin-right: 2px;
+    border-radius: 0;
+}
+
+.fab-search-btn.active {
+    color: var(--accent);
+}
+
+/* Згортаний розділювач секцій (> [fold] depth) */
+.section-divider-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 8px;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-desc);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    opacity: 0.62;
+    transition: opacity 0.16s ease;
+}
+
+.section-divider-toggle:hover {
+    opacity: 1;
+}
+
+.section-divider-toggle .sdt-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    opacity: 0.75;
+}
+
+.section-divider-toggle .sdt-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.section-divider-toggle .sdt-badge {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.section-divider-toggle .sdt-chevron {
+    font-size: 11px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+    transform: rotate(-90deg);
+}
+
+.section-divider-toggle.is-open .sdt-chevron {
+    transform: rotate(0deg);
+}
+
+/* Контейнер секції зберігає оригінальний layout батьківського #app-container */
+.fold-section-body {
+    display: contents;
+}
+
+.fold-section-body.is-collapsed {
+    display: none;
+}
+
+/* Під час пошуку та My State розділювач ховається, а вміст секції доступний */
+#app-container.search-compact-mode .section-divider-toggle {
+    display: none;
+}
+
+#app-container.search-compact-mode .fold-section-body.is-collapsed {
+    display: contents;
 }

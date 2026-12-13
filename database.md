@@ -14,204 +14,7 @@
 
 \- - - - -
 
-# MIBO [delta]
-
-{{mind ▼ <-> ▲ body}}
-
-- \+3 – ▲▲▲
-- \+2 – ▲▲·
-- \+1 – ▲··
-- 0 – ▼▲
-- \-1 – ··▼
-- \-2 – ·▼▼
-- \-3 – ▼▼▼
-
-# Inner Climate
-
-### ARSL [delta]
-
-{{arousal: physical activation 0 ↔ 5}}
-
-- 5 – 🔥 Peak / Wired
-- 4 – ⚡ High / Mobilized
-- 3 – 🏃 Alert / Active
-- 2 – ⚖️ Calm / Steady
-- 1 – 🛋️ Low / Slowed
-- 0 – 🧊 Minimal / Flat
-
-### FLOW [delta]
-
-{{resistance ≠ ↔ ≈ flow}}
-
-- \+3 – ≈≈≈ Effortless
-- \+2 – ≈≈ Aligned
-- \+1 – ≈ Allowing
-- 0 – ≠/≈ Neutral / Steady
-- \-1 – ≠ Reluctant
-- \-2 – ≠≠ Pushing back
-- \-3 – ≠≠≠ Fighting it
-
-### VALN [delta]
-
-{{valence: unpleasant ↔ pleasant}}
-
-- \+3 – ✨ Deeply pleasant
-- \+2 – 😊 Clearly pleasant
-- \+1 – 🙂 Mildly pleasant
-- 0 – ⚪ Neutral / Mixed
-- \-1 – 😕 Mildly unpleasant
-- \-2 – 😣 Clearly unpleasant
-- \-3 – 🕳️ Deeply unpleasant
-
-### CTRL [delta]
-
-{{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
-
-- \+3 – 🧭 Full agency
-- \+2 – 💪 High leverage
-- \+1 – 🖐️ Some influence
-- 0 – ⚖️ Balanced / N/A
-- \-1 – 🌫️ Low leverage
-- \-2 – ⛓️ Constrained
-- \-3 – 🌊 Powerless
-
-### INTN [delta]
-
-{{perception: threat bias ↔ clear signal}}
-
-- \+3 – 💎 Deep clarity
-- \+2 – 🧭 Clear compass
-- \+1 – 🌬️ Subtle signal
-- 0 – 🔇 Quiet / Neutral
-- \-1 – ⚠️ Foreboding
-- \-2 – 🪤 Suspicious
-- \-3 – 🕸️ Paranoid / Fatalistic
-
-### SUDS [delta]
-
-{{subjective units of disturbance}}
-
-- 10 — 🚨 Unbearable peak
-- 9 — ‼️Critical distress
-- 8 — ❗️Acute distress *(TIPP threshold)*
-- 7 — High distress
-- 6 — Moderate-high
-- 5 — ⚠️ Medium discomfort
-- 4 — Noticeable discomfort
-- 3 — Mild discomfort
-- 2 — Slight background
-- 1 — Micro-signal
-- 0 — 🪷 Total calm
-
-### VITL [delta]
-
-{{vitality: libido energy}}
-
-- 10 — ■■■■■■■■■■
-- 9 — ■■■■■■■■■□
-- 8 — ■■■■■■■■□□
-- 7 — ■■■■■■■□□□
-- 6 — ■■■■■■□□□□
-- 5 — ■■■■■□□□□□
-- 4 — ■■■■□□□□□□
-- 3 — ■■■□□□□□□□
-- 2 — ■■□□□□□□□□
-- 1 — ■□□□□□□□□□
-- 0 — □□□□□□□□□□
-
-
-
-\- - - - -
-
-# factors [mods: pre, in, post]
-
-### TASKS & EVENTS
-
-- 📍 routine – {{фоновий замір / звичайний потік дня}}
-- ⚙️ systems – {{запланована організація систем і справ}}
-- 🎥 filming – {{знімальний день / кіновиробництво}}
-- 🎓 teaching – {{викладання / студенти / консультації}}
-- 📚 study – {{навчання, дослідження, переклад}}
-- 🛋️ therapy – {{власна терапія / аналіз}}
-- 🕵️‍♂️ practice – {{приватна психологічна практика}}
-- 🎨 creativity – {{творчість / хобі}}
-- ⏳ deadline – {{дедлайн / зовнішній тиск}}
-- 🏃‍♂️ rush – {{запізнення / поспіх}}
-- 💸 finances – {{фінанси / покупки}}
-- 🚙 driving – {{авто / керування}}
-- 🙄 waiting – {{очікування / залежність від інших}}
-- 🚨 force-majeure – {{раптовий форс-мажор}}
-- 🚀 air-attack – {{повітряна тривога / обстріл}}
-- 📰 heavy-news – {{важкі новини / зовнішній інфошум}}
-- ❔ unknown – {{контекст неясний}}
-
-### BODY & RECOVERY
-
-- 💤 sleep – {{якість сну / недосип / ранній чи пізній підйом}}
-- 🔋 rest – {{свідома пауза / відновлення}}
-- 🚿 shower – {{душ / ванна}}
-- 🤒 illness – {{хвороба / фізичний біль}}
-- 🚶‍♂️ walk – {{прогулянка / вигул собаки}}
-- 🏋️‍♂️ gym – {{зал / силове тренування}}
-- 🏊‍♂️ pool – {{басейн / плавання}}
-- 🌳 nature – {{природа / сенсорний детокс}}
-- 🍌 sex – {{секс як подія / фізіологічний контакт}}
-
-### INTERNAL TRIGGERS
-
-- ⚡ emotional-lag – {{відкладений удар: спочатку тілесний спазм і раціоналізація, згодом усвідомлення гніву чи страху}}
-- 🎞️ flashback – {{раптове повернення болісного спогаду}}
-- 🦖 primal-alarm – {{рептильний переляк: різка шокуюча картина небезпеки в уяві, миттєвий панцир}}
-- ☠️ death-reminder – {{зіткнення з нагадуванням про смерть чи тлінність}}
-- 💃 visual-trigger – {{сильний візуальний тригер привабливості, що запускає потяг чи фантазії}}
-- 😴 dream – {{наснився яскравий або навантажений сон}}
-- 🔮 spontaneous-images – {{нейтральні, мрійливі асоціативні образи в розслабленому стані}}
-
-### INTAKE & MEDIA
-
-- 💧 water – {{вода}}
-- 🟢 food-green – {{їжа зеленої зони / легка здорова}}
-- 🟡 food-yellow – {{їжа жовтої зони}}
-- 🔴 food-red – {{їжа червоної зони / важка чи тригерна}}
-- 🍽️ food
-- 🍽️ eating-out – {{ресторан / кафе}}
-- ☕️ caffeine – {{кофеїн}}
-- 🍬 sugar – {{цукор / солодке}}
-- 💊 meds – {{ліки / БАДи}}
-- 📺 media – {{кіно / серіали}}
-- 📖 reading – {{книга / стаття}}
-- 🤖 ai-chat – {{робота чи рефлексія в чаті з ШІ}}
-
-### SOCIAL DYNAMICS
-
-**Interaction:**
-
-- 🫂 warm-contact – {{теплий, підтримуючий контакт}}
-- 👥 peer-work – {{рівні партнерські чи робочі відносини}}
-- ⚔️ conflict – {{відкритий конфлікт / напруга}}
-- 🧛‍♂️ toxic-vibe – {{токсичний фон від інших}}
-- 💔 rejection – {{факт відкидання / різкого нерозуміння}}
-- 🏝 solo – {{фізично наодинці}}
-
-**People:**
-
-- Ira
-- Chech
-- colleagues
-- friends
-- parents
-- students
-- psycho-group
-- strangers
-- neighbors
-
-
-
-*comment: **before**: pre ◷, **during**: in ▶, **after**: post ✓*
-
-\- - - - -
-
-# now [quick: 👁, 👂, 👃, 🌬, 👆] [mods: ▶, ♥]
+# now [quick: 👁, 👂, 👅, 🌬, 👆, •] [mods: ▶, ♥]
 
 **Sensory Channels**
 
@@ -660,6 +463,205 @@
 
 \- - - - -
 
+> [fold] **⬇depth**
+
+# Inner Climate
+
+### MIBO [delta]
+
+{{mind ▼ <-> ▲ body}}
+
+- \+3 – ▲▲▲
+- \+2 – ▲▲·
+- \+1 – ▲··
+- 0 – ▼▲
+- \-1 – ··▼
+- \-2 – ·▼▼
+- \-3 – ▼▼▼
+
+### ARSL [delta]
+
+{{arousal: physical activation 0 ↔ 5}}
+
+- 5 – 🔥 Peak / Wired
+- 4 – ⚡ High / Mobilized
+- 3 – 🏃 Alert / Active
+- 2 – ⚖️ Calm / Steady
+- 1 – 🛋️ Low / Slowed
+- 0 – 🧊 Minimal / Flat
+
+### FLOW [delta]
+
+{{resistance ≠ ↔ ≈ flow}}
+
+- \+3 – ≈≈≈ Effortless
+- \+2 – ≈≈ Aligned
+- \+1 – ≈ Allowing
+- 0 – ≠/≈ Neutral / Steady
+- \-1 – ≠ Reluctant
+- \-2 – ≠≠ Pushing back
+- \-3 – ≠≠≠ Fighting it
+
+### VALN [delta]
+
+{{valence: unpleasant ↔ pleasant}}
+
+- \+3 – ✨ Deeply pleasant
+- \+2 – 😊 Clearly pleasant
+- \+1 – 🙂 Mildly pleasant
+- 0 – ⚪ Neutral / Mixed
+- \-1 – 😕 Mildly unpleasant
+- \-2 – 😣 Clearly unpleasant
+- \-3 – 🕳️ Deeply unpleasant
+
+### CTRL [delta]
+
+{{agency: наскільки я вірю, що можу вплинути на ситуацію, якщо захочу}}
+
+- \+3 – 🧭 Full agency
+- \+2 – 💪 High leverage
+- \+1 – 🖐️ Some influence
+- 0 – ⚖️ Balanced / N/A
+- \-1 – 🌫️ Low leverage
+- \-2 – ⛓️ Constrained
+- \-3 – 🌊 Powerless
+
+### INTN [delta]
+
+{{perception: threat bias ↔ clear signal}}
+
+- \+3 – 💎 Deep clarity
+- \+2 – 🧭 Clear compass
+- \+1 – 🌬️ Subtle signal
+- 0 – 🔇 Quiet / Neutral
+- \-1 – ⚠️ Foreboding
+- \-2 – 🪤 Suspicious
+- \-3 – 🕸️ Paranoid / Fatalistic
+
+### SUDS [delta]
+
+{{subjective units of disturbance}}
+
+- 10 — 🚨 Unbearable peak
+- 9 — ‼️Critical distress
+- 8 — ❗️Acute distress *(TIPP threshold)*
+- 7 — High distress
+- 6 — Moderate-high
+- 5 — ⚠️ Medium discomfort
+- 4 — Noticeable discomfort
+- 3 — Mild discomfort
+- 2 — Slight background
+- 1 — Micro-signal
+- 0 — 🪷 Total calm
+
+### VITL [delta]
+
+{{vitality: libido energy}}
+
+- 10 — ■■■■■■■■■■
+- 9 — ■■■■■■■■■□
+- 8 — ■■■■■■■■□□
+- 7 — ■■■■■■■□□□
+- 6 — ■■■■■■□□□□
+- 5 — ■■■■■□□□□□
+- 4 — ■■■■□□□□□□
+- 3 — ■■■□□□□□□□
+- 2 — ■■□□□□□□□□
+- 1 — ■□□□□□□□□□
+- 0 — □□□□□□□□□□
+
+
+
+\- - - - -
+
+# factors [mods: pre, in, post]
+
+### TASKS & EVENTS
+
+- 📍 routine – {{фоновий замір / звичайний потік дня}}
+- ⚙️ systems – {{запланована організація систем і справ}}
+- 🎥 filming – {{знімальний день / кіновиробництво}}
+- 🎓 teaching – {{викладання / студенти / консультації}}
+- 📚 study – {{навчання, дослідження, переклад}}
+- 🛋️ therapy – {{власна терапія / аналіз}}
+- 🕵️‍♂️ practice – {{приватна психологічна практика}}
+- 🎨 creativity – {{творчість / хобі}}
+- ⏳ deadline – {{дедлайн / зовнішній тиск}}
+- 🏃‍♂️ rush – {{запізнення / поспіх}}
+- 💸 finances – {{фінанси / покупки}}
+- 🚙 driving – {{авто / керування}}
+- 🙄 waiting – {{очікування / залежність від інших}}
+- 🚨 force-majeure – {{раптовий форс-мажор}}
+- 🚀 air-attack – {{повітряна тривога / обстріл}}
+- 📰 heavy-news – {{важкі новини / зовнішній інфошум}}
+- ❔ unknown – {{контекст неясний}}
+
+### BODY & RECOVERY
+
+- 💤 sleep – {{якість сну / недосип / ранній чи пізній підйом}}
+- 🔋 rest – {{свідома пауза / відновлення}}
+- 🚿 shower – {{душ / ванна}}
+- 🤒 illness – {{хвороба / фізичний біль}}
+- 🚶‍♂️ walk – {{прогулянка / вигул собаки}}
+- 🏋️‍♂️ gym – {{зал / силове тренування}}
+- 🏊‍♂️ pool – {{басейн / плавання}}
+- 🌳 nature – {{природа / сенсорний детокс}}
+- 🍌 sex – {{секс як подія / фізіологічний контакт}}
+
+### INTERNAL TRIGGERS
+
+- ⚡ emotional-lag – {{відкладений удар: спочатку тілесний спазм і раціоналізація, згодом усвідомлення гніву чи страху}}
+- 🎞️ flashback – {{раптове повернення болісного спогаду}}
+- 🦖 primal-alarm – {{рептильний переляк: різка шокуюча картина небезпеки в уяві, миттєвий панцир}}
+- ☠️ death-reminder – {{зіткнення з нагадуванням про смерть чи тлінність}}
+- 💃 visual-trigger – {{сильний візуальний тригер привабливості, що запускає потяг чи фантазії}}
+- 😴 dream – {{наснився яскравий або навантажений сон}}
+- 🔮 spontaneous-images – {{нейтральні, мрійливі асоціативні образи в розслабленому стані}}
+
+### INTAKE & MEDIA
+
+- 💧 water – {{вода}}
+- 🟢 food-green – {{їжа зеленої зони / легка здорова}}
+- 🟡 food-yellow – {{їжа жовтої зони}}
+- 🔴 food-red – {{їжа червоної зони / важка чи тригерна}}
+- 🍽️ food
+- 🍽️ eating-out – {{ресторан / кафе}}
+- ☕️ caffeine – {{кофеїн}}
+- 🍬 sugar – {{цукор / солодке}}
+- 💊 meds – {{ліки / БАДи}}
+- 📺 media – {{кіно / серіали}}
+- 📖 reading – {{книга / стаття}}
+- 🤖 ai-chat – {{робота чи рефлексія в чаті з ШІ}}
+
+### SOCIAL DYNAMICS
+
+**Interaction:**
+
+- 🫂 warm-contact – {{теплий, підтримуючий контакт}}
+- 👥 peer-work – {{рівні партнерські чи робочі відносини}}
+- ⚔️ conflict – {{відкритий конфлікт / напруга}}
+- 🧛‍♂️ toxic-vibe – {{токсичний фон від інших}}
+- 💔 rejection – {{факт відкидання / різкого нерозуміння}}
+- 🏝 solo – {{фізично наодинці}}
+
+**People:**
+
+- Ira
+- Chech
+- colleagues
+- friends
+- parents
+- students
+- psycho-group
+- strangers
+- neighbors
+
+
+
+*comment: **before**: pre ◷, **during**: in ▶, **after**: post ✓*
+
+\- - - - -
+
 # needs [mods: ✓, ✘]
 
 ### 🫂 Connection & Relational
@@ -951,3 +953,4 @@
 *comment: ♥ (Great / Shift), ✓ (Helped), ✘ (No effect), ↯ (Worse / Backfired)*
 
 > **Ultimate** 🪷 **Tracker**
+
