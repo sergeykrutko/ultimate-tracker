@@ -70,7 +70,7 @@
             <line x1="20" y1="20" x2="16.2" y2="16.2"/>
         </svg>
     </button>
-    <span class="fab-report-trigger" onclick="toggleReportPanel()">
+    <span class="fab-report-trigger" onclick="toggleReportPanel(event)">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
             <rect x="9" y="3" width="6" height="4" rx="1"/>
@@ -101,7 +101,7 @@
             <button class="panel-icon-btn" id="align-toggle" onclick="toggleAlign(event)" title="Вирівняти">⇥</button>
             <!-- <button class="panel-icon-btn" id="shortcut-toggle" onclick="toggleShortcut(event)" title="Автоматизація iOS">⚡</button> -->
             <!-- <button class="panel-icon-btn copy-btn-panel" onclick="copyReport(event)" title="Скопіювати">📋</button> -->
-            <button class="panel-icon-btn" onclick="toggleReportPanel()">▼</button>
+            <button class="panel-icon-btn" onclick="toggleReportPanel(event)">▼</button>
         </div>
     </div>
     
@@ -1116,6 +1116,36 @@ function initGlyphPad() {
 
 
 
+// Закриваємо відкритий попап ⋮ при дотику будь-де поза ним (працює і на iOS, і при stopPropagation)
+document.addEventListener('pointerdown', (e) => {
+    const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
+    if (
+        targetEl && (
+            targetEl.closest('.option-info') ||
+            targetEl.closest('.scale-info-block') ||
+            targetEl.closest('.unified-menu-btn') ||
+            targetEl.closest('.info-icon-btn')
+        )
+    ) return;
+
+    const openInfos = document.querySelectorAll('.option-info.open, .scale-info-block.open');
+    if (openInfos.length > 0 || window.activeUnifiedMenuId) {
+        openInfos.forEach(el => {
+            el.classList.remove('open');
+            const icon = el.parentElement.querySelector('.unified-menu-btn') || el.parentElement.querySelector('.info-icon-btn');
+            if (icon) {
+                icon.style.opacity = '';
+                icon.style.color = '';
+                icon.style.transform = '';
+            }
+        });
+        window.activeUnifiedMenuId = null;
+        window._closedPopupAt = Date.now();
+    }
+}, true);
+
+
+
 // 🟢 НОВЕ: Глобальний слухач кліків (смарт-пошук та закриття меню)
 document.addEventListener('click', (e) => {
 
@@ -1199,7 +1229,8 @@ const bestNowSheet = document.getElementById('best-now-sheet');
                                 
 
     if (isClickOnEmptySpace) {
-        if (!hasOpenMenus && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen) {
+        const justClosedPopup = Date.now() - (window._closedPopupAt || 0) < 400;
+        if (!hasOpenMenus && !justClosedPopup && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen) {
             const searchInput = document.getElementById('search-input');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
@@ -4226,6 +4257,7 @@ if (category === 'Inbox') {
 
             containerWrap.appendChild(currentGrid);
             let subheaderWraps = [];
+            let activeNestedChildrenWrap = null;
 
             blockData.items.forEach((item, idx) => {
                 if (item.type === 'comment') {
@@ -4254,6 +4286,7 @@ if (category === 'Inbox') {
                 
 
                 if (item.type === 'subheader') {
+                    activeNestedChildrenWrap = null;
                    const subWrap = document.createElement('div');
 // 🟢 МАГІЯ: Інбокс завжди розгорнутий і має захист (forceOpen)
 subWrap.className = category === "Inbox" ? 'subheader-wrap' : 'subheader-wrap collapsed';
@@ -4356,6 +4389,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
 
                 // 🟢 РЕНДЕР МІНІ-ЗАГОЛОВКІВ (Текст без дефіса або порожні рядки)
                 if (item.type === 'mini-header') {
+                    activeNestedChildrenWrap = null;
                     const mHeaderWrap = document.createElement('div');
                     mHeaderWrap.style.gridColumn = '1 / -1'; 
                     mHeaderWrap.style.marginTop = '6px'; // Додаємо трохи простору
@@ -4578,7 +4612,7 @@ if (trackerStats[item.name]) {
                 const padRight = rightIconsCount > 0 ? `padding-right: ${rightIconsCount * 16}px;` : '';
 
                 const currentNote = selectedItems[itemId] && selectedItems[itemId].note ? selectedItems[itemId].note : "";
-                const nestedPrefix = item.parent ? `<span style="opacity:0.5; font-weight:600; margin-right:4px;">↳</span>` : '';
+                const nestedPrefix = item.parent ? `<span class="nested-arrow" style="opacity:0.5; font-weight:600; margin-right:4px;">↳</span>` : '';
 
                 let activeMetaHtml = '';
                 if (isSelected) {
@@ -4762,10 +4796,25 @@ if (linksHtml) statsContent += linksHtml;
                     }
                 }
 
-                currentGrid.appendChild(btn);
+                if (isParentNode) {
+                    const groupWrap = document.createElement('div');
+                    groupWrap.className = `nested-group ${isExpanded ? 'is-expanded' : ''}`.trim();
+                    groupWrap.appendChild(btn);
 
-          
+                    const childrenWrap = document.createElement('div');
+                    childrenWrap.className = 'nested-children-cloud';
+                    childrenWrap.dataset.parentName = item.name;
+                    groupWrap.appendChild(childrenWrap);
 
+                    currentGrid.appendChild(groupWrap);
+                    activeNestedChildrenWrap = childrenWrap;
+                } else if (item.parent && activeNestedChildrenWrap) {
+                    btn.classList.add('nested-child-card');
+                    activeNestedChildrenWrap.appendChild(btn);
+                } else {
+                    activeNestedChildrenWrap = null;
+                    currentGrid.appendChild(btn);
+                }
             });
 
             if (blockData.quick && blockData.quick.length > 0) {
@@ -6411,21 +6460,21 @@ function clearSearch() {
 
 
 
-    function toggleReportPanel() {
-
+    function toggleReportPanel(event) {
+        if (event) event.stopPropagation();
         if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
-
 
         const panel = document.getElementById('report-panel');
         const fab = document.getElementById('report-fab');
         const isOpen = panel.classList.toggle('open');
-        
+
         if (isOpen) {
             closeGlyphPad(false);
             fab.classList.add('hidden');
         } else {
             fab.classList.remove('hidden');
         }
+        if (typeof haptic === 'function') haptic();
     }
     
     function clearData() { 

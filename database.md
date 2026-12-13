@@ -39,7 +39,7 @@
 **Being, Meta & Relational**
 
 - alive-now – озирнися й подумки відміть «ця жива мить реальна й більше не повториться», відчуваючи відгук у грудях [awrs +1:+5] [suds 0:5] [routine, nature, walk, death-reminder, Happy-Child] [Foreboding-Joy]
-- conscious-shock ⭑ – 2-секундна пауза присутності в зазорі між імпульсом і реакцією [awrs -3:0] [rush, irritation, acting-out, sugar/junk, doom-scrolling, frenzy-doing]
+- conscious-shock – 2-секундна пауза присутності в зазорі між імпульсом і реакцією [awrs -3:0] [rush, irritation, acting-out, sugar/junk, doom-scrolling, frenzy-doing]
 - double-arrow ⭑ – тримай 50% уваги на відчутті «я є тут», своєму тілі (опора, дихання) і 50% – на дії чи предметі перед собою [awrs -1:+4] [arsl 1:4] [routine, driving, walk, filming, teaching, study, colleagues, Anxiety]
 - drop-attention ⭑ – на 30 секунд розтисни ментальну хватку: залиш проблему в полі усвідомлення, але припини її вирішувати, моніторити чи виштовхувати; дозволь увазі вільно блукати, ні за що не хапаючись [awrs -2:+4] [suds 2:7] [rumination*, emotional-contamination, compulsive-research, indecision-doubt, intrusive-image, perfectionism, just-right, Anxiety, tinkering, hypervigilance, Dread, Pressured, Trapped, mental-rehearsal, expect-attack, expect-intrusion]
 - fresh-eyes – подивись 5 секунд на звичний предмет (долоню, чашку, дерево) так, ніби бачиш його вперше, знімаючи ярлик і оцінку [awrs 0:+4] [suds 0:5] [routine, walk, nature, creativity, Boredom, Happy-Child]
