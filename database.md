@@ -123,49 +123,6 @@
 
 \- - - - -
 
-# now [quick: 👁, 👂, 👃, 🌬, 👆] [mods: ▶, ♥]
-
-**Sensory Channels**
-
-- body-weight ⭑ – перенеси увагу в точки опори: відчуй повну вагу стоп на підлозі або тіла на стільці/матраці [awrs -4:+2] [arsl 0:5] [routine, night-wake-up, restless, walk, waiting, driving, rumination, Shock, Panic, dizziness] [air-attack, force-majeure, runaway-urge]
-- breath-wave ⭑ – не змінюючи ритм, простеж 3 повні вдихи й видихи – від прохолоди в ніздрях до руху живота [awrs -3:+2] [arsl 1:5] [routine, night-wake-up, restless, waiting, hurry-up!, wire, Anxiety, Uneasiness]
-- peripheral-vision ⭑ – не рухаючи очима, м’яко розшир погляд на крайні бокові межі поля зору на 10–15 секунд [awrs -3:+3] [arsl 1:5] [routine, driving, walk, hurry-up!, hypervigilance, Anxiety, Panic, primal-alarm] [visual-trigger]
-- skin-boundary – відчуй межу контакту тіла зі світом: температуру повітря на обличчі й руках, дотик одягу чи ковдри [awrs -4:+2] [routine, night-wake-up, walk, nature, ice, fog, vacuum, Anxiety, Shock, emotional-contamination, physical, emotional, fear-of-engulfment]
-- sounds-field – відпусти фокус на одному звуку й почуй усі шари одночасно – близькі, далекі та тишу між ними [awrs -2:+3] [suds 0:6] [routine, walk, nature, waiting, solo]
-- taste/scent – сповільнися на першому ковтку чи вдиху й відчуй точний смак або запах повітря без оцінки [awrs -2:+2] [suds 0:5] [routine, food-green, food-yellow, food-red, caffeine, eating-out, walk] [dry-mouth]
-
-**Body Volume & Space**
-
-- back-space – відчуй потилицю, лопатки, спину й об’єм простору позаду себе на 360° [awrs -2:+3] [arsl 1:4] [routine, walk, hypervigilance, conflict, peer-work, physical, expect-intrusion]
-- center-axis – вирівняй поставу й відчуй м’яку вертикальну вісь від опори стоп крізь хребет до простору над маківкою [awrs -1:+4] [suds 0:5] [routine, walk, peer-work, teaching] [Smallness]
-- drop-to-belly – на видиху подумки опусти точку, звідки ти сприймаєш світ, із простору за очима вниз – у центр живота й таз [awrs -3:+3] [mibo -3:0] [routine, rumination, tinkering, compulsive-research, study, indecision-doubt, self-attack, Anxiety]
-- inner-body – переведи увагу всередину долонь, грудей і живота, ловлячи тонку живість, тепло чи пульсацію [awrs -1:+4] [suds 0:5] [routine, solo, rest, wire, ice]
-- micro-release ⭑ – за 5 секунд по черзі відпусти 5 точок: відклей язик від піднебіння, розтисни щелепу, пом’якши погляд, опусти плечі й живіт [awrs -3:+2] [arsl 2:5] [routine, night-wake-up, restless, Anxiety, Irritation, wire, pressure, jaw, shoulders, hurry-up!, Stress, face, colleagues, filming] [Embarrassment]
-- stop-check – на 3 секунди завмри в точній поточній позі й поміть, які м’язи зараз напружені зайво для цієї дії – відпусти лише надлишок, зберігши сам рух [awrs -2:+3] [arsl 1:4] [routine, rush, hurry-up!, driving, walk, filming, teaching, tinkering, shoulders, jaw, neck, wire, pressure]
-- open-space – переведи фокус із самих предметів і думок на порожній простір між ними та паузи тиші [awrs +1:+5] [suds 0:4] [routine, nature, solo, rest]
-- slow-tempo – на 30 секунд свідомо сповільни фізичний рух (крок, жест, наливання води, підйом сходами) на 15–20% [awrs -2:+2] [arsl 2:5] [routine, rush, hurry-up!, frenzy-doing, walk, driving]
-
-**Being, Meta & Relational**
-
-- alive-now – озирнися й подумки відміть «ця жива мить реальна й більше не повториться», відчуваючи відгук у грудях [awrs +1:+5] [suds 0:5] [routine, nature, walk, death-reminder, Happy-Child] [Foreboding-Joy]
-- double-arrow ⭑ – тримай 50% уваги на своєму тілі (опора, дихання) і 50% – на дії чи предметі перед собою [awrs -1:+4] [arsl 1:4] [routine, driving, walk, filming, teaching, study, colleagues, Anxiety]
-- drop-attention ⭑ – на 30 секунд розтисни ментальну хватку: залиш проблему в полі усвідомлення, але припини її вирішувати, моніторити чи виштовхувати; дозволь увазі вільно блукати, ні за що не хапаючись [awrs -2:+4] [suds 2:7] [rumination*, emotional-contamination, compulsive-research, indecision-doubt, intrusive-image, perfectionism, just-right, Anxiety, tinkering, hypervigilance, Dread, Pressured, Trapped, mental-rehearsal, expect-attack, expect-intrusion]
-- fresh-eyes – подивись 5 секунд на звичний предмет (долоню, чашку, дерево) так, ніби бачиш його вперше, знімаючи ярлик і оцінку [awrs 0:+4] [suds 0:5] [routine, walk, nature, creativity, Boredom, Happy-Child]
-- i-am ⭑ – зупинись на 5 секунд, видихни й відчуй сам факт «я зараз тут, я існую» – ще до ролей, бажань і сюжетів [awrs +1:+5] [suds 0:5] [routine, solo, rest, nature, existential]
-- look-back – дивлячись на предмет попереду, на 5 секунд розверни увагу на 180° – у прозорий простір, із якого саме зараз відбувається бачення [awrs +2:+5] [suds 0:4] [routine, solo, nature, rest]
-- **micro-metta ⭑** – на одному видиху подумки побажай безпеки й спокою собі та людині в полі зору (або тій, хто зараз дратує): «хай тобі буде спокійно й добре» [awrs -1:+4] [suds 0:6] [routine, driving, walk, waiting, colleagues, strangers, neighbors, filming, Irritation, Resentment, Contempt, hostility-biased, self-right, Alienation, Cynic/Sceptic]
-- relational-field – відчувай власну опору в тілі й дивись на людину навпроти як на живу присутність – таку саму, як ти, наповнену життєвою енергією, відпускаючи упередження та проєкції [awrs -1:+4] [suds 0:6] [warm-contact, peer-work, conflict, teaching, practice, hostility-biased, relationship, colleagues, fear-of-rejection, fawning, get-mute, Alienation]
-- symbol-anchor – на 1–2 вдихи пригадай свій знайомий внутрішній символ цілісності в центрі тіла без розкручування сюжету [awrs 0:+4] [intn 0:+3] [routine, solo, creativity, spontaneous-images]
-- threshold-pause ⭑ – зроби 2-секундну мікропаузу на порозі – перед дверима, розблокуванням екрана чи між видихом і вдихом [awrs -2:+3] [arsl 1:4] [routine, hurry-up!, doom-scrolling, tinkering, FOMO, rush]
-- three-centers – із позиції спостерігача за 10–15 секунд по черзі ввімкни три центри дією: 1) тіло – відчуй вагу в опорі й на видиху скинь зайву напругу в плечах чи животі; 2) емоція – перенеси увагу в груди й відміть чесний відгук (тягне, відштовхує чи рівно); 3) інтелект – назви однією короткою фразою (3–6 слів), що саме зараз відбувається і де твій фокус. Утримай усі три точки разом на 2–3 секунди [awrs 0:+5] [suds 0:5] [routine, filming, teaching, warm-contact, peer-work, nature, creativity, walk, Happy-Child]
-- warm-presence – переведи увагу в центр грудей, зроби м’який видих і виклич тихе тепло (як до близької людини чи собаки), лишивши його фоном [awrs 0:+5] [suds 0:5] [routine, warm-contact, solo, rest, Loneliness, Uneasiness, Vulnerability] [Foreboding-Joy]
-
-
-
-*comment: ♥ (Great / Shift) ||* ⏸ *(Pause – зробив у зупинці) || ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
-
-\- - - - -
-
 # factors [mods: pre, in, post]
 
 ### TASKS & EVENTS
@@ -251,6 +208,49 @@
 
 
 *comment: **before**: pre ◷, **during**: in ▶, **after**: post ✓*
+
+\- - - - -
+
+# now [quick: 👁, 👂, 👃, 🌬, 👆] [mods: ▶, ♥]
+
+**Sensory Channels**
+
+- body-weight ⭑ – перенеси увагу в точки опори: відчуй повну вагу стоп на підлозі або тіла на стільці/матраці [awrs -4:+2] [arsl 0:5] [routine, night-wake-up, restless, walk, waiting, driving, rumination, Shock, Panic, dizziness] [air-attack, force-majeure, runaway-urge]
+- breath-wave ⭑ – не змінюючи ритм, простеж 3 повні вдихи й видихи – від прохолоди в ніздрях до руху живота [awrs -3:+2] [arsl 1:5] [routine, night-wake-up, restless, waiting, hurry-up!, wire, Anxiety, Uneasiness]
+- peripheral-vision ⭑ – не рухаючи очима, м’яко розшир погляд на крайні бокові межі поля зору на 10–15 секунд [awrs -3:+3] [arsl 1:5] [routine, driving, walk, hurry-up!, hypervigilance, Anxiety, Panic, primal-alarm] [visual-trigger]
+- skin-boundary – відчуй межу контакту тіла зі світом: температуру повітря на обличчі й руках, дотик одягу чи ковдри [awrs -4:+2] [routine, night-wake-up, walk, nature, ice, fog, vacuum, Anxiety, Shock, emotional-contamination, physical, emotional, fear-of-engulfment]
+- sounds-field – відпусти фокус на одному звуку й почуй усі шари одночасно – близькі, далекі та тишу між ними [awrs -2:+3] [suds 0:6] [routine, walk, nature, waiting, solo]
+- taste/scent – сповільнися на першому ковтку чи вдиху й відчуй точний смак або запах повітря без оцінки [awrs -2:+2] [suds 0:5] [routine, food-green, food-yellow, food-red, caffeine, eating-out, walk] [dry-mouth]
+
+**Body Volume & Space**
+
+- back-space – відчуй потилицю, лопатки, спину й об’єм простору позаду себе на 360° [awrs -2:+3] [arsl 1:4] [routine, walk, hypervigilance, conflict, peer-work, physical, expect-intrusion]
+- center-axis – вирівняй поставу й відчуй м’яку вертикальну вісь від опори стоп крізь хребет до простору над маківкою [awrs -1:+4] [suds 0:5] [routine, walk, peer-work, teaching] [Smallness]
+- drop-to-belly – на видиху подумки опусти точку, звідки ти сприймаєш світ, із простору за очима вниз – у центр живота й таз [awrs -3:+3] [mibo -3:0] [routine, rumination, tinkering, compulsive-research, study, indecision-doubt, self-attack, Anxiety]
+- inner-body – переведи увагу всередину долонь, грудей і живота, ловлячи тонку живість, тепло чи пульсацію [awrs -1:+4] [suds 0:5] [routine, solo, rest, wire, ice]
+- micro-release ⭑ – за 5 секунд по черзі відпусти 5 точок: відклей язик від піднебіння, розтисни щелепу, пом’якши погляд, опусти плечі й живіт [awrs -3:+2] [arsl 2:5] [routine, night-wake-up, restless, Anxiety, Irritation, wire, pressure, jaw, shoulders, hurry-up!, Stress, face, colleagues, filming] [Embarrassment]
+- stop-check – на 3 секунди завмри в точній поточній позі й поміть, які м’язи зараз напружені зайво для цієї дії – відпусти лише надлишок, зберігши сам рух [awrs -2:+3] [arsl 1:4] [routine, rush, hurry-up!, driving, walk, filming, teaching, tinkering, shoulders, jaw, neck, wire, pressure]
+- open-space – переведи фокус із самих предметів і думок на порожній простір між ними та паузи тиші [awrs +1:+5] [suds 0:4] [routine, nature, solo, rest]
+- slow-tempo – на 30 секунд свідомо сповільни фізичний рух (крок, жест, наливання води, підйом сходами) на 15–20% [awrs -2:+2] [arsl 2:5] [routine, rush, hurry-up!, frenzy-doing, walk, driving]
+
+**Being, Meta & Relational**
+
+- alive-now – озирнися й подумки відміть «ця жива мить реальна й більше не повториться», відчуваючи відгук у грудях [awrs +1:+5] [suds 0:5] [routine, nature, walk, death-reminder, Happy-Child] [Foreboding-Joy]
+- double-arrow ⭑ – тримай 50% уваги на своєму тілі (опора, дихання) і 50% – на дії чи предметі перед собою [awrs -1:+4] [arsl 1:4] [routine, driving, walk, filming, teaching, study, colleagues, Anxiety]
+- drop-attention ⭑ – на 30 секунд розтисни ментальну хватку: залиш проблему в полі усвідомлення, але припини її вирішувати, моніторити чи виштовхувати; дозволь увазі вільно блукати, ні за що не хапаючись [awrs -2:+4] [suds 2:7] [rumination*, emotional-contamination, compulsive-research, indecision-doubt, intrusive-image, perfectionism, just-right, Anxiety, tinkering, hypervigilance, Dread, Pressured, Trapped, mental-rehearsal, expect-attack, expect-intrusion]
+- fresh-eyes – подивись 5 секунд на звичний предмет (долоню, чашку, дерево) так, ніби бачиш його вперше, знімаючи ярлик і оцінку [awrs 0:+4] [suds 0:5] [routine, walk, nature, creativity, Boredom, Happy-Child]
+- i-am ⭑ – зупинись на 5 секунд, видихни й відчуй сам факт «я зараз тут, я існую» – ще до ролей, бажань і сюжетів [awrs +1:+5] [suds 0:5] [routine, solo, rest, nature, existential]
+- look-back – дивлячись на предмет попереду, на 5 секунд розверни увагу на 180° – у прозорий простір, із якого саме зараз відбувається бачення [awrs +2:+5] [suds 0:4] [routine, solo, nature, rest]
+- **micro-metta ⭑** – на одному видиху подумки побажай безпеки й спокою собі та людині в полі зору (або тій, хто зараз дратує): «хай тобі буде спокійно й добре» [awrs -1:+4] [suds 0:6] [routine, driving, walk, waiting, colleagues, strangers, neighbors, filming, Irritation, Resentment, Contempt, hostility-biased, self-right, Alienation, Cynic/Sceptic]
+- relational-field – відчувай власну опору в тілі й дивись на людину навпроти як на живу присутність – таку саму, як ти, наповнену життєвою енергією, відпускаючи упередження та проєкції [awrs -1:+4] [suds 0:6] [warm-contact, peer-work, conflict, teaching, practice, hostility-biased, relationship, colleagues, fear-of-rejection, fawning, get-mute, Alienation]
+- symbol-anchor – на 1–2 вдихи пригадай свій знайомий внутрішній символ цілісності в центрі тіла без розкручування сюжету [awrs 0:+4] [intn 0:+3] [routine, solo, creativity, spontaneous-images]
+- threshold-pause ⭑ – зроби 2-секундну мікропаузу на порозі – перед дверима, розблокуванням екрана чи між видихом і вдихом [awrs -2:+3] [arsl 1:4] [routine, hurry-up!, doom-scrolling, tinkering, FOMO, rush]
+- three-centers – із позиції спостерігача за 10–15 секунд по черзі ввімкни три центри дією: 1) тіло – відчуй вагу в опорі й на видиху скинь зайву напругу в плечах чи животі; 2) емоція – перенеси увагу в груди й відміть чесний відгук (тягне, відштовхує чи рівно); 3) інтелект – назви однією короткою фразою (3–6 слів), що саме зараз відбувається і де твій фокус. Утримай усі три точки разом на 2–3 секунди [awrs 0:+5] [suds 0:5] [routine, filming, teaching, warm-contact, peer-work, nature, creativity, walk, Happy-Child]
+- warm-presence – переведи увагу в центр грудей, зроби м’який видих і виклич тихе тепло (як до близької людини чи собаки), лишивши його фоном [awrs 0:+5] [suds 0:5] [routine, warm-contact, solo, rest, Loneliness, Uneasiness, Vulnerability] [Foreboding-Joy]
+
+
+
+*comment: ♥ (Great / Shift) ||* ⏸ *(Pause – зробив у зупинці) || ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
 
 \- - - - -
 
