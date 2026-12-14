@@ -5286,8 +5286,71 @@ body.best-now-scroll-lock {
 }
 
 
-
 .energy-pad-backdrop { z-index: 1040; }
 .best-now-backdrop   { z-index: 1050; }
 .energy-pad-panel    { z-index: 1060; }
 .best-now-sheet      { z-index: 1070; }
+
+
+
+/* =========================================================
+   ОКРЕМА КНОПКА ПОШУКУ (ОПЦІЙНО ЧЕРЕЗ data-floating-search="on")
+   ========================================================= */
+
+.floating-search-btn {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background-color: rgba(255, 255, 255, 0.86);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    z-index: 95;
+    align-items: center;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.16s ease, opacity 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="dark"] .floating-search-btn {
+    background-color: rgba(24, 28, 25, 0.86);
+    border-color: rgba(163, 191, 168, 0.28);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.floating-search-btn:active {
+    transform: scale(0.92);
+}
+
+[data-floating-search="on"] .floating-search-btn {
+    display: flex;
+}
+
+[data-floating-search="on"] #fab-search-btn {
+    display: none !important;
+}
+
+/* Активний стан кнопки під час відкритого пошуку */
+body:has(.header-container.search-active) .floating-search-btn {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--card-bg);
+}
+
+/* Синхронне приховування разом із FAB при відкритих панелях */
+body:has(#report-fab.hidden) .floating-search-btn {
+    transform: translateY(14px) scale(0.92);
+    opacity: 0;
+    pointer-events: none;
+}

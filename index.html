@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="uk" data-floating-search="on">
 <head>
     <meta charset="UTF-8">
     <meta name="color-scheme" content="light dark"> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -21,7 +21,7 @@
 
 <div class="wrapper">
    <div class="header-container" id="top-anchor">
-        <div class="header-brand" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="На початок">
+        <div class="header-brand" onclick="event.stopPropagation(); openSearchDashboard(true)" title="Пошук">
             <span class="brand-text">Ultimate</span>
             <span class="brand-text">Tracker</span>
         </div>
@@ -337,6 +337,13 @@
 
 
 <button class="scroll-top-btn" id="scroll-btn" onclick="scrollToActive()">↑</button>
+
+<button type="button" class="floating-search-btn" id="floating-search-btn" onclick="toggleSearchFromFab(event)" title="Пошук" aria-label="Пошук">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+    </svg>
+</button>
 
 <script>
     // =========================================================================
@@ -1283,7 +1290,9 @@ const bestNowSheet = document.getElementById('best-now-sheet');
                              !e.target.closest('#best-now-backdrop') &&
                              !e.target.closest('.best-now-strip') &&
                              !e.target.closest('#insights-panel') &&
-                             !e.target.closest('#insights-backdrop');
+                             !e.target.closest('#insights-backdrop') &&
+                             !e.target.closest('.floating-search-btn') &&
+                             !e.target.closest('.header-brand');
                                 
 
     if (isClickOnEmptySpace) {
@@ -1641,13 +1650,14 @@ let isShortcutEnabled = true;
             if (isSearchOpen) closeSearchDashboard(true);
             return;
         }
-        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const isSearchKey = e.key === '/' || e.key === '.' || (e.code === 'Slash' && !e.shiftKey);
+        if (isSearchKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
             const tag = document.activeElement?.tagName;
-            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !isSearchOpen) {
+            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !document.activeElement?.isContentEditable && !isSearchOpen) {
                 e.preventDefault();
                 openSearchDashboard(true);
-             }
-           }
+            }
+        }
        }); 
 
 
@@ -6152,8 +6162,9 @@ function filterItems() {
                                 titleText.includes('-' + query) || 
                                 titleText.includes('.' + query);
                 } else {
-                    const descEl = item.querySelector('.info-popup-desc');
-                    if (descEl) deepText += descEl.textContent.toLowerCase() + " ";
+                    item.querySelectorAll('.popup-desc-main, .popup-desc-ext, .info-popup-desc, .info-popup-ext').forEach(el => {
+                        deepText += el.textContent.toLowerCase() + ' ';
+                    });
                     matchText = titleText.includes(query) || deepText.includes(query);
                 }
             }
@@ -7219,21 +7230,14 @@ document.addEventListener('pointerdown', (e) => {
         const btn = document.querySelector('.scroll-top-btn');
         if (!btn) return;
 
-        let lastScrollY = window.scrollY;
         let lastTapTime = 0;
 
-        window.addEventListener('scroll', () => {
-            const currentY = window.scrollY;
-            const isScrollingUp = currentY < lastScrollY - 8;
-            const isScrollingDown = currentY > lastScrollY + 8;
+        function updateScrollBtn() {
+            btn.classList.toggle('visible', window.scrollY > 120);
+        }
 
-            if (currentY < 220 || isScrollingDown) {
-                btn.classList.remove('visible');
-            } else if (isScrollingUp) {
-                btn.classList.add('visible');
-            }
-            lastScrollY = currentY;
-        }, { passive: true });
+        window.addEventListener('scroll', updateScrollBtn, { passive: true });
+        updateScrollBtn();
 
         btn.onclick = () => {
             const now = Date.now();
