@@ -1293,7 +1293,15 @@ const bestNowSheet = document.getElementById('best-now-sheet');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
                 const wasFocused = searchInput.dataset.focused === 'true' || document.activeElement === searchInput;
-                if (hasText || wasFocused) {
+                if (hasText) {
+                    e.preventDefault();
+                    clearTimeout(searchTimeout);
+                    searchInput.value = '';
+                    searchInput.dataset.focused = 'true';
+                    filterItems();
+                    searchInput.focus({ preventScroll: true });
+                    if (typeof haptic === 'function') haptic();
+                } else if (wasFocused) {
                     e.preventDefault();
                     closeSearchDashboard(true);
                 }
@@ -2430,7 +2438,7 @@ function buildSyncLinksHtml(statKey) {
             desc = tempDesc.replace(infoRegex, '').replace(/^(?:\s*<br>\s*)+|(?:\s*<br>\s*)+$/gi, '').trim();
         }
 
-        widget.dataset.searchText = scaleItems.map(i => i.label ? i.label.toLowerCase() : '').join(' ') + ' ' + title.toLowerCase() + ' ' + (desc ? desc.toLowerCase() : '') + ' ' + (infoText ? infoText.toLowerCase() : '');
+        widget.dataset.searchText = title.toLowerCase();
 
         const stateId = `scaleCat_${title}`;
         const isSelected = selectedItems[stateId] !== undefined;
@@ -2672,7 +2680,7 @@ function buildSyncLinksHtml(statKey) {
             desc = tempDesc.replace(infoRegex, '').replace(/^(?:\s*<br>\s*)+|(?:\s*<br>\s*)+$/gi, '').trim();
         }
 
-        widget.dataset.searchText = scaleItems.map(i => i.label ? i.label.toLowerCase() : '').join(' ') + ' ' + title.toLowerCase() + ' ' + (desc ? desc.toLowerCase() : '') + ' ' + (infoText ? infoText.toLowerCase() : '');
+        widget.dataset.searchText = title.toLowerCase();
 
         const stateId = `deltaCat_${title}`;
         const isSelected = selectedItems[stateId] !== undefined;

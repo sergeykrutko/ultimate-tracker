@@ -2157,6 +2157,15 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 #app-container.search-compact-mode .grid-unified > div:has(> .mini-header) {
     display: none !important;
 }
+#app-container.search-compact-mode .quick-stats-bar {
+    display: none !important;
+}
+
+#app-container.search-compact-mode .global-scale-widget {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 8px 12px 7px !important;
+}
 
 
 /* =========================================================
