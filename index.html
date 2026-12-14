@@ -3478,6 +3478,7 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
         el.addEventListener('pointerdown', (e) => {
             if (e.button === 2 || e.target.closest('.unified-menu-btn') || e.target.closest('.option-info')) return;
+            if (Date.now() - (window._closedPopupAt || 0) < 50) return;
             didLongPress = false;
             startX = e.clientX;
             startY = e.clientY;
@@ -4594,6 +4595,8 @@ try {
                 
                 const btn = document.createElement('div');
                 btn.className = `option-btn ${isSelected ? 'active' : ''} ${item.desc ? 'has-desc' : ''} ${smartClass} ${isParentNode ? 'parent-card' : ''} ${isCloudPopup ? 'show-cloud-popup' : ''} ${isExpanded ? 'is-expanded' : ''} ${item.isCustom ? 'custom-added-card' : ''} ${isDimmedCard ? 'dimmed' : ''}`;
+                btn.dataset.itemId = itemId;
+
 
                 // ДОДАНО: Ховаємо кнопку, якщо вона не пройшла смарт-фільтр
                 if (isSmartHidden) {
@@ -4841,6 +4844,10 @@ if (linksHtml) statsContent += linksHtml;
                                 menuIcon.style.opacity = '0.6';
                                 menuIcon.style.color = 'var(--text-desc)';
                             } else {
+                                if (window._closedPopupId === itemId && Date.now() - (window._closedPopupAt || 0) < 400) {
+                                    window._closedPopupId = null;
+                                    return;
+                                }
                                 window.activeUnifiedMenuId = itemId;
                                 window.isModsLegendOpen = false;
                                 popupDiv.classList.add('open');
@@ -5089,7 +5096,7 @@ if (linksHtml) statsContent += linksHtml;
                     if (selectedItems[itemId]) delete selectedItems[itemId];
                     else selectedItems[itemId] = { category: catName, name: itemName, parent: itemData.parent || null, scale: null, mods: [] };
                     if (typeof haptic === 'function') haptic();
-                    saveAndRender();
+                    saveAndRender(itemId);
                 };
                 prBtn.appendChild(clickableArea);
 
@@ -5179,6 +5186,10 @@ if (linksHtml) statsContent += linksHtml;
                         menuIcon.style.opacity = '0.6';
                         menuIcon.style.color = 'var(--text-desc)';
                     } else {
+                        if (window._closedPopupId === menuId && Date.now() - (window._closedPopupAt || 0) < 400) {
+                            window._closedPopupId = null;
+                            return;
+                        }
                         window.activeUnifiedMenuId = menuId;
                         popupDiv.classList.add('open');
                         menuIcon.style.opacity = '1';
@@ -5561,7 +5572,7 @@ function getQuickTooltip(category, sym, customHints) {
     function setScale(id, category, name, scaleNum, parent) {
         if (!selectedItems[id]) selectedItems[id] = { category, name, parent: parent || null, scale: scaleNum, mods: [] };
         else selectedItems[id].scale = (selectedItems[id].scale === scaleNum) ? null : scaleNum;
-        saveAndRender();
+        saveAndRender(id);
     }
 
     function toggleMod(id, category, name, modVal, parent) {
@@ -5573,7 +5584,7 @@ function getQuickTooltip(category, sym, customHints) {
             if (idx > -1) selectedItems[id].mods.splice(idx, 1);
             else selectedItems[id].mods.push(modVal);
         }
-        saveAndRender();
+        saveAndRender(id);
     }
 
 
@@ -5622,33 +5633,37 @@ function getQuickTooltip(category, sym, customHints) {
         saveAndRender();
     }
 
-function saveAndRender() {
+function saveAndRender(anchorItemId = null) {
         saveData();
-        
-        // МАГІЯ ТУТ: Жорстко фіксуємо висоту контейнера перед перемальовкою
+
         const container = document.getElementById('app-container');
         container.style.minHeight = container.offsetHeight + 'px';
         const currentScroll = window.scrollY;
 
+        // Запам'ятовуємо точну екранну позицію натиснутої картки до перемальовки
+        let anchorTop = null;
+        if (anchorItemId) {
+            const anchorEl = Array.from(container.querySelectorAll('.option-btn'))
+                .find(el => el.dataset.itemId === anchorItemId);
+            if (anchorEl && anchorEl.offsetParent !== null) {
+                anchorTop = anchorEl.getBoundingClientRect().top;
+            }
+        }
+
         const expandedIds = Array.from(document.querySelectorAll('.category-block.expanded')).map(el => el.id);
-        
-        // 🟢 ФІКС: Використовуємо ID підкатегорій, а не innerText (який пустий, якщо блок прихований)
         const expandedSubIds = Array.from(document.querySelectorAll('.subheader-wrap:not(.collapsed)')).map(el => el.id);
 
-        // 👇 ДОДАЄМО ЦЕ (ПЕРЕД RENDER) 👇: Запам'ятовуємо внутрішній скрол відкритого меню
         let popupScrollTop = 0;
         const openPopup = document.querySelector('.option-info.open, .scale-info-block.open');
         if (openPopup) popupScrollTop = openPopup.scrollTop;
-        // 👆 ---------------------- 👆
 
         renderApp();
-        
+
         document.querySelectorAll('.category-block').forEach(block => {
             if (expandedIds.includes(block.id)) block.classList.add('expanded');
         });
-        
+
         document.querySelectorAll('.subheader-wrap').forEach(wrap => {
-            // 🟢 ФІКС: Відновлюємо стан, АЛЕ поважаємо автоматичне розгортання фільтром
             if (expandedSubIds.includes(wrap.id) || wrap.dataset.forceOpen === "true") {
                 wrap.classList.remove('collapsed');
             } else {
@@ -5656,31 +5671,32 @@ function saveAndRender() {
             }
         });
 
-        // 👇 ДОДАЄМО ЦЕ (ПІСЛЯ ВІДНОВЛЕННЯ) 👇: Повертаємо внутрішній скрол відкритого меню
         const restoredPopup = document.querySelector('.option-info.open, .scale-info-block.open');
         if (restoredPopup) restoredPopup.scrollTop = popupScrollTop;
-        // 👆 ------------------------------ 👆
 
         const searchInput = document.getElementById('search-input');
         const query = searchInput ? searchInput.value : '';
         const isFocused = searchInput && searchInput.dataset.focused === 'true';
-        
-        // 🟢 ФІКС: Відновлюємо інтерфейс після кліку, НАВІТЬ якщо поле пошуку порожнє (режим ТОП-10)
-        if (query || isFocused || (typeof isMyStateMode !== 'undefined' && isMyStateMode)) { 
-            filterItems(); 
+
+        if (query || isFocused || (typeof isMyStateMode !== 'undefined' && isMyStateMode)) {
+            filterItems();
         }
-        
-        // Знімаємо фіксацію висоти, коли браузер все відмалював
-        requestAnimationFrame(() => {
-            container.style.minHeight = 'auto';
-            
-            // 🟢 МАГІЯ: Якщо різниця в скролі невелика (ми просто клікали кнопки),
-            // миттєво повертаємо скрол. Якщо велика (ховалася клавіатура), нічого не робимо,
-            // дозволяючи браузеру (iOS) самому завершити анімацію зсуву сторінки!
-            if (Math.abs(window.scrollY - currentScroll) < 150) {
-                 window.scrollTo(0, currentScroll);
+
+        // Синхронно знімаємо тимчасову висоту й утримуємо картку рівно під пальцем (без затримки в 1 кадр)
+        container.style.minHeight = '';
+
+        if (anchorTop !== null) {
+            const newAnchorEl = Array.from(container.querySelectorAll('.option-btn'))
+                .find(el => el.dataset.itemId === anchorItemId);
+            if (newAnchorEl && newAnchorEl.offsetParent !== null) {
+                const diff = newAnchorEl.getBoundingClientRect().top - anchorTop;
+                if (Math.abs(diff) >= 0.5 && Math.abs(diff) < 400) {
+                    window.scrollBy(0, diff);
+                }
             }
-        });
+        } else if (Math.abs(window.scrollY - currentScroll) < 150) {
+            window.scrollTo(0, currentScroll);
+        }
     }
 
 
@@ -6750,9 +6766,7 @@ document.addEventListener('touchmove', (e) => {
     }
 }, {passive: true});
 
-if (window.scrollY > 100) {
-    header.classList.add('header-hidden');
-}
+
 
 // 🟢 ОНОВЛЕНИЙ СТАБІЛЬНИЙ СКРОЛ
 window.addEventListener('scroll', () => {
@@ -7159,23 +7173,33 @@ window.addEventListener("pageshow", wakeUpTime);
     // 🟢 МАГІЯ: Блокуємо закриття пошуку (і клавіатури) при кліках на кнопки та звіт!
 // Це повністю лікує мілісекундне "блимання" інтерфейсу
 document.addEventListener('pointerdown', (e) => {
-    const searchInput = document.getElementById('search-input');
+    const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
+    if (
+        targetEl && (
+            targetEl.closest('.option-info') ||
+            targetEl.closest('.scale-info-block') ||
+            targetEl.closest('.unified-menu-btn') ||
+            targetEl.closest('.hub-menu-wrap') ||
+            targetEl.closest('.info-icon-btn')
+        )
+    ) return;
 
-    // Перевіряємо, чи фокус зараз знаходиться у полі пошуку
-    if (searchInput && document.activeElement === searchInput) {
-        if (e.target.closest('input, textarea')) return;
-
-        if (e.target.closest('.option-btn') ||
-            e.target.closest('.unified-menu-btn') ||
-            e.target.closest('.option-info') ||
-            e.target.closest('.report-fab') ||
-            e.target.closest('.report-panel') ||
-            e.target.closest('.header-actions')) {
-
-            e.preventDefault();
-        }
+    const openInfos = document.querySelectorAll('.option-info.open, .scale-info-block.open');
+    if (openInfos.length > 0 || window.activeUnifiedMenuId) {
+        window._closedPopupId = window.activeUnifiedMenuId || null;
+        openInfos.forEach(el => {
+            el.classList.remove('open');
+            const icon = el.parentElement.querySelector('.unified-menu-btn') || el.parentElement.querySelector('.info-icon-btn');
+            if (icon) {
+                icon.style.opacity = '';
+                icon.style.color = '';
+                icon.style.transform = '';
+            }
+        });
+        window.activeUnifiedMenuId = null;
+        window._closedPopupAt = Date.now();
     }
-});
+}, true);
 
 
     initApp(); 
