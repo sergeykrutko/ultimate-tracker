@@ -1,0 +1,933 @@
+// =========================================================
+// 📊 LIVE INSIGHTS MODULE (5 МОДУЛІВ НА РЕАЛЬНИХ ДАНИХ)
+// =========================================================
+window.isInsightsOpen = false;
+let insightsRange = (typeof statsMode !== 'undefined' && statsMode === 'all') ? 'all' : 'month';
+
+function escapeInsightsHtml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function normInsightsMod(m) {
+    return String(m || '').replace(/[\uFE0E\uFE0F]/g, '').trim();
+}
+
+function cleanInsightsName(name) {
+    return String(name || '').replace(/[⭑★]/g, '').trim();
+}
+
+function getStatCount(key, range) {
+    const st = trackerStats && trackerStats[key];
+    if (!st) return 0;
+    return range === 'all' ? (st.all || 0) : (st.month || 0);
+}
+
+function getInsightsHistory() {
+    try {
+        const raw = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
+        return Array.isArray(raw) ? raw.filter(e => e && typeof e === 'object') : [];
+    } catch (e) {
+        return [];
+    }
+}
+
+function parseEntryTime(entry) {
+    const t = String(entry.time || '').trim();
+    let dateObj = null;
+
+    if (t.includes('T')) {
+        const m = t.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (m) dateObj = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+    } else if (/^\d{1,2}:\d{2}/.test(t)) {
+        const [hh, mm] = t.split(':').map(n => parseInt(n, 10));
+        if (!isNaN(hh) && !isNaN(mm)) {
+            dateObj = new Date();
+            if (typeof entry.dateOffset === 'number') dateObj.setDate(dateObj.getDate() + entry.dateOffset);
+            dateObj.setHours(hh, mm, 0, 0);
+        }
+    }
+
+    return {
+        ts: dateObj ? dateObj.getTime() : null,
+        hour: dateObj ? dateObj.getHours() : null
+    };
+}
+
+function extractSessionData(entry) {
+    const itemsObj = (entry && entry.items && typeof entry.items === 'object') ? entry.items : {};
+    const { ts, hour } = parseEntryTime(entry);
+
+    const channels = new Set();
+    const itemNames = [];
+    const practices = [];
+    const factors = [];
+    const emotions = [];
+    const parts = [];
+    const unmetNeeds = [];
+    const doingQuick = { impulse: 0, contain: 0, auto: 0, fact: 0 };
+    const scales = {};
+
+    Object.entries(itemsObj).forEach(([key, val]) => {
+        if (!val || typeof val !== 'object') return;
+
+        if (key.startsWith('deltaCat_')) {
+            const name = String(val.category || key.replace('deltaCat_', '')).toLowerCase();
+            const inVal = parseInt(String(val.inText ?? '').replace(/\s+/g, ''), 10);
+            const outVal = val.outTouched ? parseInt(String(val.outText ?? '').replace(/\s+/g, ''), 10) : null;
+            if (!isNaN(inVal)) {
+                scales[name] = {
+                    inVal,
+                    outVal: (outVal !== null && !isNaN(outVal)) ? outVal : null,
+                    delta: (outVal !== null && !isNaN(outVal)) ? (outVal - inVal) : null
+                };
+            }
+            return;
+        }
+
+        if (key.startsWith('scaleCat_')) {
+            const name = String(val.category || key.replace('scaleCat_', '')).toLowerCase();
+            const inVal = parseInt(String(val.text ?? '').replace(/\s+/g, ''), 10);
+            if (!isNaN(inVal)) scales[name] = { inVal, outVal: null, delta: null };
+            return;
+        }
+
+        if (key.startsWith('quick_') && val.counts) {
+            const cat = String(val.quickCat || key.replace('quick_', '')).toLowerCase();
+            channels.add(cat);
+            if (cat === 'doing' || cat === 'do') {
+                Object.entries(val.counts).forEach(([rawSym, cnt]) => {
+                    const c = Number(cnt) || 0;
+                    if (c <= 0) return;
+                    const sym = rawSym.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+                    if (sym === '⊡') doingQuick.contain += c;
+                    else if (sym === '✘') doingQuick.auto += c;
+                    else if (sym === '•') doingQuick.fact += c;
+                    else if (['+', '–', '→', '←', '~'].includes(sym)) doingQuick.impulse += c;
+                });
+            }
+            return;
+        }
+
+        if (key.startsWith('custom_') || key === 'energy_glyph_entry' || key === 'glyph_entry') return;
+
+        const cat = String(val.category || '').toLowerCase();
+        const name = String(val.name || '').trim();
+        const mods = Array.isArray(val.mods) ? val.mods : [];
+        const normMods = mods.map(normInsightsMod);
+        if (!name) return;
+
+        channels.add(cat);
+        if (cat === 'practices' || cat === 'now') {
+            practices.push({ name, cat, mods: normMods });
+        } else {
+            itemNames.push({ name, cat, mods: normMods });
+        }
+
+        if (cat.includes('factor')) factors.push(name);
+        if (cat === 'emotions') {
+            emotions.push({
+                name: cleanInsightsName(name),
+                suppressed: normMods.includes('×')
+            });
+        }
+        if (cat === 'parts') parts.push(cleanInsightsName(name));
+        if (cat === 'needs' && normMods.includes('✘')) unmetNeeds.push(cleanInsightsName(name));
+        if (cat === 'doing' || cat === 'do') {
+            if (normMods.includes('⊡')) doingQuick.contain += 1;
+            if (normMods.includes('✘')) doingQuick.auto += 1;
+            if (normMods.includes('~')) doingQuick.impulse += 1;
+        }
+    });
+
+    let energyZones = null;
+    if (itemsObj.energy_glyph_entry && itemsObj.energy_glyph_entry.zones) {
+        energyZones = normalizeEnergyGlyphs(itemsObj.energy_glyph_entry.zones);
+    } else if (entry.energyGlyphs && typeof entry.energyGlyphs === 'object') {
+        energyZones = normalizeEnergyGlyphs(entry.energyGlyphs);
+    }
+
+    const awrsIn = scales.awrs ? scales.awrs.inVal : null;
+    const sudsIn = scales.suds ? scales.suds.inVal : null;
+    const isStress = (awrsIn !== null && awrsIn <= -1) || (sudsIn !== null && sudsIn >= 5) || doingQuick.auto > 0;
+
+    return {
+        ts, hour, channels, itemNames, practices, factors, emotions,
+        parts, unmetNeeds, doingQuick, scales, energyZones, awrsIn, isStress
+    };
+}
+
+function renderInsightsPanel() {
+    const body = document.getElementById('insights-body');
+    const metaEl = document.getElementById('insights-meta');
+    const rangeBtn = document.getElementById('insights-range-btn');
+    if (!body) return;
+
+    const history = getInsightsHistory();
+    const allSessions = history.map(extractSessionData);
+    const cutoff30d = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const sessions = insightsRange === 'month'
+        ? allSessions.filter(s => s.ts === null || s.ts >= cutoff30d)
+        : allSessions;
+    const totalStatKeys = Object.keys(trackerStats || {}).length;
+
+    if (rangeBtn) rangeBtn.textContent = insightsRange === 'all' ? 'ALL' : '30D';
+    if (metaEl) {
+        const periodLbl = insightsRange === 'all' ? 'весь час' : '30 днів';
+        metaEl.textContent = sessions.length > 0
+            ? `${sessions.length} сесій · ${periodLbl}`
+            : `${totalStatKeys} маркерів · ${periodLbl}`;
+    }
+
+    // ---------------------------------------------------------
+    // МОДУЛЬ 1: БАЛАНС 5 КАНАЛІВ, «М'ЯЗ ПАУЗИ» ТА РИТМ AWRS
+    // ---------------------------------------------------------
+    const coreChannels = ['now', 'body', 'emotions', 'thoughts', 'doing'];
+    const chCounts = { now: 0, body: 0, emotions: 0, thoughts: 0, doing: 0 };
+
+    parsedBlocks.forEach(b => {
+        if (b.type !== 'category') return;
+        const cKey = String(b.title || '').toLowerCase();
+        if (!(cKey in chCounts)) return;
+        b.items.forEach(it => {
+            if (it.type === 'item' && it.name) chCounts[cKey] += getStatCount(it.name, insightsRange);
+        });
+        if (Array.isArray(b.quick)) {
+            b.quick.forEach(sym => {
+                chCounts[cKey] += getStatCount(`${b.title}:${sym}`, insightsRange);
+            });
+        }
+    });
+
+    const totalCoreClicks = Object.values(chCounts).reduce((a, b) => a + b, 0);
+
+    const doingBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'doing');
+    const doingTitle = doingBlock ? doingBlock.title : 'doing';
+    const statContain = getStatCount(`${doingTitle}:⊡`, insightsRange);
+    const statAuto = getStatCount(`${doingTitle}:✘`, insightsRange);
+    const statImpulse = ['+', '–', '→', '←', '~'].reduce((s, sym) => s + getStatCount(`${doingTitle}:${sym}`, insightsRange), 0);
+
+    let histContain = 0, histAuto = 0, histImpulse = 0;
+    sessions.forEach(s => {
+        histContain += s.doingQuick.contain;
+        histAuto += s.doingQuick.auto;
+        histImpulse += s.doingQuick.impulse;
+    });
+
+    const totalContain = Math.max(statContain, histContain);
+    const totalAuto = Math.max(statAuto, histAuto);
+    const totalImpulse = Math.max(statImpulse, histImpulse);
+    const pauseDenom = totalContain + totalAuto;
+    const pauseRatio = pauseDenom > 0 ? Math.round((totalContain / pauseDenom) * 100) : null;
+
+    const timeBuckets = [
+        { label: 'Ранок', sum: 0, n: 0 },
+        { label: 'День', sum: 0, n: 0 },
+        { label: 'Вечір', sum: 0, n: 0 },
+        { label: 'Ніч', sum: 0, n: 0 }
+    ];
+    sessions.forEach(s => {
+        if (s.hour === null || !s.scales.awrs) return;
+        const h = s.hour;
+        const idx = (h >= 6 && h <= 11) ? 0 : (h >= 12 && h <= 17) ? 1 : (h >= 18 && h <= 22) ? 2 : 3;
+        timeBuckets[idx].sum += s.scales.awrs.inVal;
+        timeBuckets[idx].n += 1;
+    });
+    const hasAwrsRhythm = timeBuckets.some(b => b.n > 0);
+
+    const channelsHtml = totalCoreClicks > 0
+        ? coreChannels.map(ch => {
+            const pct = Math.round((chCounts[ch] / totalCoreClicks) * 100);
+            return `
+                <div class="ins-bar-row">
+                    <span class="ins-bar-lbl">${ch}</span>
+                    <div class="ins-bar-track"><div class="ins-bar-fill" style="width:${pct}%"></div></div>
+                    <span class="ins-bar-val">${pct}%</span>
+                </div>`;
+        }).join('')
+        : `<div class="ins-muted">Ще замало кліків у 5 каналах за вибраний період.</div>`;
+
+    const pauseHtml = pauseDenom > 0
+        ? `
+            <div class="ins-kpi-row">
+                <div class="ins-kpi">
+                    <span class="ins-kpi-num">${pauseRatio}%</span>
+                    <span class="ins-kpi-lbl">контейнер ⊡ (${totalContain} / ${pauseDenom})</span>
+                </div>
+                <div class="ins-kpi">
+                    <span class="ins-kpi-num">${totalAuto}</span>
+                    <span class="ins-kpi-lbl">автопілот ✘</span>
+                </div>
+                <div class="ins-kpi">
+                    <span class="ins-kpi-num">${totalImpulse}</span>
+                    <span class="ins-kpi-lbl">помічено імпульсів</span>
+                </div>
+            </div>`
+        : `<div class="ins-muted">Починай позначати <b>⊡</b> та <b>✘</b> у Doing – тут з’явиться індекс утримання паузи.</div>`;
+
+    const rhythmHtml = hasAwrsRhythm
+        ? `<div class="ins-rhythm-grid">${timeBuckets.map(b => {
+            if (b.n === 0) {
+                return `<div class="ins-rhythm-row is-empty"><span class="ins-r-lbl">${b.label}</span><div class="ins-r-track"><span class="ins-r-zero"></span></div><span class="ins-r-val">·</span></div>`;
+            }
+            const avg = b.sum / b.n;
+            const pct = Math.min(50, Math.abs(avg) / 5 * 50);
+            const left = avg >= 0 ? 50 : (50 - pct);
+            const sign = avg > 0 ? '+' : '';
+            return `
+                <div class="ins-rhythm-row">
+                    <span class="ins-r-lbl">${b.label} <small>(${b.n})</small></span>
+                    <div class="ins-r-track">
+                        <span class="ins-r-zero"></span>
+                        <div class="ins-r-fill ${avg < 0 ? 'is-neg' : ''}" style="left:${left}%;width:${Math.max(4, pct)}%"></div>
+                    </div>
+                    <span class="ins-r-val">${sign}${avg.toFixed(1)}</span>
+                </div>`;
+        }).join('')}</div>`
+        : `<div class="ins-muted">Фіксуй шкалу <b>AWRS</b> у різний час доби, щоб побачити карту ясності та спадів.</div>`;
+
+    // ---------------------------------------------------------
+    // ПОПЕРЕДНІЙ ПІДРАХУНОК 11 ЗОН ТІЛА (ДЛЯ БЛОКУ 2 І БЛОКУ 5)
+    // ---------------------------------------------------------
+    const zoneAgg = {};
+    ENERGY_ZONES.forEach(z => { zoneAgg[z] = { count: 0, focus: 0, glyphs: {} }; });
+    let energySessionsCount = 0;
+
+    sessions.forEach(s => {
+        if (!s.energyZones) return;
+        let hasAnyInSession = false;
+        ENERGY_ZONES.forEach(z => {
+            const st = s.energyZones[z];
+            if (!st) return;
+            const g = (st.glyphs || '').replace(/[\uFE0E\uFE0F]/g, '').trim();
+            if (g || st.focus || (st.note && st.note.trim())) {
+                hasAnyInSession = true;
+                zoneAgg[z].count += 1;
+                if (st.focus) zoneAgg[z].focus += 1;
+                Array.from(g).forEach(ch => {
+                    zoneAgg[z].glyphs[ch] = (zoneAgg[z].glyphs[ch] || 0) + 1;
+                });
+            }
+        });
+        if (hasAnyInSession) energySessionsCount++;
+    });
+
+    // ---------------------------------------------------------
+    // МОДУЛЬ 2: ДЕТЕКТОР СЛІПИХ ЗОН
+    // ---------------------------------------------------------
+    const blindSpots = [];
+
+    if (totalCoreClicks >= 10) {
+        const fourCenters = ['body', 'emotions', 'thoughts', 'doing'];
+        const quietCenter = fourCenters
+            .map(c => ({ c, pct: Math.round((chCounts[c] / totalCoreClicks) * 100) }))
+            .sort((a, b) => a.pct - b.pct)[0];
+        const loudCenter = fourCenters
+            .map(c => ({ c, pct: Math.round((chCounts[c] / totalCoreClicks) * 100) }))
+            .sort((a, b) => b.pct - a.pct)[0];
+
+        if (quietCenter && quietCenter.pct <= 10 && loudCenter.pct >= 30) {
+            blindSpots.push({
+                tag: 'Перекіс центрів',
+                text: `Канал <b>${quietCenter.c}</b> отримує лише ${quietCenter.pct}% уваги, тоді як <b>${loudCenter.c}</b> забирає ${loudCenter.pct}%. Спробуй 2 дні починати чек-ін саме з <b>${quietCenter.c} •</b>.`
+            });
+        }
+    }
+
+    const stressSessions = sessions.filter(s => s.isStress);
+    if (stressSessions.length >= 3) {
+        const noEmoInStress = stressSessions.filter(s => !s.channels.has('emotions') && (s.channels.has('thoughts') || s.channels.has('doing'))).length;
+        const noBodyInStress = stressSessions.filter(s => !s.channels.has('body') && (s.channels.has('thoughts') || s.channels.has('doing'))).length;
+        if (noEmoInStress / stressSessions.length >= 0.6) {
+            blindSpots.push({
+                tag: 'Витіснення в напрузі',
+                text: `У ${noEmoInStress} із ${stressSessions.length} напружених сесій є думки чи дії, але <b>emotions</b> не зафіксовані – можливий відкладений емоційний відгук (emotional-lag).`
+            });
+        } else if (noBodyInStress / stressSessions.length >= 0.6) {
+            blindSpots.push({
+                tag: 'Виліт із тіла',
+                text: `У ${noBodyInStress} із ${stressSessions.length} напружених сесій канал <b>body</b> лишається порожнім – увага йде в голову.`
+            });
+        }
+    }
+
+    if (totalAuto >= 3 && totalImpulse < Math.ceil(totalAuto * 0.5)) {
+        blindSpots.push({
+            tag: 'Запізнілий спостерігач',
+            text: `Автопілот (<b>✘</b>: ${totalAuto}) фіксується значно частіше, ніж ранні потяги (<b>→ / ←</b>: ${totalImpulse}). Свідомість вмикається вже після дії – лови сам момент імпульсу.`
+        });
+    }
+
+    if (energySessionsCount >= 5) {
+        const silentZones = ENERGY_ZONES.filter(z => zoneAgg[z].count === 0);
+        const loudZones = ENERGY_ZONES.filter(z => zoneAgg[z].count >= Math.ceil(energySessionsCount * 0.5));
+        if (silentZones.length > 0 && silentZones.length <= 4 && loudZones.length >= 2) {
+            blindSpots.push({
+                tag: 'Німі зони тіла',
+                text: `У ${energySessionsCount} тілесних зрізах зони <b>${silentZones.join(', ')}</b> жодного разу не потрапили у фокус – перевір їх м’якою увагою під час наступного скану.`
+            });
+        }
+    }
+
+    const practicesBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'practices');
+    if (practicesBlock && totalStatKeys > 0) {
+        const excludeNames = new Set(['awrs', 'routine', 'mibo', 'arsl', 'flow', 'valn', 'ctrl', 'intn', 'suds', 'vitl']);
+        const practiceSet = new Set(practicesBlock.items.filter(i => i.type === 'item').map(i => i.name.toLowerCase()));
+        const topTriggers = Object.keys(trackerStats)
+            .filter(k => !k.includes(':') && !excludeNames.has(k.toLowerCase()) && !practiceSet.has(k.toLowerCase()))
+            .map(k => ({ name: k, clean: k.toLowerCase().replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/u, '').trim(), count: getStatCount(k, insightsRange) }))
+            .filter(x => x.count >= 2 && x.clean.length > 2)
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 10);
+
+        const unusedGolden = [];
+        practicesBlock.items.forEach(p => {
+            if (p.type !== 'item' || !p.name) return;
+            const stars = (p.name.match(/[⭑★]/g) || []).length;
+            if (stars < 2) return;
+            const used = getStatCount(p.name, 'all') + getStatCount(cleanInsightsName(p.name), 'all');
+            if (used > 0) return;
+
+            const pTrigs = (p.triggers || []).map(t => t.toLowerCase().replace(/\*+$/, '').trim());
+            const hits = topTriggers.filter(tt => pTrigs.includes(tt.clean));
+            if (hits.length > 0) {
+                unusedGolden.push({ name: cleanInsightsName(p.name), hits: hits.map(h => h.clean), score: hits.length * 10 + stars });
+            }
+        });
+        unusedGolden.sort((a, b) => b.score - a.score);
+        if (unusedGolden.length > 0) {
+            const topU = unusedGolden.slice(0, 2);
+            blindSpots.push({
+                tag: 'Забутий арсенал',
+                text: `Під твої часті тригери (${escapeInsightsHtml(topU[0].hits.slice(0, 2).join(', '))}) ще жодного разу не запускалися сильні практики: <b>${topU.map(u => escapeInsightsHtml(u.name)).join('</b>, <b>')}</b>.`
+            });
+        }
+    }
+
+    const thoughtsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'thoughts');
+    if (thoughtsBlock) {
+        let inBuffers = false;
+        const bufferNames = new Set();
+        thoughtsBlock.items.forEach(it => {
+            if (it.type === 'subheader') inBuffers = String(it.title).toLowerCase().includes('buffer');
+            else if (inBuffers && it.type === 'item') bufferNames.add(it.name.toLowerCase());
+        });
+        const hitBuffers = {};
+        sessions.forEach(s => {
+            s.itemNames.forEach(it => {
+                if (bufferNames.has(it.name.toLowerCase())) {
+                    hitBuffers[it.name] = (hitBuffers[it.name] || 0) + 1;
+                }
+            });
+        });
+        const topBuf = Object.entries(hitBuffers).sort((a, b) => b[1] - a[1])[0];
+        if (topBuf) {
+            blindSpots.push({
+                tag: 'Фраза сну (Buffer)',
+                text: `Найчастіше свідомість заколисує буфер <b>${escapeInsightsHtml(topBuf[0])}</b> (${topBuf[1]}× в історії).`
+            });
+        }
+    }
+
+    const blindSpotsHtml = blindSpots.length > 0
+        ? blindSpots.map(bs => `
+            <div class="ins-spot-item">
+                <span class="ins-spot-tag">${bs.tag}</span>
+                <div class="ins-spot-text">${bs.text}</div>
+            </div>`).join('')
+        : `<div class="ins-muted">Поки явних сліпих зон не виявлено (потрібно ~10–15 різноманітних сесій для глибшого сканування).</div>`;
+
+    // ---------------------------------------------------------
+    // МОДУЛЬ 3: ФАКТОРИ → СТАН, МІЖКАНАЛЬНІ ЗВ'ЯЗКИ (LIFT) & ПЕРЕДВІСНИКИ
+    // ---------------------------------------------------------
+
+    // 3A. Фактори (тригери контексту) -> середній AWRS + найчастіший супутник
+    const factorAgg = {};
+    sessions.forEach(s => {
+        const uniqFactors = [...new Set(s.factors.map(cleanInsightsName))];
+        if (uniqFactors.length === 0) return;
+
+        const companions = [...new Set(
+            s.itemNames
+                .filter(it => ['emotions', 'doing', 'do', 'body', 'thoughts'].includes(it.cat))
+                .map(it => cleanInsightsName(it.name))
+                .filter(n => n.toLowerCase() !== 'routine')
+        )];
+
+        uniqFactors.forEach(f => {
+            if (!f || f.toLowerCase() === 'routine') return;
+            if (!factorAgg[f]) {
+                factorAgg[f] = { name: f, count: 0, stress: 0, awrsSum: 0, awrsN: 0, comp: {} };
+            }
+            const fa = factorAgg[f];
+            fa.count += 1;
+            if (s.isStress) fa.stress += 1;
+            if (s.awrsIn !== null) { fa.awrsSum += s.awrsIn; fa.awrsN += 1; }
+            companions.forEach(c => { fa.comp[c] = (fa.comp[c] || 0) + 1; });
+        });
+    });
+
+    const topFactors = Object.values(factorAgg)
+        .filter(f => f.count >= 2)
+        .sort((a, b) => {
+            const aRate = a.stress / a.count;
+            const bRate = b.stress / b.count;
+            if (bRate !== aRate) return bRate - aRate;
+            const aAwrs = a.awrsN ? a.awrsSum / a.awrsN : 0;
+            const bAwrs = b.awrsN ? b.awrsSum / b.awrsN : 0;
+            if (aAwrs !== bAwrs) return aAwrs - bAwrs;
+            return b.count - a.count;
+        })
+        .slice(0, 4);
+
+    const factorsHtml = topFactors.length > 0
+        ? `<div class="ins-subhead" style="margin-top:0">Фактори → Стан</div>` +
+          topFactors.map(f => {
+            const topComp = Object.entries(f.comp).sort((a, b) => b[1] - a[1])[0];
+            const compStr = (topComp && topComp[1] >= 2) ? ` <span class="ins-factor-sub">· ${escapeInsightsHtml(topComp[0])}</span>` : '';
+            const stressPct = Math.round((f.stress / f.count) * 100);
+            let badgeHtml = '';
+            if (f.awrsN > 0) {
+                const avg = f.awrsSum / f.awrsN;
+                const cls = avg <= -1 ? 'is-neg' : avg >= 1 ? 'is-pos' : '';
+                badgeHtml = `<span class="ins-delta-pill ${cls}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`;
+            } else {
+                badgeHtml = `<span class="ins-delta-pill ${stressPct >= 60 ? 'is-neg' : ''}">${stressPct}% спад</span>`;
+            }
+            return `
+                <div class="ins-pair-row">
+                    <span class="ins-pair-names">${escapeInsightsHtml(f.name)} <small class="ins-count-muted">×${f.count}</small>${compStr}</span>
+                    <span class="ins-prac-badges">${badgeHtml}</span>
+                </div>`;
+        }).join('')
+        : '';
+
+    // 3B. Локальні міжканальні зв'язки (Lift по збережених сесіях)
+    const linkChannels = new Set(['body', 'emotions', 'thoughts', 'doing', 'do', 'factors']);
+    const itemFreq = {};
+    const itemCatMap = {};
+    const pairFreq = {};
+    const validSessCount = sessions.length;
+
+    sessions.forEach(s => {
+        const uniqMap = new Map();
+        s.itemNames.forEach(it => {
+            const normCat = it.cat === 'do' ? 'doing' : (it.cat.includes('factor') ? 'factors' : it.cat);
+            if (!linkChannels.has(normCat)) return;
+            const clean = cleanInsightsName(it.name);
+            const key = clean.toLowerCase();
+            if (!clean || key === 'routine' || key === 'awrs') return;
+            if (!uniqMap.has(key)) uniqMap.set(key, { key, label: clean, cat: normCat });
+        });
+
+        const arr = Array.from(uniqMap.values());
+        arr.forEach(x => {
+            itemFreq[x.key] = (itemFreq[x.key] || 0) + 1;
+            if (!itemCatMap[x.key]) itemCatMap[x.key] = { label: x.label, cat: x.cat };
+        });
+
+        for (let i = 0; i < arr.length; i++) {
+            for (let j = i + 1; j < arr.length; j++) {
+                if (arr[i].cat === arr[j].cat) continue; // Лише міжканальні зв'язки (емоція ↔ дія, тіло ↔ думка тощо)
+                const [first, second] = arr[i].key < arr[j].key ? [arr[i], arr[j]] : [arr[j], arr[i]];
+                const pKey = `${first.key}||${second.key}`;
+                if (!pairFreq[pKey]) {
+                    pairFreq[pKey] = { a: first.key, b: second.key, count: 0 };
+                }
+                pairFreq[pKey].count += 1;
+            }
+        }
+    });
+
+    let localLinks = [];
+    if (validSessCount >= 5) {
+        const allPairs = Object.values(pairFreq)
+            .filter(p => p.count >= 2)
+            .map(p => {
+                const fa = itemFreq[p.a] || 1;
+                const fb = itemFreq[p.b] || 1;
+                const lift = (p.count * validSessCount) / (fa * fb);
+                const condPct = Math.round((p.count / Math.min(fa, fb)) * 100);
+                const infoA = itemCatMap[p.a];
+                const infoB = itemCatMap[p.b];
+                // Порядок відображення: factor -> emotion/body/thought -> doing
+                const rank = (c) => c === 'factors' ? 1 : c === 'body' ? 2 : c === 'emotions' ? 3 : c === 'thoughts' ? 4 : 5;
+                const [left, right] = rank(infoA.cat) <= rank(infoB.cat) ? [infoA, infoB] : [infoB, infoA];
+                return {
+                    a: left.label,
+                    b: right.label,
+                    count: p.count,
+                    lift,
+                    condPct,
+                    score: lift * Math.log2(p.count + 1)
+                };
+            })
+            .filter(p => p.lift >= 1.15 && p.condPct >= 35);
+
+        const strongPairs = allPairs.filter(p => p.count >= 3);
+        localLinks = (strongPairs.length >= 3 ? strongPairs : allPairs)
+            .sort((a, b) => (b.score - a.score) || (b.count - a.count))
+            .slice(0, 5);
+    }
+
+    // Fallback на trackerStats.links, якщо локальних сесій замало
+    if (localLinks.length === 0) {
+        const seenPairs = new Set();
+        Object.entries(trackerStats || {}).forEach(([k, st]) => {
+            const cnt = getStatCount(k, insightsRange);
+            if (cnt < 3 || k.toLowerCase() === 'routine' || k === 'AWRS' || !st || !Array.isArray(st.links)) return;
+            st.links.forEach(l => {
+                if (!l || !l.name || l.name.toLowerCase() === 'routine' || l.name === 'AWRS') return;
+                const pairId = [k.toLowerCase(), l.name.toLowerCase()].sort().join('||');
+                if (seenPairs.has(pairId)) return;
+                seenPairs.add(pairId);
+                localLinks.push({ a: k, b: l.name, count: cnt, lift: 0, condPct: Number(l.percent) || 0 });
+            });
+        });
+        localLinks.sort((a, b) => (b.condPct - a.condPct) || (b.count - a.count));
+        localLinks = localLinks.slice(0, 5);
+    }
+
+    const linksHtml = localLinks.length > 0
+        ? `<div class="ins-subhead" ${factorsHtml ? '' : 'style="margin-top:0"'}>Міжканальні зв’язки</div>` +
+          localLinks.map(l => {
+            const liftTitle = l.lift > 0 ? ` title="Lift ×${l.lift.toFixed(1)} понад фон"` : '';
+            const metaVal = l.lift > 0 ? `${l.count}× · ${l.condPct}%` : `${l.condPct}%`;
+            return `
+                <div class="ins-pair-row"${liftTitle}>
+                    <span class="ins-pair-names">${escapeInsightsHtml(l.a)} <span class="ins-arrow">↔</span> ${escapeInsightsHtml(l.b)}</span>
+                    <span class="ins-pair-val">${metaVal}</span>
+                </div>`;
+        }).join('')
+        : `<div class="ins-muted">Щойно накопичиться ≥ 2–3 повторення міжканальних пар, тут з’являться сильні зв’язки.</div>`;
+
+    // 3C. Часові передвісники (T-1 -> T0 протягом 0.5–8 годин перед спадом)
+    const dated = sessions.filter(s => s.ts !== null).sort((a, b) => a.ts - b.ts);
+    const precursorMap = {};
+    let stressTransitions = 0;
+    for (let i = 1; i < dated.length; i++) {
+        const prev = dated[i - 1];
+        const curr = dated[i];
+        const diffH = (curr.ts - prev.ts) / (1000 * 60 * 60);
+        if (diffH >= 0.5 && diffH <= 8 && curr.isStress) {
+            stressTransitions++;
+            const seenInPrev = new Set();
+            prev.itemNames.forEach(it => {
+                const clean = cleanInsightsName(it.name);
+                if (!clean || clean.toLowerCase() === 'routine') return;
+                if (!seenInPrev.has(clean)) {
+                    seenInPrev.add(clean);
+                    precursorMap[clean] = (precursorMap[clean] || 0) + 1;
+                }
+            });
+        }
+    }
+    const topPrecursors = Object.entries(precursorMap)
+        .filter(([, c]) => c >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+
+    const precursorsHtml = topPrecursors.length > 0
+        ? `<div class="ins-subhead">Передвісники спаду (за 0.5–8 год до напруги)</div>` +
+          topPrecursors.map(([name, cnt]) => `
+            <div class="ins-pair-row">
+                <span class="ins-pair-names">${escapeInsightsHtml(name)} <span class="ins-arrow">→</span> спад / ✘</span>
+                <span class="ins-pair-val">${cnt}/${stressTransitions}</span>
+            </div>`).join('')
+        : `<div class="ins-subhead">Передвісники спаду (T₋₁ → T₀)</div><div class="ins-muted">Знайдено переходів із часовими мітками: ${stressTransitions}. Потрібно хоча б 2 повтори сигналу перед напругою.</div>`;
+
+    // ---------------------------------------------------------
+    // МОДУЛЬ 4: ЛАБОРАТОРІЯ ПРАКТИК (ROI + ДЕЛЬТА IN → OUT)
+    // ---------------------------------------------------------
+    const pracStats = {};
+    sessions.forEach(s => {
+        const awrsDelta = s.scales.awrs ? s.scales.awrs.delta : null;
+        const sudsDelta = s.scales.suds ? s.scales.suds.delta : null;
+        s.practices.forEach(p => {
+            const clean = cleanInsightsName(p.name);
+            if (!pracStats[clean]) {
+                pracStats[clean] = { name: clean, runs: 0, awrsSum: 0, awrsN: 0, sudsSum: 0, sudsN: 0, love: 0, ok: 0, bad: 0 };
+            }
+            const ps = pracStats[clean];
+            ps.runs += 1;
+            if (awrsDelta !== null) { ps.awrsSum += awrsDelta; ps.awrsN += 1; }
+            if (sudsDelta !== null) { ps.sudsSum += sudsDelta; ps.sudsN += 1; }
+            if (p.mods.includes('♥')) ps.love += 1;
+            if (p.mods.includes('✓')) ps.ok += 1;
+            if (p.mods.includes('✘') || p.mods.includes('↯')) ps.bad += 1;
+        });
+    });
+
+    const pracList = Object.values(pracStats).sort((a, b) => {
+        const aScore = (a.awrsN ? a.awrsSum / a.awrsN : 0) * 10 + a.love * 3 + a.runs;
+        const bScore = (b.awrsN ? b.awrsSum / b.awrsN : 0) * 10 + b.love * 3 + b.runs;
+        return bScore - aScore;
+    });
+
+    const pracHtml = pracList.length > 0
+        ? pracList.slice(0, 6).map(p => {
+            const badges = [];
+            if (p.awrsN > 0) {
+                const avg = p.awrsSum / p.awrsN;
+                badges.push(`<span class="ins-delta-pill ${avg > 0 ? 'is-pos' : avg < 0 ? 'is-neg' : ''}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`);
+            }
+            if (p.sudsN > 0) {
+                const avgS = p.sudsSum / p.sudsN;
+                badges.push(`<span class="ins-delta-pill ${avgS < 0 ? 'is-pos' : avgS > 0 ? 'is-neg' : ''}">${avgS > 0 ? '+' : ''}${avgS.toFixed(1)} SUDS</span>`);
+            }
+            if (p.love > 0) badges.push(`♥${p.love}`);
+            if (p.ok > 0) badges.push(`✓${p.ok}`);
+            if (p.bad > 0) badges.push(`✘${p.bad}`);
+            return `
+                <div class="ins-pair-row">
+                    <span class="ins-pair-names">${escapeInsightsHtml(p.name)} <small class="ins-count-muted">×${p.runs}</small></span>
+                    <span class="ins-prac-badges">${badges.length ? badges.join(' ') : 'без дельти'}</span>
+                </div>`;
+        }).join('')
+        : `<div class="ins-muted">Відмічай практики (Now / Practices) і зсувай <b>OUT</b> на шкалі AWRS після виконання – тут збереться рейтинг їхньої реальної ефективності.</div>`;
+
+    // ---------------------------------------------------------
+    // МОДУЛЬ 5: АТЛАС ТІЛА (11 ЗОН), ЕМОЦІЇ, ЧАСТИНИ ТА ПОТРЕБИ
+    // ---------------------------------------------------------
+    const maxZoneCount = Math.max(1, ...ENERGY_ZONES.map(z => zoneAgg[z].count));
+
+    const atlasHtml = energySessionsCount > 0
+        ? `<div class="ins-atlas">${ENERGY_ZONES.map(z => {
+            const za = zoneAgg[z];
+            const pct = Math.round((za.count / maxZoneCount) * 100);
+            const topGlyphs = Object.entries(za.glyphs)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([ch]) => toMonochromeGlyph(ch))
+                .join('');
+            return `
+                <div class="ins-atlas-row ${za.count === 0 ? 'is-empty' : ''}">
+                    <span class="ins-a-zone">${z}</span>
+                    <span class="ins-a-focus">${za.focus > 0 ? `⌖${za.focus}` : ''}</span>
+                    <div class="ins-a-track"><div class="ins-a-fill" style="width:${pct}%"></div></div>
+                    <span class="ins-a-glyphs">${topGlyphs || '·'}</span>
+                    <span class="ins-a-cnt">${za.count > 0 ? za.count : ''}</span>
+                </div>`;
+        }).join('')}</div>`
+        : `<div class="ins-muted">Заповнюй <b>⚡︎ Energy Pad</b> – тут з’явиться 11-зонна теплова карта тіла й фокусів ⌖.</div>`;
+
+    // Емоційний профіль (з фіксацією пригнічених ×)
+    const emoAgg = {};
+    sessions.forEach(s => {
+        s.emotions.forEach(em => {
+            if (!em.name) return;
+            if (!emoAgg[em.name]) emoAgg[em.name] = { name: em.name, cnt: 0, sup: 0 };
+            emoAgg[em.name].cnt += 1;
+            if (em.suppressed) emoAgg[em.name].sup += 1;
+        });
+    });
+    const topEmotions = Object.values(emoAgg)
+        .sort((a, b) => b.cnt - a.cnt)
+        .slice(0, 5);
+
+    const partsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'parts');
+    const topParts = partsBlock
+        ? partsBlock.items
+            .filter(i => i.type === 'item' && getStatCount(i.name, insightsRange) > 0)
+            .map(i => ({ name: cleanInsightsName(i.name), cnt: getStatCount(i.name, insightsRange) }))
+            .sort((a, b) => b.cnt - a.cnt)
+            .slice(0, 4)
+        : [];
+
+    const unmetMap = {};
+    sessions.forEach(s => s.unmetNeeds.forEach(n => { unmetMap[n] = (unmetMap[n] || 0) + 1; }));
+    const topUnmet = Object.entries(unmetMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+    let lowerChipsHtml = '';
+    if (topEmotions.length > 0) {
+        lowerChipsHtml += `
+            <div class="ins-chip-group">
+                <div class="ins-chip-label">Емоції</div>
+                <div class="ins-chips-row">
+                    ${topEmotions.map(e => `<span class="ins-chip is-emo">${escapeInsightsHtml(e.name)} <b>${e.cnt}</b>${e.sup > 0 ? `<span class="ins-sup-tag" title="Пригнічено (×)">×${e.sup}</span>` : ''}</span>`).join('')}
+                </div>
+            </div>`;
+    }
+    if (topParts.length > 0) {
+        lowerChipsHtml += `
+            <div class="ins-chip-group">
+                <div class="ins-chip-label">Частини</div>
+                <div class="ins-chips-row">
+                    ${topParts.map(p => `<span class="ins-chip">${escapeInsightsHtml(p.name)} <b>${p.cnt}</b></span>`).join('')}
+                </div>
+            </div>`;
+    }
+    if (topUnmet.length > 0) {
+        lowerChipsHtml += `
+            <div class="ins-chip-group">
+                <div class="ins-chip-label">Незакриті потреби</div>
+                <div class="ins-chips-row">
+                    ${topUnmet.map(([n, c]) => `<span class="ins-chip is-unmet">✘ ${escapeInsightsHtml(n)} <b>${c}</b></span>`).join('')}
+                </div>
+            </div>`;
+    }
+
+    body.innerHTML = `
+        <section class="ins-card">
+            <div class="ins-card-title">1. Баланс центрів & М’яз паузи</div>
+            ${channelsHtml}
+            <div class="ins-divider"></div>
+            ${pauseHtml}
+            <div class="ins-subhead">Ритм AWRS за часом доби</div>
+            ${rhythmHtml}
+            <div class="ins-guide">Показує розподіл уваги між 5 каналами та частку втриманих пауз (⊡ проти ✘). Звертай увагу на години з найглибшим мінусом AWRS – це твої вікна вразливості до автопілоту.</div>
+        </section>
+
+        <section class="ins-card">
+            <div class="ins-card-title">2. Детектор сліпих зон</div>
+            ${blindSpotsHtml}
+            <div class="ins-guide">Автоматично ловить перекоси системи: канали й зони тіла, які випадають із поля зору, запізніле помічання імпульсів та сильні практики, що досі не запускалися.</div>
+        </section>
+
+        <section class="ins-card">
+            <div class="ins-card-title">3. Фактори, Зв’язки & Передвісники</div>
+            ${factorsHtml}
+            ${linksHtml}
+            ${precursorsHtml}
+            <div class="ins-guide">Відсіває випадковий шум і показує стабільні петлі: які фактори просаджують стан, які міжканальні пари тримаються разом (відсортовано за Lift) і які сигнали з’являються за 0.5–8 год до спаду.</div>
+        </section>
+
+        <section class="ins-card">
+            <div class="ins-card-title">4. Лабораторія практик (ROI)</div>
+            ${pracHtml}
+            <div class="ins-guide">Порівнює реальний зсув шкал IN → OUT після кожної практики. Шукай інструменти з найстабільнішим плюсом AWRS або мінусом SUDS – це твій перевірений набір швидкої допомоги.</div>
+        </section>
+
+        <section class="ins-card">
+            <div class="ins-card-title">5. Атлас тіла${energySessionsCount ? ` (${energySessionsCount})` : ''}, Емоції & Частини</div>
+            ${atlasHtml}
+            ${lowerChipsHtml ? `<div class="ins-chips-wrap">${lowerChipsHtml}</div>` : ''}
+            <div class="ins-guide">Карта тілесних патернів із Energy Pad (смужка – частота, ⌖ – фокус уваги) та емоційний зріз із пригніченнями (×), активними частинами й незакритими потребами.</div>
+        </section>
+    `;
+}
+
+function toggleInsightsRange(event) {
+    if (event) event.stopPropagation();
+    insightsRange = insightsRange === 'month' ? 'all' : 'month';
+    if (typeof haptic === 'function') haptic();
+    renderInsightsPanel();
+}
+
+function closeInsightsPanel(restoreFab = true) {
+    const panel = document.getElementById('insights-panel');
+    const backdrop = document.getElementById('insights-backdrop');
+    const fab = document.getElementById('report-fab');
+
+    window.isInsightsOpen = false;
+    if (panel) {
+        panel.classList.remove('open');
+        panel.setAttribute('aria-hidden', 'true');
+    }
+    if (backdrop) {
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+    }
+    document.body.classList.remove('insights-scroll-lock');
+
+    const reportPanel = document.getElementById('report-panel');
+    const energyPanel = document.getElementById('energy-pad-panel');
+    const bestNowSheet = document.getElementById('best-now-sheet');
+    const otherOpen =
+        (reportPanel && reportPanel.classList.contains('open')) ||
+        (energyPanel && energyPanel.classList.contains('open')) ||
+        (bestNowSheet && bestNowSheet.classList.contains('open'));
+    if (restoreFab && fab && !otherOpen) fab.classList.remove('hidden');
+}
+
+function toggleInsightsPanel(event) {
+    if (event) event.stopPropagation();
+    initInsightsPanel();
+    const panel = document.getElementById('insights-panel');
+    const backdrop = document.getElementById('insights-backdrop');
+    const fab = document.getElementById('report-fab');
+    if (!panel) return;
+
+    if (!window.isInsightsOpen) {
+        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+        if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
+        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
+        const reportPanel = document.getElementById('report-panel');
+        if (reportPanel && reportPanel.classList.contains('open')) reportPanel.classList.remove('open');
+        if (fab) fab.classList.add('hidden');
+
+        insightsRange = (typeof statsMode !== 'undefined' && statsMode === 'all') ? 'all' : 'month';
+        renderInsightsPanel();
+
+        window.isInsightsOpen = true;
+        panel.classList.add('open');
+        panel.setAttribute('aria-hidden', 'false');
+        if (backdrop) {
+            backdrop.classList.add('open');
+            backdrop.setAttribute('aria-hidden', 'false');
+        }
+        document.body.classList.add('insights-scroll-lock');
+        if (typeof haptic === 'function') haptic();
+    } else {
+        closeInsightsPanel(true);
+    }
+}
+
+function initInsightsPanel() {
+    if (!document.getElementById('insights-backdrop')) {
+        const bd = document.createElement('div');
+        bd.id = 'insights-backdrop';
+        bd.className = 'insights-backdrop';
+        bd.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(bd);
+    }
+
+    if (!document.getElementById('insights-panel')) {
+        const pnl = document.createElement('div');
+        pnl.id = 'insights-panel';
+        pnl.className = 'insights-panel';
+        pnl.setAttribute('aria-hidden', 'true');
+        pnl.setAttribute('role', 'dialog');
+        pnl.setAttribute('aria-label', 'Insights');
+        pnl.innerHTML = `
+            <div class="insights-header">
+                <div class="insights-title-group">
+                    <span class="insights-title">Insights</span>
+                    <span id="insights-meta" class="insights-meta"></span>
+                </div>
+                <div class="insights-head-actions">
+                    <button type="button" id="insights-range-btn" class="insights-range-btn" onclick="toggleInsightsRange(event)">30D</button>
+                    <button type="button" class="best-now-close-btn" onclick="closeInsightsPanel(true)" aria-label="Закрити">✕</button>
+                </div>
+            </div>
+            <div id="insights-body" class="insights-body"></div>
+        `;
+        document.body.appendChild(pnl);
+    }
+
+    const panel = document.getElementById('insights-panel');
+    const backdrop = document.getElementById('insights-backdrop');
+    if (!panel || panel.dataset.bound === 'true') return;
+    panel.dataset.bound = 'true';
+
+    panel.addEventListener('click', (e) => e.stopPropagation());
+    if (backdrop) {
+        backdrop.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeInsightsPanel(true);
+        });
+        backdrop.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && window.isInsightsOpen) closeInsightsPanel(true);
+    });
+}
+
+window.toggleInsightsPanel = toggleInsightsPanel;
+window.closeInsightsPanel = closeInsightsPanel;
+window.toggleInsightsRange = toggleInsightsRange;
+
+initInsightsPanel();

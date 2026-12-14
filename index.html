@@ -15,6 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="insights.css?v=1">
 </head>
 <body>
 
@@ -39,6 +40,33 @@
             <div class="header-more-wrap" id="header-more-wrap">
                 <button type="button" class="icon-btn" id="header-more-btn" onclick="toggleHeaderMoreMenu(event)" title="Налаштування" aria-label="Налаштування" aria-expanded="false">⋯</button>
                 <div class="header-more-menu" id="header-more-menu" onclick="event.stopPropagation()">
+                   
+                   
+                   
+
+
+
+                   <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
+                        <button type="button" class="icon-btn" id="insights-toggle" onclick="window.toggleInsightsPanel && toggleInsightsPanel(event)" title="Insights (Аналітика)" aria-label="Insights">
+                            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <line x1="6" y1="19" x2="6" y2="12"/>
+                                <line x1="12" y1="19" x2="12" y2="6"/>
+                                <line x1="18" y1="19" x2="18" y2="10"/>
+                            </svg>
+                        </button>
+                    </div>
+                   
+                   
+                   
+                   
+                   
+                   
+                   
+                   
+                   
+                   
+                   
+                   
                     <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
 
                         <button class="stats-mode-btn" id="stats-mode-btn" onclick="toggleStatsMode(event)" title="Статистика">30D</button>
@@ -277,6 +305,34 @@
     </div>
     <div id="best-now-sheet-body" class="best-now-sheet-body"></div>
 </div>
+
+
+
+
+
+
+
+
+
+<div id="insights-backdrop" class="insights-backdrop" aria-hidden="true"></div>
+
+<div id="insights-panel" class="insights-panel" aria-hidden="true" role="dialog" aria-label="Insights">
+    <div class="insights-header">
+        <div class="insights-title-group">
+            <span class="insights-title">Insights</span>
+            <span id="insights-meta" class="insights-meta"></span>
+        </div>
+        <div class="insights-head-actions">
+            <button type="button" id="insights-range-btn" class="insights-range-btn" onclick="toggleInsightsRange(event)">30D</button>
+            <button type="button" class="best-now-close-btn" onclick="closeInsightsPanel(true)" aria-label="Закрити">✕</button>
+        </div>
+    </div>
+    <div id="insights-body" class="insights-body"></div>
+</div>
+
+
+
+
 
 
 
@@ -1225,7 +1281,9 @@ const bestNowSheet = document.getElementById('best-now-sheet');
                              !e.target.closest('#energy-pad-toggle') &&
                              !e.target.closest('#best-now-sheet') &&
                              !e.target.closest('#best-now-backdrop') &&
-                             !e.target.closest('.best-now-strip');
+                             !e.target.closest('.best-now-strip') &&
+                             !e.target.closest('#insights-panel') &&
+                             !e.target.closest('#insights-backdrop');
                                 
 
     if (isClickOnEmptySpace) {
@@ -6492,7 +6550,7 @@ function clearSearch() {
                 time: logTimeValue,
                 dateOffset: logDateOffset
             });
-            if (history.length > 15) history.pop();
+            if (history.length > 101) history.pop();
             localStorage.setItem('trackerHistory', JSON.stringify(history));
         }
 
@@ -7120,7 +7178,6 @@ document.addEventListener('pointerdown', (e) => {
 });
 
 
-
     initApp(); 
 
 
@@ -7162,5 +7219,10 @@ document.addEventListener('pointerdown', (e) => {
 
 
 </script>
+
+
+<script src="insights.js?v=1"></script>
+
+
 </body>
 </html>
