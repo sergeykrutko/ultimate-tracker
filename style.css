@@ -5368,3 +5368,15 @@ body:has(#report-fab.hidden) .floating-search-btn {
         color: var(--accent) !important;
     }
 }
+
+
+
+[data-theme="dark"] .quick-tap-btn .qt-cnt,
+[data-theme="dark"] .category-badge.has-items {
+    color: #0E100F;
+    font-weight: 900;
+}
+
+[data-theme="dark"] .quick-tap-btn .qt-cnt {
+    box-shadow: 0 0 0 0.5px var(--card-bg);
+}

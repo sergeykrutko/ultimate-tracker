@@ -404,7 +404,7 @@
 
 \- - - - -
 
-# doing [quick: ✓,  ⊡, ✘, →, ←, •] [mods: ⊡, ✘, ✓]
+# doing [quick: ✓,  ⊡, ✘, ↻, →, ←, •] [mods: ⊡, ✘, ✓]
 
 ### Micro-habits
 
