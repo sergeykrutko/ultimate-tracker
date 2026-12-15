@@ -1330,7 +1330,7 @@ function getFormattedDateTime() {
 
 // 🟢 СТАТИСТИКА ('month' -> 'all' -> 'off')
 let trackerStats = JSON.parse(localStorage.getItem('trackerStats_v7')) || {};
-let statsMode = localStorage.getItem('trackerStatsMode') || 'month';
+let statsMode = localStorage.getItem('trackerStatsMode') || 'off';
 document.documentElement.setAttribute('data-stats', statsMode);
 
 function toggleStatsMode(event) {
@@ -4174,7 +4174,7 @@ if (category === 'Inbox') {
             let catPercent = grandTotalClicks > 0 ? Math.round((catScore / grandTotalClicks) * 100) : 0;
             
             let analyticHtml = '';
-            if (catScore > 0) {
+            if (statsMode !== 'off' && catScore > 0) {
                 analyticHtml = `
                     <div class="cat-analytic-wrap" title="Ця категорія забирає ${catPercent}% вашої уваги">
                         <div class="cat-analytic-bar-bg">
@@ -4421,7 +4421,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                     // 🟢 Формуємо HTML для бейджа історичної статистики
                     // 🟢 Формуємо HTML для бейджа історичної статистики
                     let badgeClass = historicalSubTotal >= 20 ? 'stats-badge high-volume' : 'stats-badge';
-                    let historicalBadgeHtml = historicalSubTotal > 0 
+                    let historicalBadgeHtml = (statsMode !== 'off' && historicalSubTotal > 0)
                         ? `<span class="${badgeClass}" style="margin-left: 6px; font-size: 10px; padding: 1px 5px; font-weight: 800;">${historicalSubTotal}</span>` 
                         : '';
 
@@ -4665,7 +4665,7 @@ try {
                             activeCloudPopupId = itemId; 
                         }
                     }
-                    saveAndRender();
+                    saveAndRender(itemId);
                 };
                 
                 // 🟢 МАГІЯ 1: Робимо саму картку координатною базою
@@ -4913,7 +4913,7 @@ if (linksHtml) statsContent += linksHtml;
                 }
             });
 
-            if (blockData.quick && blockData.quick.length > 0) {
+            if (statsMode !== 'off' && blockData.quick && blockData.quick.length > 0) {
                 const statParts = [];
                 blockData.quick.forEach(sym => {
                     const st = trackerStats[`${category}:${sym}`];
@@ -5723,12 +5723,12 @@ function saveAndRender(anchorItemId = null) {
                 .find(el => el.dataset.itemId === anchorItemId);
             if (newAnchorEl && newAnchorEl.offsetParent !== null) {
                 const diff = newAnchorEl.getBoundingClientRect().top - anchorTop;
-                if (Math.abs(diff) >= 0.5 && Math.abs(diff) < 400) {
-                    window.scrollBy(0, diff);
+                if (Math.abs(diff) >= 0.5 && Math.abs(diff) < 600) {
+                    window.scrollBy({ top: diff, left: 0, behavior: 'instant' });
                 }
             }
         } else if (Math.abs(window.scrollY - currentScroll) < 150) {
-            window.scrollTo(0, currentScroll);
+            window.scrollTo({ top: currentScroll, left: 0, behavior: 'instant' });
         }
     }
 
