@@ -1039,7 +1039,6 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
     margin-right: -4px;
     border-left: 1px solid rgba(125, 133, 127, 0.14);
 }
-[data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn:hover .unified-menu-btn,
 [data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn.active .unified-menu-btn,
 [data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn:has(.option-info.open) .unified-menu-btn {
     opacity: 0.85 !important;
@@ -3404,7 +3403,6 @@ body.best-now-scroll-lock {
     font-size: 14px !important;
     opacity: 0.42 !important;
 }
-#app-container .best-now-head-items .option-btn:hover .unified-menu-btn,
 #app-container .best-now-head-items .option-btn.active .unified-menu-btn,
 #app-container .best-now-head-items .option-btn:has(.option-info.open) .unified-menu-btn {
     opacity: 0.9 !important;
@@ -5353,4 +5351,20 @@ body:has(#report-fab.hidden) .floating-search-btn {
     transform: translateY(14px) scale(0.92);
     opacity: 0;
     pointer-events: none;
+}
+
+
+
+.unified-menu-btn {
+    touch-action: manipulation;
+}
+
+@media (hover: hover) {
+    [data-layout="cloud"] :is(#app-container, #best-now-sheet) .option-btn:hover .unified-menu-btn {
+        opacity: 0.85 !important;
+    }
+    #app-container .best-now-head-items .option-btn:hover .unified-menu-btn {
+        opacity: 0.9 !important;
+        color: var(--accent) !important;
+    }
 }

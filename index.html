@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="uk" data-floating-search="on">
+<html lang="uk" data-floating-search="on" data-stats="off"></html>
 <head>
     <meta charset="UTF-8">
     <meta name="color-scheme" content="light dark"> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -7,6 +8,29 @@
     
     <link rel="apple-touch-icon" href="icon.png">
     
+
+<meta name="theme-color" id="theme-color-meta" content="#F2F1EB">
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            var meta = document.getElementById('theme-color-meta');
+            if (meta) meta.setAttribute('content', isDark ? '#0E100F' : '#F2F1EB');
+        })();
+    </script>
+    <style>
+        html, body { background-color: #F2F1EB; }
+        html[data-theme="dark"], html[data-theme="dark"] body {
+            background-color: #0E100F;
+            color-scheme: dark;
+        }
+    </style>
+
+
+
+
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="U-Tracker">
@@ -69,7 +93,7 @@
                    
                     <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
 
-                        <button class="stats-mode-btn" id="stats-mode-btn" onclick="toggleStatsMode(event)" title="Статистика">30D</button>
+                        <button class="stats-mode-btn" id="stats-mode-btn" onclick="toggleStatsMode(event)" title="Статистика">OFF</button>
                     </div>
                     <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
 
@@ -1179,36 +1203,6 @@ function initGlyphPad() {
 
 
 
-// Закриваємо відкритий попап ⋮ при дотику будь-де поза ним (працює і на iOS, і при stopPropagation)
-document.addEventListener('pointerdown', (e) => {
-    const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
-    if (
-        targetEl && (
-            targetEl.closest('.option-info') ||
-            targetEl.closest('.scale-info-block') ||
-            targetEl.closest('.unified-menu-btn') ||
-            targetEl.closest('.info-icon-btn')
-        )
-    ) return;
-
-    const openInfos = document.querySelectorAll('.option-info.open, .scale-info-block.open');
-    if (openInfos.length > 0 || window.activeUnifiedMenuId) {
-        openInfos.forEach(el => {
-            el.classList.remove('open');
-            const icon = el.parentElement.querySelector('.unified-menu-btn') || el.parentElement.querySelector('.info-icon-btn');
-            if (icon) {
-                icon.style.opacity = '';
-                icon.style.color = '';
-                icon.style.transform = '';
-            }
-        });
-        window.activeUnifiedMenuId = null;
-        window._closedPopupAt = Date.now();
-    }
-}, true);
-
-
-
 // 🟢 НОВЕ: Глобальний слухач кліків (смарт-пошук та закриття меню)
 document.addEventListener('click', (e) => {
 
@@ -1581,6 +1575,8 @@ let isShortcutEnabled = true;
    function applyTheme() {
         document.documentElement.setAttribute('data-theme', currentTheme);
         document.getElementById('theme-toggle').innerText = currentTheme === 'dark' ? '☼' : '☾';
+        const meta = document.getElementById('theme-color-meta');
+        if (meta) meta.setAttribute('content', currentTheme === 'dark' ? '#0E100F' : '#F2F1EB');
     }
     
     function toggleTheme() {
@@ -3339,6 +3335,7 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
         chip.onclick = (e) => {
             e.stopPropagation();
+            if (Date.now() - (window._closedPopupAt || 0) < 350) return;
             document.querySelectorAll('.option-info.open, .scale-info-block.open').forEach(el => {
                 el.classList.remove('open');
                 const icon = el.parentElement.querySelector('.unified-menu-btn');
@@ -3462,9 +3459,14 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
             if (isOpen) {
                 window.activeUnifiedMenuId = null;
+                window._closedPopupAt = Date.now();
                 menuIcon.style.opacity = '0.6';
                 menuIcon.style.color = '';
             } else {
+                if (window._closedPopupId === menuId && Date.now() - (window._closedPopupAt || 0) < 400) {
+                    window._closedPopupId = null;
+                    return;
+                }
                 window.activeUnifiedMenuId = menuId;
                 popupDiv.classList.add('open');
                 menuIcon.style.opacity = '1';
@@ -3728,7 +3730,12 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
             parsedBlocks.forEach(block => {
                 if (block.type === 'category' && block.title && String(block.title).toLowerCase().includes('parts')) {
                     if (Array.isArray(block.items)) {
+                        let currentPartSub = '';
                         block.items.forEach(i => {
+                            if (i.type === 'subheader') {
+                                currentPartSub = i.title || '';
+                                return;
+                            }
                             if (i.type !== 'item') return;
                             let triggerMatches = 0;
                             let scaleMatches = 0;
@@ -3772,7 +3779,7 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
                                 activePartsMap[i.name] = score;
                                 if (score > maxPartScore) maxPartScore = score;
                                 if (score >= 30) {
-                                    highlyActiveParts.push({ category: block.title, name: i.name, score: score, sub: i.subCategory || "Інше" });
+                                    highlyActiveParts.push({ category: block.title, name: i.name, score: score, sub: currentPartSub || "Інше" });
                                     autoPartTriggersSet.add(String(i.name).toLowerCase().trim());
                                     addGlobalTrigger(i.name);
                                 }
@@ -4321,7 +4328,13 @@ if (category === 'Inbox') {
                 const pTagsCloud = document.createElement('div');
                 pTagsCloud.className = 'rec-box-cloud';
 
-                activePartsForThisCat.slice(0, 4).forEach(part => {
+                let topPartsToShow = activePartsForThisCat.slice(0, 4);
+                const topExile = activePartsForThisCat.find(p => String(p.sub || '').toLowerCase().includes('exile'));
+                if (topExile && !topPartsToShow.includes(topExile)) {
+                    topPartsToShow = [...activePartsForThisCat.slice(0, 3), topExile];
+                }
+
+                topPartsToShow.forEach(part => {
                     const intensityDots = '•'.repeat(Math.ceil(part.score / 30));
                     const dotsHtml = `<span style="opacity: 0.65; font-size: 11px; letter-spacing: 1px;">${intensityDots}</span>`;
                     pTagsCloud.appendChild(buildRecChip(category, blockData, part.name, 'parts', dotsHtml));
@@ -4634,6 +4647,7 @@ try {
                 const clickableArea = document.createElement('div');
                 clickableArea.className = 'option-clickable-area';
                 clickableArea.onclick = (e) => {
+                    if (Date.now() - (window._closedPopupAt || 0) < 350) return;
                     // 1. Закриваємо всі довідки ⓘ при кліку на картку
                     document.querySelectorAll('.option-info.open').forEach(el => {
                         el.classList.remove('open');
@@ -4856,8 +4870,9 @@ if (linksHtml) statsContent += linksHtml;
                                 if(icon) { icon.style.opacity = '0.6'; icon.style.color = 'var(--text-desc)'; }
                             });
 
-                            if (isOpen) {
+                           if (isOpen) {
                                 window.activeUnifiedMenuId = null;
+                                window._closedPopupAt = Date.now();
                                 popupDiv.classList.remove('open');
                                 menuIcon.style.opacity = '0.6';
                                 menuIcon.style.color = 'var(--text-desc)';
@@ -5106,6 +5121,7 @@ if (linksHtml) statsContent += linksHtml;
 `;
                 clickableArea.onclick = (e) => {
                     e.stopPropagation();
+                    if (Date.now() - (window._closedPopupAt || 0) < 350) return;
                     document.querySelectorAll('.option-info.open').forEach(el => {
                         el.classList.remove('open');
                         const icon = el.parentElement.querySelector('.unified-menu-btn');
@@ -5201,6 +5217,7 @@ if (linksHtml) statsContent += linksHtml;
                     });
                     if (isOpen) {
                         window.activeUnifiedMenuId = null;
+                        window._closedPopupAt = Date.now();
                         menuIcon.style.opacity = '0.6';
                         menuIcon.style.color = 'var(--text-desc)';
                     } else {
