@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
     <link rel="stylesheet" href="insights.css?v=1">
 </head>
 <body>
@@ -1671,40 +1671,144 @@ let isShortcutEnabled = true;
     // ==========================================
     // 🟢 ЛОГІКА ТИМЧАСОВИХ КАРТОК (CUSTOM CARDS)
     // ==========================================
+    function insertInboxBlock(blocks) {
+        if (blocks.some(b => b.title === "Inbox")) return;
+        const inboxBlock = { type: 'category', title: "Inbox", items: [], desc: "" };
+        let insertAt = blocks.length;
+        while (insertAt > 0 && blocks[insertAt - 1].type === 'markdown') {
+            insertAt--;
+        }
+        blocks.splice(insertAt, 0, inboxBlock);
+    }
+
+    function findCustomInsertIndex(block, subKey) {
+        const [subName, miniName] = String(subKey || 'Інше').split(' :: ');
+        let rangeStart = 0;
+        let rangeEnd = block.items.length;
+
+        if (subName !== "Інше" && block.title !== "Inbox") {
+            const subIndex = block.items.findIndex(i => i.type === 'subheader' && i.title === subName);
+            if (subIndex === -1) return -1;
+            rangeStart = subIndex + 1;
+            rangeEnd = rangeStart;
+            while (rangeEnd < block.items.length && block.items[rangeEnd].type !== 'subheader') {
+                rangeEnd++;
+            }
+        } else {
+            const firstSubIndex = block.items.findIndex(i => i.type === 'subheader');
+            if (firstSubIndex > -1) rangeEnd = firstSubIndex;
+        }
+
+        if (miniName) {
+            let miniIndex = -1;
+            for (let idx = rangeStart; idx < rangeEnd; idx++) {
+                const it = block.items[idx];
+                if (it.type === 'mini-header') {
+                    const clean = String(it.title || '').replace(/\*/g, '').trim();
+                    if (clean === miniName) {
+                        miniIndex = idx;
+                        break;
+                    }
+                }
+            }
+            if (miniIndex > -1) {
+                let insertIdx = miniIndex + 1;
+                while (insertIdx < rangeEnd && block.items[insertIdx].type !== 'mini-header') {
+                    insertIdx++;
+                }
+                while (insertIdx > miniIndex + 1 && block.items[insertIdx - 1].type === 'comment') {
+                    insertIdx--;
+                }
+                return insertIdx;
+            }
+        }
+
+        while (rangeEnd > rangeStart && block.items[rangeEnd - 1].type === 'comment') {
+            rangeEnd--;
+        }
+        return rangeEnd;
+    }
+
+    function getAllCustomCards() {
+        const customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
+        const list = [];
+        for (const cat in customCards) {
+            for (const sub in customCards[cat]) {
+                const arr = customCards[cat][sub];
+                if (Array.isArray(arr)) {
+                    arr.forEach(name => list.push({ category: cat, subKey: sub, name }));
+                }
+            }
+        }
+        return list;
+    }
+
     function injectCustomCardsToParsedBlocks() {
         let customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
+        const norm = s => String(s || '').replace(/[⭑★]/g, '').toLowerCase().trim();
 
-        if (customCards["Inbox"] && !parsedBlocks.some(b => b.title === "Inbox")) {
-            parsedBlocks.push({ type: 'category', title: "Inbox", items: [], desc: "" });
+        // Автоочищення: прибираємо тимчасові картки, які вже перенесені в database.md
+        const allRealNames = new Set();
+        const catRealNames = {};
+        parsedBlocks.forEach(block => {
+            if (block.type !== 'category') return;
+            catRealNames[block.title] = new Set();
+            block.items.forEach(i => {
+                if (i.type === 'item' && !i.isCustom) {
+                    const n = norm(i.name);
+                    allRealNames.add(n);
+                    catRealNames[block.title].add(n);
+                }
+            });
+        });
+
+        let wasCleaned = false;
+        for (const cat in customCards) {
+            for (const sub in customCards[cat]) {
+                const orig = customCards[cat][sub] || [];
+                const filtered = orig.filter(name => {
+                    const n = norm(name);
+                    if (cat === 'Inbox') return !allRealNames.has(n);
+                    return !(catRealNames[cat] && catRealNames[cat].has(n));
+                });
+                if (filtered.length !== orig.length) {
+                    wasCleaned = true;
+                    if (filtered.length > 0) customCards[cat][sub] = filtered;
+                    else delete customCards[cat][sub];
+                }
+            }
+            if (Object.keys(customCards[cat]).length === 0) {
+                delete customCards[cat];
+                wasCleaned = true;
+            }
+        }
+        if (wasCleaned) {
+            localStorage.setItem('trackerCustomCards_v7', JSON.stringify(customCards));
+        }
+
+        const hasAnyCustom = Object.values(customCards).some(subs =>
+            Object.values(subs).some(arr => Array.isArray(arr) && arr.length > 0)
+        );
+        if (hasAnyCustom) {
+            insertInboxBlock(parsedBlocks);
         }
 
         parsedBlocks.forEach(block => {
             if (block.type !== 'category') return;
             if (customCards[block.title]) {
-                for (let subheader in customCards[block.title]) {
-                    let cards = customCards[block.title][subheader];
+                for (let subKey in customCards[block.title]) {
+                    let cards = customCards[block.title][subKey];
                     if (cards && cards.length > 0) {
-                        let subIndex = block.items.findIndex(i => i.type === 'subheader' && i.title === subheader);
-                        
-                        // 🟢 ФІКС ДЛЯ ІНБОКСУ: Якщо підзаголовка немає (бо категорія нова), створюємо його!
-                        if (subIndex === -1 && block.title === "Inbox") {
-                            block.items.push({ type: 'subheader', title: subheader });
-                            subIndex = block.items.length - 1;
-                        }
+                        let insertIndex = findCustomInsertIndex(block, subKey);
+                        if (insertIndex === -1) continue;
 
-                        if (subIndex > -1) {
-                            let insertIndex = subIndex + 1;
-                            while(insertIndex < block.items.length && block.items[insertIndex].type !== 'subheader') {
-                                insertIndex++;
-                            }
-                            cards.forEach(cardName => {
-                                block.items.splice(insertIndex, 0, {
-                                    type: 'item', name: cardName, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: [],
-                                    isCustom: true, subCategory: subheader
-                                });
-                                insertIndex++;
+                        cards.forEach(cardName => {
+                            block.items.splice(insertIndex, 0, {
+                                type: 'item', name: cardName, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: [],
+                                isCustom: true, subCategory: subKey
                             });
-                        }
+                            insertIndex++;
+                        });
                     }
                 }
             }
@@ -1765,19 +1869,11 @@ let isShortcutEnabled = true;
                 // 🟢 МАГІЯ 2: Впорскуємо картку в оперативну пам'ять
                 let block = parsedBlocks.find(b => b.title === category);
                 if (block) {
-                    let insertIndex = block.items.length;
-                    if (subheader !== "Інше") {
-                        let subIndex = block.items.findIndex(i => i.type === 'subheader' && i.title === subheader);
-                        if (subIndex > -1) {
-                            insertIndex = subIndex + 1;
-                            while(insertIndex < block.items.length && block.items[insertIndex].type !== 'subheader') insertIndex++;
-                        }
-                    } else {
-                        let firstSubIndex = block.items.findIndex(i => i.type === 'subheader');
-                        if (firstSubIndex > -1) insertIndex = firstSubIndex;
-                    }
+                    let insertIndex = findCustomInsertIndex(block, subheader);
+                    if (insertIndex === -1) insertIndex = block.items.length;
                     block.items.splice(insertIndex, 0, { type: 'item', name: name, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: [], isCustom: true, subCategory: subheader });
                 }
+                insertInboxBlock(parsedBlocks);
             }
 
             // 🟢 МАГІЯ СМУЗІНГУ: Ми не викликаємо рендер миттєво!
@@ -1802,8 +1898,10 @@ let isShortcutEnabled = true;
         if (!confirm(`Видалити тимчасову картку "${name}"?`)) return;
 
         let customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
-        if(customCards[category] && customCards[category][subCategory]) {
+        if (customCards[category] && customCards[category][subCategory]) {
             customCards[category][subCategory] = customCards[category][subCategory].filter(n => n !== name);
+            if (customCards[category][subCategory].length === 0) delete customCards[category][subCategory];
+            if (Object.keys(customCards[category]).length === 0) delete customCards[category];
             localStorage.setItem('trackerCustomCards_v7', JSON.stringify(customCards));
         }
         
@@ -1812,6 +1910,9 @@ let isShortcutEnabled = true;
         
         let block = parsedBlocks.find(b => b.title === category);
         if (block) block.items = block.items.filter(i => !(i.isCustom && i.name === name && i.subCategory === subCategory));
+        if (Object.keys(customCards).length === 0) {
+            parsedBlocks = parsedBlocks.filter(b => b.title !== "Inbox");
+        }
         
         saveAndRender();
     }
@@ -4123,7 +4224,7 @@ let selectedInCat = Object.values(selectedItems).filter(i => i.category === cate
             block.className = 'category-block'; 
             block.id = `cat-${category.replace(/\s+/g, '-')}`;
 
-            let hasSubheaders = blockData.items.some(i => i.type === 'subheader');
+            let hasSubheaders = category !== 'Inbox' && blockData.items.some(i => i.type === 'subheader');
 
      
 
@@ -4165,8 +4266,8 @@ if (catLower === 'practices') {
 
 
 if (category === 'Inbox') {
-    // 🟢 МАГІЯ: Прибираємо клас smart-toggle і робимо чисту "плоску" кнопку
-    smartBtnHtml = `<button onclick="clearInbox(event)" style="background: rgba(255, 59, 48, 0.08) !important; border: none !important; color: #ff3b30 !important; font-size: 11px !important; font-weight: 800 !important; padding: 4px 8px !important; border-radius: 8px !important; cursor: pointer; display: flex; align-items: center; gap: 4px; box-shadow: none !important; transition: background 0.2s; -webkit-appearance: none; appearance: none;">🗑 Clear</button>`;
+    const allTempCount = getAllCustomCards().length;
+    smartBtnHtml = allTempCount > 0 ? `<span class="inbox-count-pill">${allTempCount}</span>` : '';
 }
 
             // 🟢 МАГІЯ: Формуємо мікро-бар аналітики для цього заголовка
@@ -4280,22 +4381,34 @@ if (category === 'Inbox') {
 
             currentGrid.className = 'grid-unified' + (isIconOnly ? ' icon-only-grid' : '');
             
-            // 🟢 ДОДАЄМО КНОПКУ [+] ДЛЯ ГОЛОВНОЇ ГРУПИ
-            let firstSubIndex = blockData.items.findIndex(x => x.type === 'subheader');
-            let hasLooseItems = blockData.items.some((i, idx) => i.type === 'item' && (firstSubIndex === -1 || idx < firstSubIndex));
-            let hasLooseScales = blockData.items.some((i, idx) => (i.type === 'inline-scale' || i.type === 'inline-delta') && (firstSubIndex === -1 || idx < firstSubIndex));
-            
-            // 🟢 МАГІЯ: Не додаємо +, якщо це група ТІЛЬКИ зі шкалами
-            if (hasLooseItems || (!hasSubheaders && !hasLooseScales)) {
-                const mainAddBtn = document.createElement('div');
-                mainAddBtn.className = `option-btn add-card-btn ${isFilteringActive ? 'smart-hidden' : ''}`;
-                if (isFilteringActive) mainAddBtn.style.display = 'none'; // Ховаємо, якщо працює фільтр
-                mainAddBtn.title = "Створити власну картку";
-                mainAddBtn.innerHTML = `<span class="plus-icon">+</span>`;
-                // Використовуємо твою нову функцію створення карток
-                mainAddBtn.onclick = (e) => showInlineCustomInput(category, "Інше", mainAddBtn, e);
-                currentGrid.appendChild(mainAddBtn);
-            }
+            let currentSubTitle = "Інше";
+            let currentMiniTitle = null;
+            let groupItemCount = 0;
+            let groupScaleCount = 0;
+            let hadMiniInSub = false;
+
+            const appendGroupAddBtn = (gridEl, subTitle, miniTitle) => {
+                const targetSub = miniTitle ? `${subTitle} :: ${miniTitle}` : subTitle;
+                const addBtn = document.createElement('div');
+                addBtn.className = `option-btn add-card-btn inline-add-btn ${isFilteringActive ? 'smart-hidden' : ''}`;
+                if (isFilteringActive) addBtn.style.display = 'none';
+                addBtn.title = miniTitle ? `Створити картку в "${miniTitle}"` : `Створити картку в "${subTitle}"`;
+                addBtn.innerHTML = `<span class="plus-icon">+</span>`;
+                addBtn.onclick = (e) => showInlineCustomInput(category, targetSub, addBtn, e);
+                gridEl.appendChild(addBtn);
+            };
+
+            const flushGroupAddBtn = (isBeforeMini = false) => {
+                if (isBeforeMini) {
+                    if (groupItemCount > 0) appendGroupAddBtn(currentGrid, currentSubTitle, currentMiniTitle);
+                    return;
+                }
+                const isRoot = (currentSubTitle === "Інше" && !currentMiniTitle);
+                if (isRoot && hasSubheaders && groupItemCount === 0) return;
+                if (groupItemCount > 0 || (!hadMiniInSub && groupScaleCount === 0)) {
+                    appendGroupAddBtn(currentGrid, currentSubTitle, currentMiniTitle);
+                }
+            };
 
 
 
@@ -4374,6 +4487,12 @@ if (category === 'Inbox') {
                 
 
                 if (item.type === 'subheader') {
+                    flushGroupAddBtn(false);
+                    currentSubTitle = item.title;
+                    currentMiniTitle = null;
+                    groupItemCount = 0;
+                    groupScaleCount = 0;
+                    hadMiniInSub = false;
                     activeNestedChildrenWrap = null;
                    const subWrap = document.createElement('div');
 // 🟢 МАГІЯ: Інбокс завжди розгорнутий і має захист (forceOpen)
@@ -4448,18 +4567,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                     currentGrid = document.createElement('div');
                     currentGrid.className = 'grid-unified sub-content' + (isSubIconOnly ? ' icon-only-grid' : '');
 
-                    // 🟢 ДОДАЄМО КНОПКУ [+] В КІНЕЦЬ ПІДГРУПИ
-                    // 🟢 МАГІЯ: Якщо в підгрупі ТІЛЬКИ шкали і немає звичайних карток — не додаємо кнопку [+]
-                    if (subItems.length > 0 || !subHasInlineScales) {
-                        const subAddBtn = document.createElement('div');
-                        subAddBtn.className = `option-btn add-card-btn ${isFilteringActive ? 'smart-hidden' : ''}`;
-                        if (isFilteringActive) subAddBtn.style.display = 'none'; // Ховаємо, якщо працює фільтр
-                        subAddBtn.title = `Створити картку в "${item.title}"`;
-                        subAddBtn.innerHTML = `<span class="plus-icon">+</span>`;
-                        // Використовуємо твою нову функцію створення карток
-                        subAddBtn.onclick = (e) => showInlineCustomInput(category, item.title, subAddBtn, e);
-                        currentGrid.appendChild(subAddBtn);
-                    }
+                
 
                     // ЗАХИСТ ВІД СХОВУВАННЯ
                     if (activeSubCount > 0) {
@@ -4477,6 +4585,14 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
 
                 // 🟢 РЕНДЕР МІНІ-ЗАГОЛОВКІВ (Текст без дефіса або порожні рядки)
                 if (item.type === 'mini-header') {
+                    const isRealMiniHeader = !!(item.title && item.title.trim() !== '&nbsp;' && item.title.trim() !== '');
+                    if (isRealMiniHeader) {
+                        flushGroupAddBtn(true);
+                        currentMiniTitle = item.title.replace(/\*/g, '').trim();
+                        groupItemCount = 0;
+                        groupScaleCount = 0;
+                        hadMiniInSub = true;
+                    }
                     activeNestedChildrenWrap = null;
                     const mHeaderWrap = document.createElement('div');
                     mHeaderWrap.style.gridColumn = '1 / -1'; 
@@ -4522,19 +4638,22 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
 
                 // 🟢 ВІДНОВЛЕНО: Рендер вбудованих шкал та дельт (було випадково видалено при відкаті)
                 if (item.type === 'inline-scale') {
-                    if (!item.items || item.items.length === 0) return; // Безпека від збою
+                    if (!item.items || item.items.length === 0) return;
+                    groupScaleCount++;
                     const widget = buildScaleDOM(item.title, item.items, false, item.desc);
                     currentGrid.appendChild(widget);
                     return;
                 }
                 if (item.type === 'inline-delta') {
-                    if (!item.items || item.items.length === 0) return; // Безпека від збою
+                    if (!item.items || item.items.length === 0) return;
+                    groupScaleCount++;
                     const widget = buildDeltaScaleDOM(item.title, item.items, false, item.desc);
                     currentGrid.appendChild(widget);
                     return;
                 }
 
                 if (item.type !== 'item') return;
+                groupItemCount++;
 
 
                 const itemId = `${category}|${item.name}`;
@@ -4748,7 +4867,7 @@ if (trackerStats[item.name]) {
                     const popupDiv = document.createElement('div');
                     popupDiv.className = 'option-info'; 
                     // 🟢 ФІКС: Більш компактне вікно (max-width: 240px, менші відступи)
-                    popupDiv.style.cssText = 'min-width: 180px; max-width: 240px; padding: 10px; max-height: 25vh !important; overflow-y: auto !important; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;'; 
+                    popupDiv.style.cssText = 'padding: 12px; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;'; 
                     popupDiv.onclick = (e) => e.stopPropagation();
 
                     // --- А. ОПИС ---
@@ -4787,7 +4906,14 @@ if (linksHtml) statsContent += linksHtml;
                     unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." value="${currentNote}" style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
                     
                     const noteInput = unifiedNoteWrap.querySelector('input');
+                    noteInput.setAttribute('enterkeyhint', 'done');
                     noteInput.onclick = (e) => e.stopPropagation();
+                    noteInput.onkeydown = (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            noteInput.blur();
+                        }
+                    };
                     
                     noteInput.onfocus = () => {
                         noteInput.style.opacity = '1';
@@ -4819,13 +4945,13 @@ if (linksHtml) statsContent += linksHtml;
                     popupDiv.appendChild(unifiedNoteWrap);
                     if (item.isCustom) {
                         const delWrap = document.createElement('div');
-                        delWrap.style.cssText = 'margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; text-align: center;';
-                        delWrap.innerHTML = `<button style="background:transparent; border:1px solid #ff3b30; color:#ff3b30; border-radius:6px; padding:4px 12px; font-size:11px; cursor:pointer; font-weight:bold; transition:all 0.2s;">🗑 Видалити тимчасову картку</button>`;
+                        delWrap.style.cssText = 'margin-top: 6px; text-align: right;';
+                        delWrap.innerHTML = `<button type="button" style="background:transparent; border:none; color:var(--text-desc); opacity:0.75; padding:2px 4px; font-size:11px; cursor:pointer; font-weight:600;">Видалити картку</button>`;
                         
                         const btnDel = delWrap.querySelector('button');
                         btnDel.onclick = (e) => deleteCustomCard(category, item.subCategory, item.name, e);
-                        btnDel.onmouseenter = () => { btnDel.style.background = '#ff3b30'; btnDel.style.color = 'white'; };
-                        btnDel.onmouseleave = () => { btnDel.style.background = 'transparent'; btnDel.style.color = '#ff3b30'; };
+                        btnDel.onmouseenter = () => { btnDel.style.color = '#ff3b30'; btnDel.style.opacity = '1'; };
+                        btnDel.onmouseleave = () => { btnDel.style.color = 'var(--text-desc)'; btnDel.style.opacity = '0.75'; };
                         
                         popupDiv.appendChild(delWrap);
                     }
@@ -4835,16 +4961,25 @@ if (linksHtml) statsContent += linksHtml;
                     const menuIcon = clickableArea.querySelector('.unified-menu-btn');
                     
                     function positionPopup() {
+                        popupDiv.classList.remove('open-up');
                         popupDiv.style.setProperty('left', '0', 'important');
                         popupDiv.style.setProperty('right', 'auto', 'important');
-                        
+
                         requestAnimationFrame(() => {
                             const rect = popupDiv.getBoundingClientRect();
+                            const btnRect = btn.getBoundingClientRect();
                             const containerRect = document.getElementById('app-container').getBoundingClientRect();
-                            
+
                             if (rect.right > containerRect.right - 10 || rect.right > window.innerWidth - 10) {
                                 popupDiv.style.setProperty('left', 'auto', 'important');
                                 popupDiv.style.setProperty('right', '0', 'important');
+                            }
+
+                            const spaceBelow = window.innerHeight - btnRect.bottom - 76;
+                            const spaceAbove = btnRect.top - 64;
+                            const neededH = Math.max(rect.height, 260);
+                            if (neededH > spaceBelow && spaceAbove > spaceBelow) {
+                                popupDiv.classList.add('open-up');
                             }
                         });
                     }
@@ -4913,6 +5048,7 @@ if (linksHtml) statsContent += linksHtml;
                 }
             });
 
+            flushGroupAddBtn(false);
             if (statsMode !== 'off' && blockData.quick && blockData.quick.length > 0) {
                 const statParts = [];
                 blockData.quick.forEach(sym => {
@@ -4985,6 +5121,62 @@ if (linksHtml) statsContent += linksHtml;
             });
 
 
+
+            if (category === 'Inbox') {
+                const catMirrorCards = getAllCustomCards().filter(c => c.category !== 'Inbox');
+                if (catMirrorCards.length > 0) {
+                    const mirrorWrap = document.createElement('div');
+                    mirrorWrap.className = 'inbox-mirror-wrap';
+                    mirrorWrap.innerHTML = `<div class="inbox-mirror-label">У категоріях</div>`;
+                    const mirrorList = document.createElement('div');
+                    mirrorList.className = 'inbox-mirror-list';
+
+                    catMirrorCards.forEach(c => {
+                        const realId = `${c.category}|${c.name}`;
+                        const isRealActive = !!selectedItems[realId];
+                        const cleanSub = c.subKey && c.subKey !== 'Інше' ? c.subKey.replace(' :: ', ' › ') : '';
+                        const pathLabel = cleanSub ? `${c.category} › ${cleanSub}` : c.category;
+
+                        const pill = document.createElement('div');
+                        pill.className = `inbox-mirror-chip ${isRealActive ? 'active' : ''}`;
+                        pill.onclick = (e) => {
+                            e.stopPropagation();
+                            if (selectedItems[realId]) delete selectedItems[realId];
+                            else selectedItems[realId] = { category: c.category, name: c.name, parent: null, scale: null, mods: [] };
+                            if (typeof haptic === 'function') haptic();
+                            saveAndRender();
+                        };
+
+                        const nameSpan = document.createElement('span');
+                        nameSpan.className = 'inbox-mirror-name';
+                        nameSpan.textContent = c.name;
+
+                        const pathSpan = document.createElement('span');
+                        pathSpan.className = 'inbox-mirror-path';
+                        pathSpan.textContent = pathLabel;
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'inbox-mirror-del';
+                        delBtn.title = 'Видалити тимчасову картку';
+                        delBtn.textContent = '✕';
+                        delBtn.onclick = (e) => deleteCustomCard(c.category, c.subKey, c.name, e);
+
+                        pill.appendChild(nameSpan);
+                        pill.appendChild(pathSpan);
+                        pill.appendChild(delBtn);
+                        mirrorList.appendChild(pill);
+                    });
+
+                    mirrorWrap.appendChild(mirrorList);
+                    contentDiv.appendChild(mirrorWrap);
+                }
+
+                const inboxFooter = document.createElement('div');
+                inboxFooter.className = 'inbox-footer';
+                inboxFooter.innerHTML = `<button type="button" class="inbox-clear-link" onclick="clearInbox(event)">Очистити все</button>`;
+                contentDiv.appendChild(inboxFooter);
+            }
 
             block.appendChild(contentDiv);
             (category === 'Inbox' ? container : currentSectionTarget).appendChild(block);
@@ -5430,12 +5622,11 @@ function getQuickTooltip(category, sym, customHints) {
             'body:+': 'Комфорт – легкість, тепло',
             'body:–': 'Напруга – спазм, дискомфорт',
             'body:•': 'Тілесне відчуття як факт',
-            'emotions:✓': 'Дозволив / контейную – дав емоції бути без придушення й злиття',
-            'emotions:✘': 'Подавив – затиснув, заборонив собі відчувати',
             'emotions:+': 'Приємний тон – тепло, легкість, радість, інтерес',
-            'emotions:⊡': 'Утримання сильної емоції в полі свідомості без злиття й без відреагування',
             'emotions:–': 'Неприємний тон – біль, тривога, сором, провина, сум, злість',
-            'emotions:•': 'Рівно або невизначено',
+            'emotions:•': 'Нейтрально, змішано або невизначено',
+            'emotions:↑': 'Висока енергія – активація, заряд, збудження (High-Energy)',
+            'emotions:↓': 'Низька енергія – спад, важкість, спокій (Low-Energy)',
             'thoughts:○': 'Тиша "в ефірі" – без внутрішнього голосу, коментарів та образів',
             'thoughts:💬': 'Слова – внутрішній голос, думка',
             'thoughts:🖼': 'Образ – картинка, сценарій в уяві',
@@ -6521,16 +6712,11 @@ function clearSearch() {
         };
         isEdited = true;
 
-        // 3. Впорскуємо віртуальну категорію в кінець масиву
-        if (!parsedBlocks.some(b => b.title === category)) {
-            parsedBlocks.push({ type: 'category', title: category, items: [], desc: "" }); // 👈 ТУТ PUSH
-        }
+        // 3. Впорскуємо віртуальну категорію перед фінальним лотосом
+        insertInboxBlock(parsedBlocks);
 
         let block = parsedBlocks.find(b => b.title === category);
         if (!block.items.some(i => i.type === 'item' && i.name === text)) {
-             if (!block.items.some(i => i.type === 'subheader' && i.title === subheader)) {
-                 block.items.push({ type: 'subheader', title: subheader });
-             }
              block.items.push({ type: 'item', name: text, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: [], isCustom: true, subCategory: subheader });
         }
 
@@ -6554,22 +6740,30 @@ function clearSearch() {
     // 🟢 МАГІЯ: Очищення Інбоксу в один клік
     function clearInbox(event) {
         if (event) event.stopPropagation();
-        if (!confirm("Видалити всі слова з Inbox? Вони назавжди зникнуть з бази.")) return;
+        if (!confirm("Видалити всі тимчасові картки (з Inbox та всіх категорій)?")) return;
 
-        // 1. Очищаємо з localStorage (видаляємо всі кастомні картки Інбоксу)
-        let customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
-        delete customCards["Inbox"];
-        localStorage.setItem('trackerCustomCards_v7', JSON.stringify(customCards));
-
-        // 2. Очищаємо їх з активних "Обраних" станів
-        for (let key in selectedItems) {
-            if (selectedItems[key].category === "Inbox") {
+        const customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
+        for (const cat in customCards) {
+            for (const sub in customCards[cat]) {
+                (customCards[cat][sub] || []).forEach(name => {
+                    delete selectedItems[`${cat}|${name}`];
+                });
+            }
+        }
+        for (const key in selectedItems) {
+            if (selectedItems[key] && selectedItems[key].category === "Inbox") {
                 delete selectedItems[key];
             }
         }
 
-        // 3. Видаляємо саму категорію з масиву для рендеру
+        localStorage.removeItem('trackerCustomCards_v7');
+
         parsedBlocks = parsedBlocks.filter(b => b.title !== "Inbox");
+        parsedBlocks.forEach(block => {
+            if (block.type === 'category' && Array.isArray(block.items)) {
+                block.items = block.items.filter(i => !i.isCustom);
+            }
+        });
 
         saveAndRender();
     }
@@ -6850,19 +7044,23 @@ function prepareRawDataForCloud() {
         for (let key in dataToSend) {
             let item = dataToSend[key];
             if (!key.startsWith('scaleCat_') && !key.startsWith('deltaCat_') && !key.startsWith('custom_') && !key.startsWith('energy_glyph_') && !key.startsWith('quick_')) {
-                let isCustom = false;
+                let matchedSub = null;
                 if (customCards[item.category]) {
                     for (let sub in customCards[item.category]) {
                         if (customCards[item.category][sub].includes(item.name)) {
-                            isCustom = true; break;
+                            matchedSub = sub;
+                            break;
                         }
                     }
                 }
-                if (isCustom && (!item.note || item.note.trim() === "")) {
-                    item.note = "add-note📝";
+                if (matchedSub !== null) {
+                    const cleanPath = matchedSub === 'Інше' ? '' : matchedSub.replace(' :: ', ' › ');
+                    const pathTag = cleanPath ? ` [${cleanPath}]` : '';
+                    const userNote = (item.note || '').trim();
+                    item.note = userNote ? `${userNote}${pathTag}` : `add-note📝${pathTag}`;
                 }
             }
-        }
+        }   
 
         if (typeof glyphText === 'string' && glyphText.trim().length > 0) {
             dataToSend['glyph_entry'] = {
