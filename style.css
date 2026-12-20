@@ -5644,3 +5644,33 @@ body:has(#report-fab.hidden) .floating-search-btn {
         font-size: 11px;
     }
 }
+
+
+
+
+
+
+/* Єдиний плавний скрол усередині попапа без конфлікту з вкладеним текстом */
+.popup-desc-ext.open {
+    max-height: none !important;
+    overflow-y: visible !important;
+    padding-right: 0 !important;
+}
+
+:is(#app-container, #best-now-sheet) .option-info.open {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Кнопка Новий запис (іконка в шапці) та My State усередині меню ⋯ */
+.new-session-btn {
+    color: var(--accent);
+}
+
+.header-more-menu .my-state-btn {
+    position: relative;
+}
+
+.header-more-menu .my-state-btn .my-state-count {
+    top: -2px;
+    right: -3px;
+}

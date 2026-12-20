@@ -14,7 +14,7 @@
 
 \- - - - -
 
-# now [quick: 👁, 👂, 👅, 🌬, 👆, 🚶, •] [mods: ▶, ♥]
+# now [quick: 👁, 👂, 👅, 🌬, 👆, 🚶, •] [mods: ▶, ♡]
 
 **Sensory Channels**
 
@@ -827,7 +827,7 @@
 
 \- - - - -
 
-# Practices [mods: ♥, ✓, ✘, ↯]
+# Practices [mods: ♡, ✓, ✘, ↯]
 
 # Pre-verbal entry
 
