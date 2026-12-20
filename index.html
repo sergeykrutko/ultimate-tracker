@@ -4970,14 +4970,25 @@ if (linksHtml) statsContent += linksHtml;
                             const btnRect = btn.getBoundingClientRect();
                             const containerRect = document.getElementById('app-container').getBoundingClientRect();
 
-                            if (rect.right > containerRect.right - 10 || rect.right > window.innerWidth - 10) {
-                                popupDiv.style.setProperty('left', 'auto', 'important');
-                                popupDiv.style.setProperty('right', '0', 'important');
+                            const pad = 12;
+                            const minLeft = Math.max(pad, containerRect.left + pad);
+                            const maxRight = Math.min(window.innerWidth - pad, containerRect.right - pad);
+
+                            let targetLeft = btnRect.left;
+                            if (targetLeft + rect.width > maxRight) {
+                                targetLeft = maxRight - rect.width;
                             }
+                            if (targetLeft < minLeft) {
+                                targetLeft = minLeft;
+                            }
+
+                            const relativeLeft = Math.round(targetLeft - btnRect.left);
+                            popupDiv.style.setProperty('left', `${relativeLeft}px`, 'important');
+                            popupDiv.style.setProperty('right', 'auto', 'important');
 
                             const spaceBelow = window.innerHeight - btnRect.bottom - 76;
                             const spaceAbove = btnRect.top - 64;
-                            const neededH = Math.max(rect.height, 260);
+                            const neededH = Math.max(rect.height, 240);
                             if (neededH > spaceBelow && spaceAbove > spaceBelow) {
                                 popupDiv.classList.add('open-up');
                             }

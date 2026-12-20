@@ -5562,9 +5562,9 @@ body:has(#report-fab.hidden) .floating-search-btn {
 :is(#app-container, #best-now-sheet) .option-info.open,
 :is(#app-container, #best-now-sheet) .grid-unified .option-info,
 :is(#app-container, #best-now-sheet) .grid-unified .option-info.open {
-    width: min(272px, calc(100vw - 28px)) !important;
+    width: min(264px, calc(100vw - 24px)) !important;
     min-width: 0 !important;
-    max-width: min(272px, calc(100vw - 28px)) !important;
+    max-width: min(264px, calc(100vw - 24px)) !important;
 }
 
 :is(#app-container, #best-now-sheet) .option-info.open {
@@ -5603,26 +5603,44 @@ body:has(#report-fab.hidden) .floating-search-btn {
     line-height: 1.48;
 }
 
-/* Ергономіка під палець на iPhone без роздування інтерфейсу на macOS */
-@media (pointer: coarse) {
+/* Стрункий масштаб для iPhone без роздування вікна */
+@media (max-width: 600px), (pointer: coarse) {
+    :is(#app-container, #best-now-sheet) .option-info,
+    :is(#app-container, #best-now-sheet) .option-info.open,
+    :is(#app-container, #best-now-sheet) .grid-unified .option-info,
+    :is(#app-container, #best-now-sheet) .grid-unified .option-info.open {
+        width: min(236px, calc(100vw - 24px)) !important;
+        max-width: min(236px, calc(100vw - 24px)) !important;
+    }
+    :is(#app-container, #best-now-sheet) .option-info.open {
+        padding: 10px !important;
+        border-radius: 14px !important;
+    }
+    :is(#app-container, #best-now-sheet) .option-info .mods-row {
+        gap: 4px;
+        margin-bottom: 6px !important;
+    }
     :is(#app-container, #best-now-sheet) .option-info .mod-btn {
-        height: 36px;
-        font-size: 15px;
-    }
-    :is(#app-container, #best-now-sheet) .option-info .scale-btn {
-        height: 34px;
-        font-size: 13px;
-    }
-    .scale-bar-wrap .mods-help-btn {
-        width: 38px;
+        height: 32px;
         font-size: 14px;
     }
+    :is(#app-container, #best-now-sheet) .option-info .scale-btn {
+        height: 29px;
+        font-size: 12px;
+    }
+    .scale-bar-wrap .mods-help-btn {
+        width: 32px;
+        font-size: 12.5px;
+    }
+    :is(#app-container, #best-now-sheet) .option-info > div:has(> input[placeholder="Comment..."]) {
+        margin-top: 6px !important;
+    }
     :is(#app-container, #best-now-sheet) .option-info input[placeholder="Comment..."] {
-        font-size: 16px !important;
-        padding: 8px 10px !important;
+        font-size: 13px !important;
+        padding: 6px 9px !important;
     }
     .popup-more-btn {
-        padding: 6px 0 2px 0;
-        font-size: 11.5px;
+        padding: 5px 0 1px 0;
+        font-size: 11px;
     }
 }
