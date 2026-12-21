@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk" data-floating-search="on" data-stats="off">
+<html lang="uk" data-floating-search="off" data-stats="off">
 <head>
     <meta charset="UTF-8">
     <meta name="color-scheme" content="light dark"> <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -55,16 +55,21 @@
             <button class="icon-btn energy-toggle-btn" id="energy-pad-toggle" onclick="toggleEnergyPad(event)" title="Vertical Energy Glyph Pad" aria-label="Vertical Energy Glyph Pad" aria-expanded="false">&#x26A1;&#xFE0E;</button>
             <button type="button" class="icon-btn" id="insights-toggle" onclick="window.toggleInsightsPanel && toggleInsightsPanel(event)" title="Insights (Аналітика)" aria-label="Insights">
                 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <line x1="6" y1="19" x2="6" y2="12"/>
-                    <line x1="12" y1="19" x2="12" y2="6"/>
-                    <line x1="18" y1="19" x2="18" y2="10"/>
+                    <line x1="6" y1="18.5" x2="6" y2="11.5"/>
+                    <line x1="12" y1="18.5" x2="12" y2="5.5"/>
+                    <line x1="18" y1="18.5" x2="18" y2="9.5"/>
                 </svg>
             </button>
-            <button id="collapseAllBtn" class="icon-btn" onclick="collapseAllCategories()" title="Згорнути всі категорії">⊟</button>
+            <button id="collapseAllBtn" class="icon-btn" onclick="collapseAllCategories()" title="Згорнути всі категорії" aria-label="Згорнути всі категорії">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/>
+                    <line x1="8.5" y1="12" x2="15.5" y2="12"/>
+                </svg>
+            </button>
             <button type="button" class="icon-btn new-session-btn" onclick="clearData()" title="Новий запис (New)" aria-label="Новий запис">
                 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
-                    <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z"/>
+                    <path d="M11.5 5H6.5a2 2 0 0 0-2 2v10.5a2 2 0 0 0 2 2H17a2 2 0 0 0 2-2v-5"/>
+                    <path d="M18.2 3.8a1.9 1.9 0 0 1 2.7 2.7L12.5 15l-3.2.8.8-3.2 8.1-8.8Z"/>
                 </svg>
             </button>
             <div class="header-more-wrap" id="header-more-wrap">
@@ -5584,24 +5589,39 @@ if (linksHtml) statsContent += linksHtml;
     }
 
     function renderQuickSymbol(sym) {
-    const map = {
-        '👁': '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
-        '👂': '<svg viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 5.5-5.5 5.8-5.5 9.5a3.2 3.2 0 1 1-6.4 0"/><path d="M14.8 8.5a2.4 2.4 0 0 0-4.8 0v1a2 2 0 1 1 0 4"/></svg>',
-        '👃': '<svg viewBox="0 0 24 24"><path d="M11 4.5 15.6 14c1 2-.2 4.5-2.4 4.5h-2.4a2.2 2.2 0 0 1-2.2-2.2"/><path d="M11.6 16c-.5-.7-1.6-.6-2 .1"/></svg>',
-        '👅': '<svg viewBox="0 0 24 24"><path d="M4 7.5Q12 13 20 7.5"/><path d="M8 9.6v3.9a4 4 0 0 0 8 0V9.6"/><path d="M12 10.4v4.1"/></svg>',
-        '💧': '<svg viewBox="0 0 24 24"><path d="M12 3.2 17.4 9a7.5 7.5 0 1 1-10.8 0L12 3.2Z"/></svg>',
-        '🌬': '<svg viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H3"/><path d="M9.6 4.6A2 2 0 1 1 11 8H3"/><path d="M12.6 19.4A2 2 0 1 0 14 16H3"/></svg>',
-        '🦶': '<svg viewBox="0 0 24 24"><path d="M10 10.5c2.2-.8 5.2-.2 5.4 2.6.1 1.7-1.1 2.9-1.1 4.8 0 1.4-1 2.4-2.3 2.4s-2.3-1-2.3-2.5c0-1.9-1.2-3.4-1.2-5 0-1.1.5-1.9 1.5-2.3Z"/><circle cx="9.2" cy="6.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.2" cy="5.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="6.7" r="0.9" fill="currentColor" stroke="none"/><circle cx="16.5" cy="8.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
-        '🧍': '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M6.5 11q5.5-2.2 11 0"/><path d="M12 9.8v5.4"/><path d="M9.2 21 12 15.2 14.8 21"/></svg>',
-        '🚶': '<svg viewBox="0 0 24 24"><circle cx="13.5" cy="4.2" r="2"/><path d="M12.5 8.6 10.8 14 7 21"/><path d="M10.8 14 15.2 16.6 16.2 21"/><path d="M6.8 13.6 9.3 10.4 12.4 9.2 14.8 12.2 18 11.4"/></svg>',
-        '👆': '<svg viewBox="0 0 24 24"><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3L2.4 16a2 2 0 0 1 2.8-2.8L7 15"/></svg>',
-        '✋': '<svg viewBox="0 0 24 24"><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3L2.4 16a2 2 0 0 1 2.8-2.8L7 15"/></svg>',
-        '💬': '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5Z"/></svg>',
-        '🖼': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="m21 15.5-4.5-4.5a1.8 1.8 0 0 0-2.6 0L6.5 18.5"/></svg>'
-    };
-    const clean = String(sym || '').replace(/[\uFE0E\uFE0F]/g, '').trim();
-    return map[clean] || sym;
-}
+        const xSvg = '<svg viewBox="0 0 24 24"><path d="M7.5 7.5 16.5 16.5M16.5 7.5 7.5 16.5"/></svg>';
+        const map = {
+            '👁': '<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+            '👂': '<svg viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 5.5-5.5 5.8-5.5 9.5a3.2 3.2 0 1 1-6.4 0"/><path d="M14.8 8.5a2.4 2.4 0 0 0-4.8 0v1a2 2 0 1 1 0 4"/></svg>',
+            '👃': '<svg viewBox="0 0 24 24"><path d="M11 4.5 15.6 14c1 2-.2 4.5-2.4 4.5h-2.4a2.2 2.2 0 0 1-2.2-2.2"/><path d="M11.6 16c-.5-.7-1.6-.6-2 .1"/></svg>',
+            '👅': '<svg viewBox="0 0 24 24"><path d="M3.5 6.5Q12 11.5 20.5 6.5"/><path d="M7.5 8.3v5.4a4.5 4.5 0 0 0 9 0V8.3"/><path d="M12 9.5v5"/></svg>',
+            '💧': '<svg viewBox="0 0 24 24"><path d="M12 3.2 17.4 9a7.5 7.5 0 1 1-10.8 0L12 3.2Z"/></svg>',
+            '🌬': '<svg viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H3"/><path d="M9.6 4.6A2 2 0 1 1 11 8H3"/><path d="M12.6 19.4A2 2 0 1 0 14 16H3"/></svg>',
+            '🦶': '<svg viewBox="0 0 24 24"><path d="M10 10.5c2.2-.8 5.2-.2 5.4 2.6.1 1.7-1.1 2.9-1.1 4.8 0 1.4-1 2.4-2.3 2.4s-2.3-1-2.3-2.5c0-1.9-1.2-3.4-1.2-5 0-1.1.5-1.9 1.5-2.3Z"/><circle cx="9.2" cy="6.6" r="1.2" fill="currentColor" stroke="none"/><circle cx="12.2" cy="5.8" r="1" fill="currentColor" stroke="none"/><circle cx="14.7" cy="6.7" r="0.9" fill="currentColor" stroke="none"/><circle cx="16.5" cy="8.4" r="0.8" fill="currentColor" stroke="none"/></svg>',
+            '🧍': '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><path d="M6.5 11q5.5-2.2 11 0"/><path d="M12 9.8v5.4"/><path d="M9.2 21 12 15.2 14.8 21"/></svg>',
+            '🚶': '<svg viewBox="0 0 24 24"><circle cx="13.5" cy="4.2" r="2"/><path d="M12.5 8.6 10.8 14 7 21"/><path d="M10.8 14 15.2 16.6 16.2 21"/><path d="M6.8 13.6 9.3 10.4 12.4 9.2 14.8 12.2 18 11.4"/></svg>',
+            '👆': '<svg viewBox="0 0 24 24"><path d="M17.2 11.2v-.8a1.6 1.6 0 0 0-3.2 0"/><path d="M14 10.4v-.8a1.6 1.6 0 0 0-3.2 0v.8"/><path d="M10.8 9.8V5.2a1.6 1.6 0 0 0-3.2 0v9.4"/><path d="M17.2 11.2a1.6 1.6 0 1 1 3.2 0v2.5a6.8 6.8 0 0 1-6.8 6.8h-1.6c-2.4 0-3.9-.8-5.1-2L4 15.6a1.6 1.6 0 0 1 2.3-2.3L7.6 14.6"/></svg>',
+            '✋': '<svg viewBox="0 0 24 24"><path d="M17.2 11.2v-.8a1.6 1.6 0 0 0-3.2 0"/><path d="M14 10.4v-.8a1.6 1.6 0 0 0-3.2 0v.8"/><path d="M10.8 9.8V5.2a1.6 1.6 0 0 0-3.2 0v9.4"/><path d="M17.2 11.2a1.6 1.6 0 1 1 3.2 0v2.5a6.8 6.8 0 0 1-6.8 6.8h-1.6c-2.4 0-3.9-.8-5.1-2L4 15.6a1.6 1.6 0 0 1 2.3-2.3L7.6 14.6"/></svg>',
+            '💬': '<svg viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2.5 21.5Z"/></svg>',
+            '🖼': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.4"/><path d="m21 15.5-4.5-4.5a1.8 1.8 0 0 0-2.6 0L6.5 18.5"/></svg>',
+            '○': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.2"/></svg>',
+            '+': '<svg viewBox="0 0 24 24"><path d="M12 6.5v11M6.5 12h11"/></svg>',
+            '–': '<svg viewBox="0 0 24 24"><path d="M6.5 12h11"/></svg>',
+            '↑': '<svg viewBox="0 0 24 24"><path d="M12 18V6M7.5 10.5 12 6l4.5 4.5"/></svg>',
+            '↓': '<svg viewBox="0 0 24 24"><path d="M12 6v12M7.5 13.5 12 18l4.5-4.5"/></svg>',
+            '→': '<svg viewBox="0 0 24 24"><path d="M6 12h12M13.5 7.5 18 12l-4.5 4.5"/></svg>',
+            '←': '<svg viewBox="0 0 24 24"><path d="M18 12H6M10.5 7.5 6 12l4.5 4.5"/></svg>',
+            '✓': '<svg viewBox="0 0 24 24"><path d="M5.5 12.5 10 17l8.5-9.5"/></svg>',
+            '⊡': '<svg viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+            '✕': xSvg,
+            '×': xSvg,
+            '↻': '<svg viewBox="0 0 24 24"><path d="M18.5 12a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.6 4.2v3.2h-3.2"/></svg>',
+            '•': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/></svg>'
+        };
+        const clean = String(sym || '').replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+        return map[clean] || sym;
+    }
+
 
 
 function getQuickTooltip(category, sym, customHints) {
@@ -5640,7 +5660,7 @@ function getQuickTooltip(category, sym, customHints) {
             'doing:→': 'Потяг «до» – тягне наблизитися, отримати',
             'doing:←': 'Імпульс «від» – тягне уникнути, відкласти, втекти',
             'doing:⊡': 'Контейнер – помітив імпульс і втримав паузу',
-            'doing:✘': 'Подавив / не дозволив – заблокував імпульс чи реакцію',
+            'doing:×': 'Подавив / не дозволив – заблокував імпульс чи реакцію',
             'doing:↻': 'Механічна дія – автопілот, звична петля',
             'doing:•': 'Дія / рух як факт',
             'doing:✓': 'Свідома дія / вибір'
@@ -5651,7 +5671,7 @@ function getQuickTooltip(category, sym, customHints) {
             '👆': 'Дотик / опора', '✋': 'Дотик / опора', '🦶': 'Опора',
             '💬': 'Слова / думка', '🖼': 'Образ в уяві',
             '+': 'Плюс / притягнення', '–': 'Мінус / напруга', '•': 'Нейтрально / факт',
-            '✓': 'Свідомо', '⊡': 'Утримався', '✘': 'Автопілот'
+            '✓': 'Свідомо', '⊡': 'Утримався', '×': 'Подавив / не дозволив', '↻': 'Автопілот / звичка', '→': 'До / наближення', '←': 'Від / уникнення',
         };
         return fallback[s] || '';
     }
@@ -7057,11 +7077,13 @@ function prepareRawDataForCloud() {
                         }
                     }
                 }
-                if (matchedSub !== null) {
-                    const cleanPath = matchedSub === 'Інше' ? '' : matchedSub.replace(' :: ', ' › ');
+                if (matchedSub !== null || item.category === 'Inbox') {
+                    const cleanPath = (matchedSub && matchedSub !== 'Інше') ? matchedSub.replace(' :: ', ' › ') : '';
                     const pathTag = cleanPath ? ` [${cleanPath}]` : '';
                     const userNote = (item.note || '').trim();
-                    item.note = userNote ? `${userNote}${pathTag}` : `add-note📝${pathTag}`;
+                    item.note = userNote
+                        ? `${userNote} | add-note📝${pathTag}`
+                        : `add-note📝${pathTag}`;
                 }
             }
         }   
@@ -7346,7 +7368,7 @@ window.addEventListener("pageshow", wakeUpTime);
             const diffX = Math.abs(e.changedTouches[0].clientX - pullStartX);
 
             // Потрібна впевнена довга вертикальна потяжка (125px+)
-            if (diffY > 125 && diffY > diffX * 2) {
+            if (diffY > 95 && diffY > diffX * 2) {
                 openSearchDashboard(true);
             }
         }

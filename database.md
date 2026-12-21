@@ -54,7 +54,7 @@
 
 
 
-*comment: ♥ (Great / Shift) ||* ⏸ *(Pause – зробив у зупинці) || ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
+*comment:* ♡ *(Great / Shift) || ▶ (In-motion – утримав паралельно з ходьбою, керуванням чи розмовою)*
 
 \- - - - -
 
@@ -329,14 +329,12 @@
 - devaluation – {{«знецінюю чуже чи своє, щоб не було боляче або заздрісно»}}
 - emotion-reasoning – {{«раз я це відчуваю, значить це факт»}}
 - hostility-biased – {{ворожий фільтр, підозрілість, пошук підступу}}
-- image-monitoring – «як я виглядаю збоку / що про мене подумають»
 - labeling – {{зведення себе чи іншого до одного ярлика}}
 - magical-thinking – {{віра, що певна думка, настрій чи мікродія здатні вплинути на реальність або втілити бажання}}
 - negative-glasses – {{тунельний фокус на недоліках і знецінення хорошого}}
 - personalization – {{прийняття на свій рахунок та егоцентрична призма}}
 - projective-empathy – {{imagine-self | персоніфікація об’єктів; перенесення власної вразливості на тварин, людей чи речі («як би мені було на їхньому місці»)}}
 - rationalization – {{«логічні» виправдання страху чи моралізація тіні}}
-- scorekeeping – тиха бухгалтерія «хто кому скільки винен»
 - self-right – {{hubris | потреба мати рацію, моральна чи інтелектуальна перевага}}
 - thought-guessing – {{впевненість, що знаєш чужі думки й мотиви}}
 
@@ -408,7 +406,7 @@
 
 \- - - - -
 
-# doing [quick: ✓, ⊡, ✘, ↻, →, ←, •] [mods: ⊡, ↻, ✘, ✓]
+# doing [quick: ✓, ⊡, ×, ↻, →, ←, •] [mods: ⊡, ↻, ×, ✓]
 
 ### Micro-habits
 
@@ -447,10 +445,12 @@
 ### In Head
 
 - **fantasy** – {{пасивна уява, фантазія}}
+- image-monitoring – «як я виглядаю збоку / що про мене подумають»
 - **mental-rehearsal** – {{програвання майбутніх або перекручування минулих сценаріїв +reviewing-past +future-modeling}}
 - **mental-ritual** – {{«скасування» думок - thought-neutralization, mental-checking}}
 - **mental-venting** – {{віртуальний бій у голові, доведення правоти, уявна помста}}
 - **rumination** – {{ментальна жуйка, зациклене обдумування, надмірний аналіз - analyzing, over-thinking}}
+- scorekeeping – тиха бухгалтерія «хто кому скільки винен»
 
 ### Control Loops
 
@@ -471,6 +471,7 @@
 - **passive-aggression** – {{сарказм, іронія, прихований саботаж або ігнорування}}
 - **seek-validation** – {{потяг довести правоту, отримати заспокоєння, увагу чи «зізнатися» - seek-attention, being-right, expect-reassurance}}
 - **venting** – {{неконтрольований емоційний злив на іншого}}
+- unnecessary-talks – {{механічні розмови, виправдання, заповнення пауз.}}
 
 ### Adaptive Moves
 
@@ -808,7 +809,7 @@
 
 ### Firefighters
 
-- **Addicted-one** – {{звернення до речовин, сильних стимуляторів або компульсивних звичок}} [SEEK, LUST, ✘.sugar/junk, ✘.caffeine, ✘.sex, ✘.doom-scrolling, ✘.screens, restless, understimulated]
+- **Addicted-one** – {{звернення до речовин, сильних стимуляторів або компульсивних звичок}} [SEEK, LUST, ↻.sugar/junk, ↻.caffeine, ↻.sex, ↻.doom-scrolling, ↻.screens, restless, understimulated]
 - **Adrenaline-Seeker** – {{створення драматизму, кризи, ризику чи хаосу заради інтенсивності}} [arsl 3:5] [SEEK, PLAY, Boredom, understimulated, Excitement, frenzy-doing, acting-out, conflict, rush, creative-itch]
 - **Aggressive-one** – {{захисна атака, злив гніву, вербальний чи фізичний тиск}} [arsl 3:5] [RAGE, Anger, Hate, Contempt, blame-others, hostility-biased, self-right, venting, acting-out, mental-venting, passive-aggression, conflict, ↗.Anger, ↗.RAGE]
 - **Escapist** – {{мріяння, пасивна фантазія, екрани, скролінг, колупання систем, цукор, відкладання сну}} [mibo -3:-1] [Boredom, understimulated, tired, doom-scrolling, screens, fantasy, tinkering, sleep-procrastination, postpone, avoidance, sugar/junk, creative-itch, runaway-urge, ✘.play/expression]

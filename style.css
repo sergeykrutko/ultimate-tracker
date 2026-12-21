@@ -5674,3 +5674,15 @@ body:has(#report-fab.hidden) .floating-search-btn {
     top: -2px;
     right: -3px;
 }
+
+
+
+.header-actions .icon-btn .ui-icon {
+    width: 17px;
+    height: 17px;
+    stroke-width: 1.75;
+}
+.new-session-btn {
+    color: var(--text-main);
+    opacity: 0.85;
+}
