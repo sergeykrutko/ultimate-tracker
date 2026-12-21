@@ -1730,6 +1730,22 @@ let isShortcutEnabled = true;
         return list;
     }
 
+
+    function getCustomItemMods(block, subKey) {
+        if (!block || block.type !== 'category') return [];
+        const baseMods = Array.isArray(block.mods) ? block.mods : [];
+        const [subName] = String(subKey || 'Інше').split(' :: ');
+        let subMods = [];
+        if (subName && subName !== 'Інше' && Array.isArray(block.items)) {
+            const subObj = block.items.find(i => i.type === 'subheader' && i.title === subName);
+            if (subObj && Array.isArray(subObj.mods)) {
+                subMods = subObj.mods;
+            }
+        }
+        return [...new Set([...baseMods, ...subMods])];
+    }
+
+
     function injectCustomCardsToParsedBlocks() {
         let customCards = JSON.parse(localStorage.getItem('trackerCustomCards_v7')) || {};
         const norm = s => String(s || '').replace(/[⭑★]/g, '').toLowerCase().trim();
@@ -1789,9 +1805,10 @@ let isShortcutEnabled = true;
                         let insertIndex = findCustomInsertIndex(block, subKey);
                         if (insertIndex === -1) continue;
 
+                        const inheritedMods = getCustomItemMods(block, subKey);
                         cards.forEach(cardName => {
                             block.items.splice(insertIndex, 0, {
-                                type: 'item', name: cardName, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: [],
+                                type: 'item', name: cardName, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: inheritedMods,
                                 isCustom: true, subCategory: subKey
                             });
                             insertIndex++;
@@ -1858,7 +1875,7 @@ let isShortcutEnabled = true;
                 if (block) {
                     let insertIndex = findCustomInsertIndex(block, subheader);
                     if (insertIndex === -1) insertIndex = block.items.length;
-                    block.items.splice(insertIndex, 0, { type: 'item', name: name, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: [], isCustom: true, subCategory: subheader });
+                    block.items.splice(insertIndex, 0, { type: 'item', name: name, parent: null, desc: "", info: "", ranges: [], triggers: [], mods: getCustomItemMods(block, subheader), isCustom: true, subCategory: subheader });
                 }
                 insertInboxBlock(parsedBlocks);
             }
@@ -2138,7 +2155,7 @@ if (line.startsWith('# ') && (nextH1IsCategory || !currentCat || isCurrentTopSca
                     currentCat.items.push(currentScale);
                 } else {
                     currentScale = null;
-                    currentCat.items.push({ type: 'subheader', title: cleanTitle });
+                    currentCat.items.push({ type: 'subheader', title: cleanTitle, mods: [...currentSubMods] });
                 }
                 return;
             }
@@ -5143,6 +5160,11 @@ if (linksHtml) statsContent += linksHtml;
                     catMirrorCards.forEach(c => {
                         const realId = `${c.category}|${c.name}`;
                         const isRealActive = !!selectedItems[realId];
+                        const realBlock = parsedBlocks.find(b => b.type === 'category' && b.title === c.category);
+                        const itemMods = getCustomItemMods(realBlock, c.subKey);
+                        const tagsToUse = (realBlock && realBlock.tags) ? realBlock.tags : [1, 2, 3, 4, 5];
+                        const currentScale = isRealActive ? selectedItems[realId].scale : null;
+                        const currentNote = (isRealActive && selectedItems[realId].note) ? selectedItems[realId].note : "";
                         const cleanSub = c.subKey && c.subKey !== 'Інше' ? c.subKey.replace(' :: ', ' › ') : '';
                         const pathLabel = cleanSub ? `${c.category} › ${cleanSub}` : c.category;
 
@@ -5150,6 +5172,7 @@ if (linksHtml) statsContent += linksHtml;
                         pill.className = `inbox-mirror-chip ${isRealActive ? 'active' : ''}`;
                         pill.onclick = (e) => {
                             e.stopPropagation();
+                            if (Date.now() - (window._closedPopupAt || 0) < 350) return;
                             if (selectedItems[realId]) delete selectedItems[realId];
                             else selectedItems[realId] = { category: c.category, name: c.name, parent: null, scale: null, mods: [] };
                             if (typeof haptic === 'function') haptic();
@@ -5159,21 +5182,155 @@ if (linksHtml) statsContent += linksHtml;
                         const nameSpan = document.createElement('span');
                         nameSpan.className = 'inbox-mirror-name';
                         nameSpan.textContent = c.name;
+                        pill.appendChild(nameSpan);
+
+                        if (isRealActive) {
+                            const metaParts = [];
+                            if (selectedItems[realId].mods && selectedItems[realId].mods.length > 0) {
+                                metaParts.push(selectedItems[realId].mods.join(' '));
+                            }
+                            if (currentScale) metaParts.push(currentScale);
+                            if (currentNote.trim() !== '') metaParts.push('✎');
+                            if (metaParts.length > 0) {
+                                const metaBadge = document.createElement('span');
+                                metaBadge.className = 'active-meta-badge';
+                                metaBadge.dataset.meta = metaParts.join(' · ');
+                                pill.appendChild(metaBadge);
+                            }
+                        }
 
                         const pathSpan = document.createElement('span');
                         pathSpan.className = 'inbox-mirror-path';
                         pathSpan.textContent = pathLabel;
-
-                        const delBtn = document.createElement('button');
-                        delBtn.type = 'button';
-                        delBtn.className = 'inbox-mirror-del';
-                        delBtn.title = 'Видалити тимчасову картку';
-                        delBtn.textContent = '✕';
-                        delBtn.onclick = (e) => deleteCustomCard(c.category, c.subKey, c.name, e);
-
-                        pill.appendChild(nameSpan);
                         pill.appendChild(pathSpan);
-                        pill.appendChild(delBtn);
+
+                        const menuIcon = document.createElement('span');
+                        menuIcon.className = 'unified-menu-btn inbox-mirror-menu';
+                        menuIcon.textContent = '⋮';
+                        pill.appendChild(menuIcon);
+
+                        const popupDiv = document.createElement('div');
+                        popupDiv.className = 'option-info';
+                        popupDiv.style.cssText = 'padding: 12px; transition: opacity 0.15s ease, transform 0.15s ease !important; z-index: 101 !important;';
+                        popupDiv.onclick = (e) => e.stopPropagation();
+
+                        popupDiv.appendChild(
+                            buildModsAndScaleSection(realBlock, realId, c.category, c.name, null, itemMods, tagsToUse, currentScale)
+                        );
+
+                        const unifiedNoteWrap = document.createElement('div');
+                        unifiedNoteWrap.style.cssText = 'display:block; width:100%; margin-top: 8px;';
+                        const isSaved = currentNote.trim() !== '';
+                        unifiedNoteWrap.innerHTML = `<input type="text" placeholder="Comment..." style="width: 100%; box-sizing: border-box; background: transparent; border: none; border-bottom: 1px solid ${isSaved ? 'var(--accent)' : 'transparent'}; font-size: 11.5px; color: var(--text-main); outline: none; padding: 2px 4px; transition: all 0.2s; opacity: ${isSaved ? '1' : '0.5'};">`;
+
+                        const noteInput = unifiedNoteWrap.querySelector('input');
+                        noteInput.value = currentNote;
+                        noteInput.setAttribute('enterkeyhint', 'done');
+                        noteInput.onclick = (e) => e.stopPropagation();
+                        noteInput.onkeydown = (e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                noteInput.blur();
+                            }
+                        };
+                        noteInput.onfocus = () => {
+                            noteInput.style.opacity = '1';
+                            noteInput.style.borderBottom = '1px solid var(--accent)';
+                        };
+                        noteInput.onblur = (e) => {
+                            const val = e.target.value.trim();
+                            noteInput.style.opacity = val ? '1' : '0.5';
+                            noteInput.style.borderBottom = val ? '1px solid var(--accent)' : '1px solid transparent';
+                            if (selectedItems[realId]) {
+                                selectedItems[realId].note = val;
+                                saveData();
+                                setTimeout(() => { updateReport(); saveAndRender(); }, 100);
+                            }
+                        };
+                        noteInput.oninput = (e) => {
+                            if (!selectedItems[realId]) {
+                                selectedItems[realId] = { category: c.category, name: c.name, parent: null, scale: null, mods: [] };
+                                pill.classList.add('active');
+                            }
+                            selectedItems[realId].note = e.target.value;
+                            saveData();
+                            updateReport();
+                        };
+                        popupDiv.appendChild(unifiedNoteWrap);
+
+                        const delWrap = document.createElement('div');
+                        delWrap.style.cssText = 'margin-top: 6px; text-align: right;';
+                        delWrap.innerHTML = `<button type="button" style="background:transparent; border:none; color:var(--text-desc); opacity:0.75; padding:2px 4px; font-size:11px; cursor:pointer; font-weight:600;">Видалити картку</button>`;
+                        const btnDel = delWrap.querySelector('button');
+                        btnDel.onclick = (e) => deleteCustomCard(c.category, c.subKey, c.name, e);
+                        btnDel.onmouseenter = () => { btnDel.style.color = '#ff3b30'; btnDel.style.opacity = '1'; };
+                        btnDel.onmouseleave = () => { btnDel.style.color = 'var(--text-desc)'; btnDel.style.opacity = '0.75'; };
+                        popupDiv.appendChild(delWrap);
+
+                        pill.appendChild(popupDiv);
+
+                        const menuId = `inbox_mirror_${realId}`;
+                        const positionMirrorPopup = () => {
+                            popupDiv.style.removeProperty('max-height');
+                            popupDiv.style.setProperty('left', '0', 'important');
+                            popupDiv.style.setProperty('right', 'auto', 'important');
+
+                            requestAnimationFrame(() => {
+                                const pillRect = pill.getBoundingClientRect();
+                                const containerRect = document.getElementById('app-container').getBoundingClientRect();
+                                const headerEl = document.querySelector('.header-container');
+                                const topSafe = (headerEl ? Math.max(0, headerEl.getBoundingClientRect().bottom) : 56) + 8;
+                                const availH = Math.max(150, Math.min(Math.floor(pillRect.top - topSafe - 6), 440));
+                                popupDiv.style.setProperty('max-height', `${availH}px`, 'important');
+
+                                const rect = popupDiv.getBoundingClientRect();
+                                const pad = 12;
+                                const minLeft = Math.max(pad, containerRect.left + pad);
+                                const maxRight = Math.min(window.innerWidth - pad, containerRect.right - pad);
+
+                                let targetLeft = pillRect.left;
+                                if (targetLeft + rect.width > maxRight) targetLeft = maxRight - rect.width;
+                                if (targetLeft < minLeft) targetLeft = minLeft;
+
+                                const relativeLeft = Math.round(targetLeft - pillRect.left);
+                                popupDiv.style.setProperty('left', `${relativeLeft}px`, 'important');
+                                popupDiv.style.setProperty('right', 'auto', 'important');
+                            });
+                        };
+
+                        if (window.activeUnifiedMenuId === menuId) {
+                            popupDiv.classList.add('open');
+                            menuIcon.style.opacity = '1';
+                            menuIcon.style.color = 'var(--accent)';
+                            positionMirrorPopup();
+                        }
+
+                        menuIcon.onclick = (e) => {
+                            e.stopPropagation();
+                            window.isModsLegendOpen = false;
+                            const isOpen = popupDiv.classList.contains('open');
+                            document.querySelectorAll('.option-info.open, .scale-info-block.open').forEach(el => {
+                                el.classList.remove('open');
+                                const icon = el.parentElement.querySelector('.unified-menu-btn');
+                                if (icon) { icon.style.opacity = ''; icon.style.color = ''; }
+                            });
+                            if (isOpen) {
+                                window.activeUnifiedMenuId = null;
+                                window._closedPopupAt = Date.now();
+                            } else {
+                                if (window._closedPopupId === menuId && Date.now() - (window._closedPopupAt || 0) < 400) {
+                                    window._closedPopupId = null;
+                                    return;
+                                }
+                                window.activeUnifiedMenuId = menuId;
+                                popupDiv.classList.add('open');
+                                menuIcon.style.opacity = '1';
+                                menuIcon.style.color = 'var(--accent)';
+                                positionMirrorPopup();
+                            }
+                        };
+
+                        attachLongPress(pill, () => menuIcon.click());
                         mirrorList.appendChild(pill);
                     });
 

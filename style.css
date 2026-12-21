@@ -5686,3 +5686,44 @@ body:has(#report-fab.hidden) .floating-search-btn {
     color: var(--text-main);
     opacity: 0.85;
 }
+
+
+
+.inbox-mirror-chip {
+    position: relative;
+    z-index: 1;
+    padding: 5px 4px 5px 10px;
+}
+
+.inbox-mirror-chip:has(.option-info.open) {
+    z-index: 90;
+    border-color: var(--accent);
+}
+
+.inbox-mirror-chip .active-meta-badge {
+    margin-left: 0;
+}
+
+.inbox-mirror-menu {
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text-desc);
+    opacity: 0.4;
+    padding: 4px 5px 4px 7px;
+    margin-left: 2px;
+    border-left: 1px solid rgba(125, 133, 127, 0.14);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.inbox-mirror-chip.active .inbox-mirror-menu,
+.inbox-mirror-chip:has(.option-info.open) .inbox-mirror-menu {
+    opacity: 0.9;
+}
+
+#app-container .inbox-mirror-chip .option-info {
+    text-align: left;
+    font-weight: 400;
+    color: var(--text-desc);
+}
