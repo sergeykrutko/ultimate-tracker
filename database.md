@@ -38,6 +38,7 @@
 
 **Being, Meta & Relational**
 
+- 3Fs-check ⭑ **–** *(Focus – Flow – Feeling)*: 1) фокус вузький чи широкий? 2) тримаю жорстко чи гнучко? 3) серце й тіло стиснені чи відкриті? {{10-секундний тест, щоб відрізнити жорстку повістку Менеджера від живого наміру Самості перед вибором, розмовою або навіть перед натисканням ✓ у doing.}}
 - alive-now – озирнися й подумки відміть «ця жива мить реальна й більше не повториться», відчуваючи відгук у грудях [awrs +1:+5] [suds 0:5] [routine, nature, walk, death-reminder, Happy-Child] [Foreboding-Joy]
 - conscious-shock – 2-секундна пауза присутності в зазорі між імпульсом і реакцією [awrs -3:0] [rush, irritation, acting-out, sugar/junk, doom-scrolling, frenzy-doing]
 - double-arrow ⭑ – тримай 50% уваги на відчутті «я є тут», своєму тілі (опора, дихання) і 50% – на дії чи предметі перед собою [awrs -1:+4] [arsl 1:4] [routine, driving, walk, filming, teaching, study, colleagues, Anxiety]
@@ -205,7 +206,7 @@
 
 - **Admiration** — Захоплення: натхнення здібностями чи характером іншого, що викликає бажання вдосконалити себе.
 - **Belonging** — Приналежність: відчуття «я на своєму місці, серед своїх, мені не треба грати роль».
-- **Calm** — Внутрішній спокій: внутрішня рівновага й відсутність відчутної загрози.
+- **Calm**♥ — Внутрішній спокій: внутрішня рівновага й відсутність відчутної загрози.
 - **Compassion** — Співчуття: тепле переживання співпричетності до чийогось болю з імпульсом підтримати.
 - **Connected** – Зв’язок / співзвучність: тепле відчуття живого контакту, близькості та налаштованості на людину, простір або самого себе.
 - **Contentment** — Задоволеність: низько-збудлива позитивна емоція, відчуття повноти та "достатньості", коли потреби задоволені.
@@ -759,7 +760,7 @@
 
 \- - - - -
 
-# boundaries [quick: ✓, ✘, •] [mods: ✓, ✘]
+# boundaries [quick: ✓, ✘, *▭,* •] [mods: ✓, ✘, *▭*]
 
 - **physical** — {{Кордони тіла, доторків та особистої території.}}
 - **emotional** — {{Відповідальність за власні емоції; не вбирання емоцій інших.}}
@@ -770,7 +771,7 @@
 
 
 
-*comment: ✓ - hold || ✘ - violated*
+*comment: ✓ - hold || ✘ - violated || ▭ – «закрився / глуха оборона»*
 
 \- - - - -
 
@@ -806,6 +807,7 @@
 - **Perfectionist** – {{надмірні вимоги, мікроконтроль, перевірки – Controlling-one}} [perfectionism, it's-not-perfect, just-right, indecision-doubt, fear-of-failure, fear-of-losing-control, checking, re-doing, tinkering, washing, postpone, ✘.clarity/order]
 - **Pessimist** – {{тунельний фокус на недоліках, очікування негативного результату}} [valn -3:-1] [negative-glasses, catastrophysing, Discouragement, Hopelessness, Disappointment, Resignation, Foreboding-Joy, black-white]
 - **Stubborn-one** – {{глуха впертість, упирання змінам, небажання рухатися під тиском}} [flow -3:-2] [self-right, expect-fairness, fear-of-engulfment, defensiveness, get-mute, help-reject, passive-aggression, ✘.autonomy/freedom, ✘.respect]
+- **Self-like-Manager** – Fixer/Therapist | внутрішній психолог / оптимізатор / дзен-контролер із прихованою метою швидко прибрати дискомфорт. [tinkering, compulsive-research, rationalization, avoidance]
 
 ### Firefighters
 
@@ -817,6 +819,8 @@
 - **Impulsive-one** – {{нетерпіння, брак стимуляції, гострі потяги й миттєве відреагування}} [arsl 3:5] [SEEK, restless, understimulated, hurry-up!, acting-out, creative-itch, runaway-urge, self-sabotage, sugar/junk, sex, ✘.comfort/ease, ✘.peace/calm]
 - **Rebellious-one** – {{активний бунт проти правил, законів і обмежень, протестний опір}} [flow -3:-1] [RAGE, Anger, Frustration, Resentment, fear-of-engulfment, expect-fairness, blame-others, acting-out, passive-aggression, self-sabotage, runaway-urge, ✘.autonomy/freedom]
 - **Shutdown/Victim** – {{безсилля, відчай, апатія, ізоляція – Depressive-one, Hopeless-one}} [awrs -5:-3] [arsl 0:1] [vitl 0:3] [Despair, Hopelessness, Resignation, Discouragement, Pity, victim-apathy, cant-endure, withdrawal, avoidance, help-reject, get-mute, tired, ◌.whole-body, ✘.support]
+
+### Introjects
 
 ### Core & Open
 
@@ -1148,13 +1152,13 @@
 - **Background-Foreground ⭑⭑** – Свідомо переведи фокус із гострого переживання (фігури) на ширший простір навколо нього – тіло, кімнату, дихання (фон), а потім утримуй обидва плани разом. {{Гештальт-розширення поля: повертає об’єм, коли емоція чи думка заповнила весь екран свідомості.}} [awrs -2:+3] [arsl 1:4] [flow -2:0] [rumination, Flooding, Anxiety, tensions] [Anxious-Worrier*] [Detached-Intellectual*]
 - **Dream-Decoding** – Одразу після пробудження запитай себе: які внутрішні частини розіграли цей сон і якої потреби чи уваги вони зараз просять? {{Швидка ранкова розшифровка метафор несвідомого.}} [dream, sleep]
 - **Ideal-Model ⭑⭑** – Назви 1 потрібну якість (спокій, ясність, твердість), уяви свою поставу, погляд і темп дихання з цією якістю, фізично вирівняй під них тіло й зроби перший крок. {{Психосинтез: проактивне налаштування нервової системи перед складною взаємодією.}} [awrs +1:+3] [vitl 5:10] [valn 0:+3] [meaning, effectiveness, play/expression] [Healthy-Adult*] [Happy-Child] [Smallness*]
-- **Parts-Dialogue ⭑⭑** – Дай атакуючій частині висловитися, знайди її позитивний намір захистити тебе (або пройди 5 кроків картування: думки → тіло → голос із минулого → роль → вихід у Спостерігача) і відповідай із позиції Дорослого. {{Перетворює жорстких Менеджерів із ворогів на союзників і руйнує злиття.}} [awrs -2:+1] [valn -3:-1] [suds 0:7] [self-attack, perfectionism, Shame] [Judge/Critic**] [Perfectionist*]
+- **Parts-Dialogue ⭑⭑** – спершу запитай захисника, чи дає він дозвіл підійти ближче до болю. Дай атакуючій частині висловитися, знайди її позитивний намір захистити тебе (або пройди 5 кроків картування: думки → тіло → голос із минулого → роль → вихід у Спостерігача) і відповідай із позиції Дорослого. {{Перетворює жорстких Менеджерів із ворогів на союзників і руйнує злиття.}} [awrs -2:+1] [valn -3:-1] [suds 0:7] [self-attack, perfectionism, Shame] [Judge/Critic**] [Perfectionist*]
 - **Parts-Storytelling** – Розкажи болісну ситуацію вголос 2–3 рази з різних точок зору: спершу від імені зраненої частини, потім – захисника, а наприкінці – іншого учасника. {{Наративна інтеграція, що руйнує чорно-білість і позицію Жертви. Не робити при гострій свіжій травмі.}} [awrs -2:+1] [arsl 1:3] [rumination, black-white, Hurt, victim-apathy] [suds 0:5] [Heartbroken-Teenager] [Angry-Child]
 - **Parts-Welcome ⭑⭑⭑** – Помітив активну частину чи гостру емоцію – замість боротьби скажи їй усередині: «Я бачу тебе, ти маєш право тут бути, я не жену тебе». {{Миттєво знімає внутрішній спротив і поляризацію, перемикаючи з боротьби на контакт.}} [awrs -2:+2] [flow -3:-1] [tensions, avoidance, Shame, Anger] [Unknown-Part**] [Stubborn-one*] [Vulnerability*, masking] [Rebellious-one*] [Smallness, Humiliation]
 - **Self-Anchor ⭑⭑⭑** – Повернися в центр «Я» через образ: уяви себе ясним небом, крізь яке пливуть хмари емоцій, або відчуй у грудях «кнопку Додому», що м’яко згортає завислі стани. {{Швидке розтотожнення (IFS + Wu-Wei), яке повертає опору Здорового Дорослого без аналізу.}} [awrs -3:+2] [flow -3:0] [rumination, Loneliness, Hurt, Shame] [Abandoned-Child*] [Judge/Critic*] [mental] [Lost*]
 - **Self-as-Director ⭑** – Уяви внутрішній конфлікт як сцену, де ти – Режисер, а частини – Актори. Визнай роль кожного, запитай, що їм потрібно, і подумки зміни декорації чи дай втомленому актору паузу. {{Безпечна дистанція для розв’язання поляризації між Критиком, Досягатором і Вразливою Дитиною.}} [awrs -2:+3] [intn -1:+3] [self-attack, clarity/order, conflict] [High-Achiever*] [Bullied-Teenager*] [Judge/Critic*]
 - **Somatic-Drawing** – Заплющ очі й 3–5 хвилин дозволь руці інтуїтивно малювати лінії чи форми без плану, а потім запитай: «Яка частина мене тут проявилася?». {{Обходить аналітичний параліч і переводить неясний туман у видимий образ.}} [awrs -2:0] [mibo -3:-1] [Confusion, rumination, tensions, sublimation] [Detached-Intellectual*] [Unknown-Part*]
-- **Somatic-Parts-Scan ⭑⭑** – Сядь у тиші, знайди точку напруги в тілі, поклади туди долоню й запитай: «Яка частина мене зараз тримає це відчуття і чого вона боїться?». {{Локалізує монолітну тривогу в тілі й відкриває прямий діалог із вразливою частиною.}} [awrs -2:+2] [arsl 1:3] [tensions, numb, Abandoned-Child, Insecure-Child**] [Unknown-Part*] [emotional-lag**]
+- **Somatic-Parts-Scan ⭑⭑** – Сядь у тиші, знайди точку напруги в тілі, поклади туди долоню й запитай: «Яка частина мене зараз тримає це відчуття і чого вона боїться?» (спершу запитай захисника, чи дає він дозвіл підійти ближче до болю) {{Локалізує монолітну тривогу в тілі й відкриває прямий діалог із вразливою частиною.}} [awrs -2:+2] [arsl 1:3] [tensions, numb, Abandoned-Child, Insecure-Child**] [Unknown-Part*] [emotional-lag**]
 - **Wise-Silence ⭑⭑** – Сядь рівно, подумки попроси всі активні думки й частини відступити на два кроки назад, постав усередину одне питання («Що зараз найважливіше?») і 2–3 хвилини слухай тишу без логічного пошуку. {{Глибока рецептивність і доступ до інтуїтивної ясності в екзистенційних питаннях.}} [awrs +2:+5] [intn +1:+3] [existential, meaning, peace/calm] [Lost]
 
 # FORMAL PRACTICE & EMBODIMENT

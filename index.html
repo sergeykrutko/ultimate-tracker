@@ -38,6 +38,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=6">
     <link rel="stylesheet" href="insights.css?v=1">
+    <link rel="stylesheet" href="climate.css?v=3">
 </head>
 <body>
 
@@ -52,6 +53,16 @@
             <button id="clear-search-btn" class="search-clear-btn" onclick="clearSearch()">✕</button>
         </div>
         <div class="header-actions">
+            <button type="button" class="icon-btn climate-toggle-btn" id="climate-pad-toggle" onclick="window.toggleClimatePad && toggleClimatePad(event)" title="Пульт клімату (Wave / Crystal)" aria-label="Пульт клімату" aria-expanded="false">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="6" y1="5" x2="6" y2="19"/>
+        <circle cx="6" cy="10" r="2" fill="currentColor"/>
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <circle cx="12" cy="15" r="2" fill="currentColor"/>
+        <line x1="18" y1="5" x2="18" y2="19"/>
+        <circle cx="18" cy="9" r="2" fill="currentColor"/>
+    </svg>
+</button>
             <button class="icon-btn energy-toggle-btn" id="energy-pad-toggle" onclick="toggleEnergyPad(event)" title="Vertical Energy Glyph Pad" aria-label="Vertical Energy Glyph Pad" aria-expanded="false">&#x26A1;&#xFE0E;</button>
             <button type="button" class="icon-btn" id="insights-toggle" onclick="window.toggleInsightsPanel && toggleInsightsPanel(event)" title="Insights (Аналітика)" aria-label="Insights">
                 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -689,8 +700,9 @@ function toggleEnergyPad(event) {
     const isOpening = !panel.classList.contains('open');
 
     if (isOpening) {
-        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
-        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+    if (typeof closeClimatePad === 'function') closeClimatePad(false);
+    if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
+    if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
         const searchEl = document.getElementById('search-input');
         if (searchEl && document.activeElement === searchEl) searchEl.blur();
 
@@ -965,8 +977,9 @@ function toggleBestNowSheet(event) {
         if (searchEl && document.activeElement === searchEl) searchEl.blur();
 
         if (reportPanel && reportPanel.classList.contains('open')) reportPanel.classList.remove('open');
-        if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
-        if (typeof closeGlyphPad === 'function') closeGlyphPad(false);
+if (typeof closeClimatePad === 'function') closeClimatePad(false);
+if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
+if (typeof closeGlyphPad === 'function') closeGlyphPad(false);
         if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
         if (fab) fab.classList.add('hidden');
 
@@ -1320,12 +1333,18 @@ let trackerStats = JSON.parse(localStorage.getItem('trackerStats_v7')) || {};
 let statsMode = localStorage.getItem('trackerStatsMode') || 'off';
 document.documentElement.setAttribute('data-stats', statsMode);
 
+function getStatVal(statObj) {
+    if (!statObj) return 0;
+    if (statsMode === 'today') return statObj.today || 0;
+    if (statsMode === 'week') return statObj.week || 0;
+    if (statsMode === 'all') return statObj.all || 0;
+    return statObj.month || 0;
+}
+
 function toggleStatsMode(event) {
     if (event) event.stopPropagation();
-    if (statsMode === 'month') statsMode = 'all';
-    else if (statsMode === 'all') statsMode = 'off';
-    else statsMode = 'month';
-
+    const order = ['off', 'today', 'week', 'month', 'all'];
+    statsMode = order[(order.indexOf(statsMode) + 1) % order.length];
     localStorage.setItem('trackerStatsMode', statsMode);
     updateStatsModeBtn();
     saveAndRender();
@@ -1335,11 +1354,9 @@ function updateStatsModeBtn() {
     document.documentElement.setAttribute('data-stats', statsMode);
     const btn = document.getElementById('stats-mode-btn');
     if (btn) {
-        if (statsMode === 'month') btn.innerText = '30D';
-        else if (statsMode === 'all') btn.innerText = 'ALL';
-        else btn.innerText = 'OFF';
-
-        btn.classList.toggle('active-toggle', statsMode === 'all');
+        const labels = { today: '1D', week: '7D', month: '30D', all: 'ALL', off: 'OFF' };
+        btn.innerText = labels[statsMode] || 'OFF';
+        btn.classList.toggle('active-toggle', statsMode !== 'off');
         btn.classList.toggle('stats-is-off', statsMode === 'off');
     }
 }
@@ -2589,7 +2606,7 @@ function buildSyncLinksHtml(statKey) {
         let statsHtml = '';
         let linksHtml = '';
         if (trackerStats[title]) {
-            let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
+            let count = getStatVal(trackerStats[title]);
             if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}">${count}</span>`;
             linksHtml = buildSyncLinksHtml(title);
         }
@@ -2839,7 +2856,7 @@ function buildSyncLinksHtml(statKey) {
         let statsHtml = '';
         let linksHtml = '';
         if (trackerStats[title]) {
-            let count = statsMode === 'month' ? trackerStats[title].month : trackerStats[title].all;
+            let count = getStatVal(trackerStats[title]);
             if (count > 0) statsHtml = `<span class="${count >= 10 ? 'stats-badge high-volume' : 'stats-badge'}">${count}</span>`;
             linksHtml = buildSyncLinksHtml(title);
         }
@@ -3915,7 +3932,7 @@ parsedBlocks.forEach(blockData => {
             let cTotal = 0;
             const processStat = (key) => {
                 if (trackerStats[key]) {
-                    cTotal += (statsMode === 'month' ? trackerStats[key].month : trackerStats[key].all);
+                    cTotal += getStatVal(trackerStats[key]);
                 }
             };
 
@@ -4528,7 +4545,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                             subHasInlineScales = true;
                             // Рахуємо кліки для вбудованих шкал
                             if (trackerStats[nextItem.title]) {
-                                historicalSubTotal += (statsMode === 'month' ? trackerStats[nextItem.title].month : trackerStats[nextItem.title].all);
+                                historicalSubTotal += getStatVal(trackerStats[nextItem.title]);
                             }
                         }
                         if (nextItem.type === 'item') {
@@ -4537,7 +4554,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                             if (selectedItems[subItemId]) activeSubCount++;
                             // Рахуємо кліки для звичайних карток
                             if (trackerStats[nextItem.name]) {
-                                historicalSubTotal += (statsMode === 'month' ? trackerStats[nextItem.name].month : trackerStats[nextItem.name].all);
+                                historicalSubTotal += getStatVal(trackerStats[nextItem.name]);
                             }
                         }
                     }
@@ -4802,7 +4819,7 @@ try {
                 let statsHtml = '';
 let linksHtml = '';
 if (trackerStats[item.name]) {
-    let count = statsMode === 'month' ? trackerStats[item.name].month : trackerStats[item.name].all;
+    let count = getStatVal(trackerStats[item.name]);
     if (count > 0) {
         let badgeClass = count >= 10 ? 'stats-badge high-volume' : 'stats-badge';
         statsHtml = `<span class="${badgeClass}">${count}</span>`;
@@ -5079,13 +5096,14 @@ if (linksHtml) statsContent += linksHtml;
                 const statParts = [];
                 blockData.quick.forEach(sym => {
                     const st = trackerStats[`${category}:${sym}`];
-                    const val = st ? (statsMode === 'month' ? st.month : st.all) : 0;
-                    if (val > 0) statParts.push(`<span class="qs-item">${renderQuickSymbol(sym)} <b>${val}</b></span>`);
-                });
-                if (statParts.length > 0) {
-                    const qStatsBar = document.createElement('div');
-                    qStatsBar.className = 'quick-stats-bar';
-                    qStatsBar.innerHTML = `<span class="qs-mode">${statsMode === 'month' ? '30D' : 'ALL'}</span>${statParts.join('<span class="qs-sep">·</span>')}`;
+                    const val = getStatVal(st);
+if (val > 0) statParts.push(`<span class="qs-item">${renderQuickSymbol(sym)} <b>${val}</b></span>`);
+});
+if (statParts.length > 0) {
+    const qStatsBar = document.createElement('div');
+    qStatsBar.className = 'quick-stats-bar';
+    const modeLbl = { today: '1D', week: '7D', month: '30D', all: 'ALL' }[statsMode] || '';
+    qStatsBar.innerHTML = `<span class="qs-mode">${modeLbl}</span>${statParts.join('<span class="qs-sep">·</span>')}`;
                     containerWrap.prepend(qStatsBar);
                 }
             }
@@ -6328,7 +6346,7 @@ function updateReport() {
         if (myStateBtn) {
             myStateBtn.classList.toggle('has-items', totalCount > 0);
         }
-
+if (typeof updateClimateToggleUI === 'function') updateClimateToggleUI();
 
     }
 
@@ -6428,7 +6446,7 @@ function filterItems() {
                 let count = 0;
                 let originalKey = Object.keys(trackerStats).find(k => k.toLowerCase().trim() === titleText);
                 if (originalKey) {
-                    count = statsMode === 'month' ? trackerStats[originalKey].month : trackerStats[originalKey].all;
+                    count = getStatVal(trackerStats[originalKey]);
                 }
 
                 // Додаємо кнопку до кандидатів, ТІЛЬКИ якщо натискань >= minClicks
@@ -7689,6 +7707,7 @@ document.addEventListener('pointerup', (e) => {
 
 
 <script src="insights.js?v=1"></script>
+<script src="climate.js?v=1"></script>
 
 
 </body>

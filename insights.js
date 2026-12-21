@@ -23,7 +23,10 @@ function cleanInsightsName(name) {
 function getStatCount(key, range) {
     const st = trackerStats && trackerStats[key];
     if (!st) return 0;
-    return range === 'all' ? (st.all || 0) : (st.month || 0);
+    if (range === 'today') return st.today || 0;
+    if (range === 'week') return st.week || 0;
+    if (range === 'all') return st.all || 0;
+    return st.month || 0;
 }
 
 function getInsightsHistory() {
@@ -70,12 +73,14 @@ function extractSessionData(entry) {
     const unmetNeeds = [];
     const doingQuick = { impulse: 0, contain: 0, auto: 0, fact: 0 };
     const scales = {};
+    const trackedLog = [];
 
     Object.entries(itemsObj).forEach(([key, val]) => {
         if (!val || typeof val !== 'object') return;
 
         if (key.startsWith('deltaCat_')) {
-            const name = String(val.category || key.replace('deltaCat_', '')).toLowerCase();
+            const rawCat = String(val.category || key.replace('deltaCat_', '')).trim();
+            const name = rawCat.toLowerCase();
             const inVal = parseInt(String(val.inText ?? '').replace(/\s+/g, ''), 10);
             const outVal = val.outTouched ? parseInt(String(val.outText ?? '').replace(/\s+/g, ''), 10) : null;
             if (!isNaN(inVal)) {
@@ -84,31 +89,38 @@ function extractSessionData(entry) {
                     outVal: (outVal !== null && !isNaN(outVal)) ? outVal : null,
                     delta: (outVal !== null && !isNaN(outVal)) ? (outVal - inVal) : null
                 };
+                trackedLog.push({ cat: 'Scales', label: rawCat, count: 1 });
             }
             return;
         }
 
         if (key.startsWith('scaleCat_')) {
-            const name = String(val.category || key.replace('scaleCat_', '')).toLowerCase();
+            const rawCat = String(val.category || key.replace('scaleCat_', '')).trim();
+            const name = rawCat.toLowerCase();
             const inVal = parseInt(String(val.text ?? '').replace(/\s+/g, ''), 10);
-            if (!isNaN(inVal)) scales[name] = { inVal, outVal: null, delta: null };
+            if (!isNaN(inVal)) {
+                scales[name] = { inVal, outVal: null, delta: null };
+                trackedLog.push({ cat: 'Scales', label: rawCat, count: 1 });
+            }
             return;
         }
 
         if (key.startsWith('quick_') && val.counts) {
-            const cat = String(val.quickCat || key.replace('quick_', '')).toLowerCase();
+            const rawCat = String(val.quickCat || key.replace('quick_', '')).trim();
+            const cat = rawCat.toLowerCase();
             channels.add(cat);
-            if (cat === 'doing' || cat === 'do') {
-                Object.entries(val.counts).forEach(([rawSym, cnt]) => {
-                    const c = Number(cnt) || 0;
-                    if (c <= 0) return;
-                    const sym = rawSym.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+            Object.entries(val.counts).forEach(([rawSym, cnt]) => {
+                const c = Number(cnt) || 0;
+                if (c <= 0) return;
+                const sym = rawSym.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+                trackedLog.push({ cat: rawCat, label: sym, count: c });
+                if (cat === 'doing' || cat === 'do') {
                     if (sym === '⊡') doingQuick.contain += c;
-                    else if (sym === '✘') doingQuick.auto += c;
+                    else if (sym === '↻' || sym === '✘') doingQuick.auto += c;
                     else if (sym === '•') doingQuick.fact += c;
                     else if (['+', '–', '→', '←', '~'].includes(sym)) doingQuick.impulse += c;
-                });
-            }
+                }
+            });
             return;
         }
 
@@ -121,6 +133,7 @@ function extractSessionData(entry) {
         if (!name) return;
 
         channels.add(cat);
+        trackedLog.push({ cat: String(val.category || 'Інше').trim(), label: cleanInsightsName(name), count: 1 });
         if (cat === 'practices' || cat === 'now') {
             practices.push({ name, cat, mods: normMods });
         } else {
@@ -156,7 +169,7 @@ function extractSessionData(entry) {
 
     return {
         ts, hour, channels, itemNames, practices, factors, emotions,
-        parts, unmetNeeds, doingQuick, scales, energyZones, awrsIn, isStress
+        parts, unmetNeeds, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog
     };
 }
 
@@ -168,18 +181,93 @@ function renderInsightsPanel() {
 
     const history = getInsightsHistory();
     const allSessions = history.map(extractSessionData);
+    const nowD = new Date();
+    const startOfToday = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()).getTime();
+    const cutoff7d = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const cutoff30d = Date.now() - 30 * 24 * 60 * 60 * 1000;
-    const sessions = insightsRange === 'month'
-        ? allSessions.filter(s => s.ts === null || s.ts >= cutoff30d)
-        : allSessions;
+
+    const sessions = insightsRange === 'today'
+        ? allSessions.filter(s => s.ts !== null && s.ts >= startOfToday)
+        : insightsRange === 'week'
+            ? allSessions.filter(s => s.ts !== null && s.ts >= cutoff7d)
+            : insightsRange === 'month'
+                ? allSessions.filter(s => s.ts === null || s.ts >= cutoff30d)
+                : allSessions;
     const totalStatKeys = Object.keys(trackerStats || {}).length;
 
-    if (rangeBtn) rangeBtn.textContent = insightsRange === 'all' ? 'ALL' : '30D';
+    const rangeLabels = { today: '1D', week: '7D', month: '30D', all: 'ALL' };
+    const periodNames = { today: 'сьогодні', week: '7 днів', month: '30 днів', all: 'весь час' };
+    if (rangeBtn) rangeBtn.textContent = rangeLabels[insightsRange] || '30D';
     if (metaEl) {
-        const periodLbl = insightsRange === 'all' ? 'весь час' : '30 днів';
-        metaEl.textContent = sessions.length > 0
-            ? `${sessions.length} сесій · ${periodLbl}`
-            : `${totalStatKeys} маркерів · ${periodLbl}`;
+        const periodLbl = periodNames[insightsRange] || '30 днів';
+        metaEl.textContent = `${sessions.length} сесій · ${periodLbl}`;
+    }
+
+    // ---------------------------------------------------------
+    // МОДУЛЬ 0: ЗРІЗ «ЩО ТРЕКНУТО» (для 1D та 7D)
+    // ---------------------------------------------------------
+    let digestSectionHtml = '';
+    if (insightsRange === 'today' || insightsRange === 'week') {
+        const byCat = {};
+        let totalMarks = 0;
+        let energyMarks = 0;
+
+        sessions.forEach(s => {
+            (s.trackedLog || []).forEach(entry => {
+                if (!byCat[entry.cat]) byCat[entry.cat] = {};
+                byCat[entry.cat][entry.label] = (byCat[entry.cat][entry.label] || 0) + entry.count;
+                totalMarks += entry.count;
+            });
+            if (s.energyZones) {
+                const hasE = ENERGY_ZONES.some(z => {
+                    const st = s.energyZones[z];
+                    return st && (st.glyphs || st.focus || (st.note && st.note.trim()));
+                });
+                if (hasE) { energyMarks++; totalMarks++; }
+            }
+        });
+
+        const catOrder = ['now', 'body', 'emotions', 'thoughts', 'doing', 'scales', 'factors', 'practices', 'parts', 'needs', 'boundaries'];
+        const sortedCats = Object.keys(byCat).sort((a, b) => {
+            const ia = catOrder.indexOf(a.toLowerCase());
+            const ib = catOrder.indexOf(b.toLowerCase());
+            return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        });
+
+        let digestInner = '';
+        if (sessions.length === 0) {
+            digestInner = `<div class="ins-muted">${insightsRange === 'today' ? 'Сьогодні ще немає збережених записів.' : 'За останні 7 днів записів ще немає.'}</div>`;
+        } else {
+            const groupsHtml = sortedCats.map(cat => {
+                const entries = Object.entries(byCat[cat]).sort((a, b) => b[1] - a[1]);
+                const chips = entries.map(([lbl, cnt]) =>
+                    `<span class="ins-chip">${escapeInsightsHtml(lbl)}${cnt > 1 ? ` <b>×${cnt}</b>` : ''}</span>`
+                ).join('');
+                return `
+                    <div class="ins-chip-group">
+                        <div class="ins-chip-label">${escapeInsightsHtml(cat)}</div>
+                        <div class="ins-chips-row">${chips}</div>
+                    </div>`;
+            }).join('');
+
+            const energyChip = energyMarks > 0
+                ? `<div class="ins-chip-group"><div class="ins-chip-label">Energy Pad</div><div class="ins-chips-row"><span class="ins-chip">⚡︎ зріз тіла <b>×${energyMarks}</b></span></div></div>`
+                : '';
+
+            digestInner = `
+                <div class="ins-kpi-row" style="margin-bottom:10px;">
+                    <div class="ins-kpi"><span class="ins-kpi-num">${sessions.length}</span><span class="ins-kpi-lbl">сесій</span></div>
+                    <div class="ins-kpi"><span class="ins-kpi-num">${totalMarks}</span><span class="ins-kpi-lbl">позначок усього</span></div>
+                    <div class="ins-kpi"><span class="ins-kpi-num">${sortedCats.length + (energyMarks ? 1 : 0)}</span><span class="ins-kpi-lbl">активних каналів</span></div>
+                </div>
+                <div class="ins-chips-wrap" style="margin-top:0; padding-top:0; border-top:none;">${groupsHtml}${energyChip}</div>`;
+        }
+
+        digestSectionHtml = `
+            <section class="ins-card">
+                <div class="ins-card-title">${insightsRange === 'today' ? 'Сьогодні · Що трекнуто' : 'За 7 днів · Що трекнуто'}</div>
+                ${digestInner}
+            </section>`;
     }
 
     // ---------------------------------------------------------
@@ -207,7 +295,7 @@ function renderInsightsPanel() {
     const doingBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'doing');
     const doingTitle = doingBlock ? doingBlock.title : 'doing';
     const statContain = getStatCount(`${doingTitle}:⊡`, insightsRange);
-    const statAuto = getStatCount(`${doingTitle}:✘`, insightsRange);
+    const statAuto = getStatCount(`${doingTitle}:↻`, insightsRange) + getStatCount(`${doingTitle}:✘`, insightsRange);
     const statImpulse = ['+', '–', '→', '←', '~'].reduce((s, sym) => s + getStatCount(`${doingTitle}:${sym}`, insightsRange), 0);
 
     let histContain = 0, histAuto = 0, histImpulse = 0;
@@ -771,6 +859,7 @@ function renderInsightsPanel() {
     }
 
     body.innerHTML = `
+        ${digestSectionHtml}
         <section class="ins-card">
             <div class="ins-card-title">1. Баланс центрів & М’яз паузи</div>
             ${channelsHtml}
@@ -812,7 +901,9 @@ function renderInsightsPanel() {
 
 function toggleInsightsRange(event) {
     if (event) event.stopPropagation();
-    insightsRange = insightsRange === 'month' ? 'all' : 'month';
+    const order = ['today', 'week', 'month', 'all'];
+    const nextIdx = (order.indexOf(insightsRange) + 1) % order.length;
+    insightsRange = order[nextIdx];
     if (typeof haptic === 'function') haptic();
     renderInsightsPanel();
 }
@@ -852,14 +943,15 @@ function toggleInsightsPanel(event) {
     if (!panel) return;
 
     if (!window.isInsightsOpen) {
-        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
-        if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
-        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
+    if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+    if (typeof closeClimatePad === 'function') closeClimatePad(false);
+    if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
+    if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
         const reportPanel = document.getElementById('report-panel');
         if (reportPanel && reportPanel.classList.contains('open')) reportPanel.classList.remove('open');
         if (fab) fab.classList.add('hidden');
 
-        insightsRange = (typeof statsMode !== 'undefined' && statsMode === 'all') ? 'all' : 'month';
+        insightsRange = (typeof statsMode !== 'undefined' && ['today', 'week', 'month', 'all'].includes(statsMode)) ? statsMode : 'today';
         renderInsightsPanel();
 
         window.isInsightsOpen = true;

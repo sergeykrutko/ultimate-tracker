@@ -1,0 +1,900 @@
+/* =========================================================
+   ◈ CLIMATE CONSOLE (WAVE MIXER + CRYSTAL RADAR)
+   ========================================================= */
+
+:root {
+    --cl-warn: #B8533D;
+    --cl-warn-soft: rgba(184, 83, 61, 0.14);
+    --cl-neu: #7D857F;
+    --cl-neu-soft: rgba(125, 133, 127, 0.14);
+}
+[data-theme="dark"] {
+    --cl-warn: #D87A65;
+    --cl-warn-soft: rgba(216, 122, 101, 0.18);
+    --cl-neu: #98A09A;
+    --cl-neu-soft: rgba(152, 160, 154, 0.16);
+}
+
+body.climate-scroll-lock {
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+.climate-toggle-btn {
+    position: relative;
+    border: 1px solid transparent;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.climate-toggle-btn.is-open,
+.climate-toggle-btn.has-content {
+    color: var(--accent);
+    background: var(--accent-light);
+    border-color: rgba(72, 94, 80, 0.3);
+}
+[data-theme="dark"] .climate-toggle-btn.is-open,
+[data-theme="dark"] .climate-toggle-btn.has-content {
+    border-color: rgba(163, 191, 168, 0.38);
+    background: rgba(163, 191, 168, 0.14);
+}
+.climate-toggle-btn.has-content::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.climate-pad-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 16, 15, 0.34);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1045;
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    transition: opacity 0.22s ease;
+}
+[data-theme="dark"] .climate-pad-backdrop {
+    background: rgba(0, 0, 0, 0.56);
+}
+.climate-pad-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.climate-pad-panel {
+    position: fixed;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    left: 50%;
+    width: calc(100% - 24px);
+    max-width: 416px;
+    padding: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.06);
+    z-index: 1065;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+}
+[data-theme="dark"] .climate-pad-panel {
+    border-color: rgba(163, 191, 168, 0.24);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.68);
+}
+.climate-pad-panel.open {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.cl-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.cl-header-left,
+.cl-header-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.cl-seg {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 10px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    gap: 2px;
+}
+.cl-seg-btn {
+    position: relative;
+    border: none;
+    background: transparent;
+    color: var(--text-desc);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 7px;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.cl-seg-btn.cl-seg-icon {
+    padding: 4px 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.cl-seg-btn.cl-seg-icon svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.cl-seg-btn.active {
+    background: var(--card-bg);
+    color: var(--accent);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+[data-theme="dark"] .cl-seg-btn.active {
+    background: rgba(163, 191, 168, 0.18);
+    color: #D8ECDB;
+}
+.cl-seg-btn.has-hidden::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.cl-icon-btn {
+    width: 27px;
+    height: 27px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-color);
+    color: var(--text-desc);
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cl-clear-btn {
+    height: 27px;
+    padding: 0 7px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-color);
+    color: var(--text-desc);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    opacity: 0.4;
+    cursor: default;
+    transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.cl-clear-btn.is-ready {
+    opacity: 0.9;
+    cursor: pointer;
+    color: var(--text-main);
+}
+.cl-clear-btn.is-ready:hover,
+.cl-clear-btn.is-ready:active {
+    color: var(--cl-warn);
+    border-color: var(--cl-warn);
+    background: var(--cl-warn-soft);
+}
+
+.cl-readout {
+    min-height: 30px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    overflow: hidden;
+}
+.cl-readout-title {
+    font-weight: 800;
+    color: var(--text-main);
+    flex-shrink: 0;
+}
+.cl-readout-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+.cl-readout-num.tone-warn { color: var(--cl-warn); }
+.cl-readout-num.tone-neu { color: var(--cl-neu); }
+
+.cl-readout-lbl {
+    color: var(--text-desc);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1;
+}
+.cl-readout-empty {
+    color: var(--text-desc);
+    font-size: 11.5px;
+    opacity: 0.7;
+}
+.cl-readout-reset {
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    color: var(--text-desc);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 5px;
+    cursor: pointer;
+    opacity: 0.65;
+    flex-shrink: 0;
+}
+.cl-readout-reset:hover {
+    color: var(--cl-warn);
+    opacity: 1;
+}
+
+.cl-canvas-wrap {
+    width: 100%;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 4px 4px;
+    box-sizing: border-box;
+    touch-action: none;
+}
+.climate-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+}
+
+/* Графіка Wave та Crystal */
+.cl-horizon {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+}
+.cl-group-sep {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+    opacity: 0.7;
+}
+.cl-track {
+    stroke: var(--border);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+}
+.cl-zero-tick {
+    stroke: var(--text-desc);
+    stroke-width: 1.4;
+    opacity: 0.4;
+}
+.cl-fill-in {
+    stroke: var(--text-desc);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    opacity: 0.45;
+}
+.cl-fill-main {
+    stroke: var(--accent);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+.tone-warn .cl-fill-main,
+.cl-fill-main.tone-warn { stroke: var(--cl-warn); }
+.tone-neu .cl-fill-main,
+.cl-fill-main.tone-neu { stroke: var(--cl-neu); }
+
+.cl-wave-ghost {
+    fill: none;
+    stroke: var(--text-desc);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+    opacity: 0.48;
+}
+.cl-wave-main {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 0.85;
+}
+.cl-wave-main.is-warn-shape {
+    stroke: var(--cl-warn);
+}
+
+.cl-ring {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+    opacity: 0.7;
+}
+.cl-ring.is-zero {
+    stroke-dasharray: 3 3;
+    stroke: var(--text-desc);
+    opacity: 0.35;
+}
+.cl-spoke {
+    stroke: var(--border);
+    stroke-width: 1;
+}
+.cl-origin-dot {
+    fill: var(--text-desc);
+    opacity: 0.35;
+}
+.cl-poly-ghost {
+    fill: rgba(125, 133, 127, 0.08);
+    stroke: var(--text-desc);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+    opacity: 0.6;
+}
+.cl-poly-main.is-active {
+    fill: var(--accent-light);
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 1;
+}
+[data-theme="dark"] .cl-poly-main.is-active {
+    fill: rgba(163, 191, 168, 0.18);
+}
+.cl-poly-main.is-active.is-warn-shape {
+    fill: var(--cl-warn-soft);
+    stroke: var(--cl-warn);
+}
+
+.cl-knob-halo {
+    fill: transparent;
+    transition: fill 0.15s ease;
+}
+.is-focused .cl-knob-halo { fill: var(--accent-light); }
+.is-focused.tone-warn .cl-knob-halo { fill: var(--cl-warn-soft); }
+.is-focused.tone-neu .cl-knob-halo { fill: var(--cl-neu-soft); }
+
+.cl-knob {
+    fill: var(--accent);
+    stroke: var(--card-bg);
+    stroke-width: 2;
+}
+[data-theme="dark"] .cl-knob {
+    fill: #EEF3EF;
+    stroke: var(--accent);
+}
+.tone-warn .cl-knob {
+    fill: var(--cl-warn);
+    stroke: var(--card-bg);
+}
+[data-theme="dark"] .tone-warn .cl-knob {
+    fill: #F6DDD6;
+    stroke: var(--cl-warn);
+}
+.tone-neu .cl-knob {
+    fill: var(--cl-neu);
+    stroke: var(--card-bg);
+}
+[data-theme="dark"] .tone-neu .cl-knob {
+    fill: #DFE3E0;
+    stroke: var(--cl-neu);
+}
+
+.cl-knob-ghost {
+    fill: var(--card-bg);
+    stroke: var(--text-desc);
+    stroke-width: 1.5;
+    opacity: 0.75;
+}
+
+.cl-val-top {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    fill: var(--accent);
+    text-anchor: middle;
+}
+.tone-warn .cl-val-top { fill: var(--cl-warn); }
+.tone-neu .cl-val-top { fill: var(--cl-neu); }
+
+.cl-rail-lbl,
+.cl-spoke-lbl {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--text-desc);
+    opacity: 0.78;
+}
+.cl-rail-lbl { text-anchor: middle; }
+.is-active .cl-rail-lbl,
+.is-active .cl-spoke-lbl {
+    fill: var(--text-main);
+    opacity: 1;
+}
+.is-focused .cl-rail-lbl,
+.is-focused .cl-spoke-lbl { fill: var(--accent); }
+.is-focused.tone-warn .cl-rail-lbl,
+.is-focused.tone-warn .cl-spoke-lbl { fill: var(--cl-warn); }
+.is-focused.tone-neu .cl-rail-lbl,
+.is-focused.tone-neu .cl-spoke-lbl { fill: var(--cl-neu); }
+
+.cl-empty-box {
+    padding: 32px 12px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-desc);
+}
+
+/* Живий рядок Best Now унизу пульта */
+.cl-best-now {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    min-height: 30px;
+}
+.cl-bn-star {
+    border: none;
+    background: transparent;
+    color: #d4a84f;
+    font-size: 13px;
+    padding: 2px 3px;
+    cursor: pointer;
+    flex-shrink: 0;
+    line-height: 1;
+}
+.cl-bn-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+.cl-bn-empty {
+    font-size: 11px;
+    color: var(--text-desc);
+    opacity: 0.65;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.cl-bn-chip {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 48%;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.cl-bn-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--accent);
+}
+[data-theme="dark"] .cl-bn-chip.active {
+    background: rgba(163, 191, 168, 0.2);
+    color: #D8ECDB;
+}
+.cl-bn-more {
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text-desc);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+
+
+/* 4-рівнева семантична палітра: mild (охра) та warn (теракотово-помаранчевий пік) */
+:root {
+    --cl-mild: #B8933B;
+    --cl-mild-soft: rgba(184, 147, 59, 0.16);
+    --cl-warn: #C94E32;
+    --cl-warn-soft: rgba(201, 78, 50, 0.16);
+}
+[data-theme="dark"] {
+    --cl-mild: #D4B872;
+    --cl-mild-soft: rgba(212, 184, 114, 0.18);
+    --cl-warn: #E26D50;
+    --cl-warn-soft: rgba(226, 109, 80, 0.2);
+}
+
+.cl-readout-num.tone-mild,
+.tone-mild .cl-val-top,
+.is-focused.tone-mild .cl-rail-lbl,
+.is-focused.tone-mild .cl-spoke-lbl { color: var(--cl-mild); fill: var(--cl-mild); }
+
+.tone-mild .cl-fill-main,
+.cl-fill-main.tone-mild { stroke: var(--cl-mild); }
+
+.is-focused.tone-mild .cl-knob-halo { fill: var(--cl-mild-soft); }
+
+.tone-mild .cl-knob { fill: var(--cl-mild); stroke: var(--card-bg); }
+[data-theme="dark"] .tone-mild .cl-knob { fill: #F4E9CC; stroke: var(--cl-mild); }
+
+.cl-wave-main.shape-mild { stroke: var(--cl-mild); }
+.cl-wave-main.shape-warn { stroke: var(--cl-warn); }
+
+.cl-poly-main.is-active.shape-mild { fill: var(--cl-mild-soft); stroke: var(--cl-mild); }
+.cl-poly-main.is-active.shape-warn { fill: var(--cl-warn-soft); stroke: var(--cl-warn); }
+
+/* Спліт-чіпи з ⋮ та картка прев'ю опису в Best Now */
+.cl-bn-pill {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    border-radius: 8px;
+    max-width: 49%;
+    min-width: 0;
+    overflow: hidden;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.cl-bn-pill.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+}
+[data-theme="dark"] .cl-bn-pill.active {
+    background: rgba(163, 191, 168, 0.2);
+}
+.cl-bn-pill.is-preview {
+    border-color: var(--cl-mild);
+}
+.cl-bn-pill .cl-bn-chip {
+    border: none;
+    background: transparent;
+    border-radius: 0;
+    max-width: none;
+    padding: 3px 6px 3px 8px;
+    min-width: 0;
+    flex: 1;
+}
+.cl-bn-dots {
+    border: none;
+    border-left: 1px solid rgba(125, 133, 127, 0.18);
+    background: transparent;
+    color: var(--text-desc);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 0 6px;
+    cursor: pointer;
+    opacity: 0.65;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+.cl-bn-pill.is-preview .cl-bn-dots,
+.cl-bn-dots:hover {
+    opacity: 1;
+    color: var(--accent);
+}
+
+.cl-bn-preview {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    border-left: 2.5px solid var(--accent);
+    max-height: 140px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.cl-bn-prev-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+.cl-bn-prev-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-main);
+}
+.cl-bn-prev-body {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--text-desc);
+}
+.cl-bn-prev-info {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+}
+.cl-bn-prev-empty {
+    opacity: 0.65;
+    font-style: italic;
+}
+
+
+
+/* 5-й рівень: піковий ресурс (прохолодний морський бірюзовий) */
+:root {
+    --cl-peak: #257488;
+    --cl-peak-soft: rgba(37, 116, 136, 0.14);
+}
+[data-theme="dark"] {
+    --cl-peak: #5CAFC2;
+    --cl-peak-soft: rgba(92, 175, 194, 0.18);
+}
+
+.cl-readout-num.tone-peak,
+.tone-peak .cl-val-top,
+.is-focused.tone-peak .cl-rail-lbl,
+.is-focused.tone-peak .cl-spoke-lbl {
+    color: var(--cl-peak);
+    fill: var(--cl-peak);
+}
+
+.tone-peak .cl-fill-main,
+.cl-fill-main.tone-peak {
+    stroke: var(--cl-peak);
+}
+
+.is-focused.tone-peak .cl-knob-halo {
+    fill: var(--cl-peak-soft);
+}
+
+.tone-peak .cl-knob {
+    fill: var(--cl-peak);
+    stroke: var(--card-bg);
+}
+[data-theme="dark"] .tone-peak .cl-knob {
+    fill: #DCF3F8;
+    stroke: var(--cl-peak);
+}
+
+.cl-wave-main.shape-peak { stroke: var(--cl-peak); }
+.cl-wave-main.shape-neu { stroke: var(--cl-neu); opacity: 0.7; }
+
+.cl-poly-main.is-active.shape-peak { fill: var(--cl-peak-soft); stroke: var(--cl-peak); }
+.cl-poly-main.is-active.shape-neu { fill: var(--cl-neu-soft); stroke: var(--cl-neu); }
+
+/* Вбудована шухляда решти практик Best Now (+5) */
+.cl-bn-drawer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    background: var(--bg-color);
+    border: 1px solid var(--border);
+    max-height: 112px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.cl-bn-drawer .cl-bn-pill {
+    max-width: 100%;
+}
+.cl-bn-more.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+}
+
+
+
+
+/* Тепле золото для peak + димчаста троянда для mild */
+:root {
+    --cl-peak: #C29224;
+    --cl-peak-soft: rgba(194, 146, 36, 0.16);
+    --cl-mild: #A86876;
+    --cl-mild-soft: rgba(168, 104, 118, 0.15);
+}
+[data-theme="dark"] {
+    --cl-peak: #E5C167;
+    --cl-peak-soft: rgba(229, 193, 103, 0.2);
+    --cl-mild: #C48794;
+    --cl-mild-soft: rgba(196, 135, 148, 0.18);
+}
+
+[data-theme="dark"] .tone-peak .cl-knob {
+    fill: #FAF0D1;
+    stroke: var(--cl-peak);
+}
+[data-theme="dark"] .tone-mild .cl-knob {
+    fill: #F2DCE1;
+    stroke: var(--cl-mild);
+}
+
+/* Кольорові назви залишаються на всіх активованих шкалах, а не лише у фокусі */
+.is-active.tone-pos .cl-rail-lbl,
+.is-active.tone-pos .cl-spoke-lbl { fill: var(--accent); opacity: 0.9; }
+
+.is-active.tone-peak .cl-rail-lbl,
+.is-active.tone-peak .cl-spoke-lbl { fill: var(--cl-peak); opacity: 0.92; }
+
+.is-active.tone-neu .cl-rail-lbl,
+.is-active.tone-neu .cl-spoke-lbl { fill: var(--cl-neu); opacity: 0.9; }
+
+.is-active.tone-mild .cl-rail-lbl,
+.is-active.tone-mild .cl-spoke-lbl { fill: var(--cl-mild); opacity: 0.92; }
+
+.is-active.tone-warn .cl-rail-lbl,
+.is-active.tone-warn .cl-spoke-lbl { fill: var(--cl-warn); opacity: 0.94; }
+
+.is-focused .cl-rail-lbl,
+.is-focused .cl-spoke-lbl {
+    opacity: 1;
+    font-weight: 800;
+}
+
+/* Ховаємо порожню смужку шухляди +5, коли вона згорнута */
+.cl-bn-drawer[hidden],
+.cl-bn-preview[hidden] {
+    display: none !important;
+}
+
+
+
+
+/* =========================================================
+   ТЕМПЕРАТУРНА СЕМАНТИКА: Синій (–) · Зелений (0) · Золото (+) · Червоний (SUDS/ARSL)
+   ========================================================= */
+
+/* Світла тема */
+.tone-eq     { --cl-c: #486650; --cl-soft: rgba(72, 102, 80, 0.14);  --cl-knob: #486650; }
+.tone-warm-1 { --cl-c: #8F8238; --cl-soft: rgba(143, 130, 56, 0.14); --cl-knob: #8F8238; }
+.tone-warm-2 { --cl-c: #B38A1E; --cl-soft: rgba(179, 138, 30, 0.16); --cl-knob: #B38A1E; }
+.tone-warm-3 { --cl-c: #C98A00; --cl-soft: rgba(201, 138, 0, 0.18);  --cl-knob: #C98A00; }
+.tone-cool-1 { --cl-c: #56758C; --cl-soft: rgba(86, 117, 140, 0.14); --cl-knob: #56758C; }
+.tone-cool-2 { --cl-c: #336796; --cl-soft: rgba(51, 103, 150, 0.16); --cl-knob: #336796; }
+.tone-cool-3 { --cl-c: #1C5694; --cl-soft: rgba(28, 86, 148, 0.18);  --cl-knob: #1C5694; }
+.tone-heat-1 { --cl-c: #A86254; --cl-soft: rgba(168, 98, 84, 0.14);  --cl-knob: #A86254; }
+.tone-heat-2 { --cl-c: #C44A31; --cl-soft: rgba(196, 74, 49, 0.16);  --cl-knob: #C44A31; }
+.tone-heat-3 { --cl-c: #D63322; --cl-soft: rgba(214, 51, 34, 0.18);  --cl-knob: #D63322; }
+
+/* Темна тема */
+[data-theme="dark"] .tone-eq     { --cl-c: #82A88B; --cl-soft: rgba(130, 168, 139, 0.16); --cl-knob: #E4EFE6; }
+[data-theme="dark"] .tone-warm-1 { --cl-c: #dbd59c; --cl-soft: rgba(181, 173, 116, 0.16); --cl-knob: #EFEBD3; }
+[data-theme="dark"] .tone-warm-2 { --cl-c: #D6BA62; --cl-soft: rgba(214, 186, 98, 0.18);  --cl-knob: #F7ECCB; }
+[data-theme="dark"] .tone-warm-3 { --cl-c: #ffcf49; --cl-soft: rgba(240, 198, 78, 0.22);  --cl-knob: #FDF2CE; }
+[data-theme="dark"] .tone-cool-1 { --cl-c: #7693A8; --cl-soft: rgba(118, 147, 168, 0.16); --cl-knob: #DCE7EF; }
+[data-theme="dark"] .tone-cool-2 { --cl-c: #3d77ad; --cl-soft: rgba(88, 135, 179, 0.18);  --cl-knob: #D5E6F5; }
+[data-theme="dark"] .tone-cool-3 { --cl-c: #1d63ac; --cl-soft: rgba(62, 126, 194, 0.22);  --cl-knob: #CFE4FA; }
+[data-theme="dark"] .tone-heat-1 { --cl-c: #BD7E6E; --cl-soft: rgba(189, 126, 110, 0.16); --cl-knob: #F2DDD7; }
+[data-theme="dark"] .tone-heat-2 { --cl-c: #D96B52; --cl-soft: rgba(217, 107, 82, 0.19);  --cl-knob: #F8DBD4; }
+[data-theme="dark"] .tone-heat-3 { --cl-c: #EB5340; --cl-soft: rgba(235, 83, 64, 0.22);   --cl-knob: #FCD6D0; }
+
+/* Застосування змінних до всіх елементів шкали */
+.cl-readout-num[class*="tone-"] {
+    color: var(--cl-c);
+}
+
+[class*="tone-"]:not(.tone-idle) .cl-fill-main,
+.cl-fill-main[class*="tone-"]:not(.tone-idle) {
+    stroke: var(--cl-c);
+}
+
+[class*="tone-"]:not(.tone-idle) .cl-val-top {
+    fill: var(--cl-c);
+}
+
+.is-focused[class*="tone-"]:not(.tone-idle) .cl-knob-halo {
+    fill: var(--cl-soft);
+}
+
+[class*="tone-"]:not(.tone-idle) .cl-knob {
+    fill: var(--cl-c);
+    stroke: var(--card-bg);
+}
+[data-theme="dark"] [class*="tone-"]:not(.tone-idle) .cl-knob {
+    fill: var(--cl-knob);
+    stroke: var(--cl-c);
+}
+
+.is-active[class*="tone-"]:not(.tone-idle) .cl-rail-lbl,
+.is-active[class*="tone-"]:not(.tone-idle) .cl-spoke-lbl {
+    fill: var(--cl-c);
+    opacity: 0.92;
+}
+.is-focused[class*="tone-"]:not(.tone-idle) .cl-rail-lbl,
+.is-focused[class*="tone-"]:not(.tone-idle) .cl-spoke-lbl {
+    fill: var(--cl-c);
+    opacity: 1;
+    font-weight: 800;
+}
+
+/* Загальний контур хвилі та заливка кристала */
+.cl-wave-main.shape-eq   { stroke: var(--accent); opacity: 0.78; }
+.cl-wave-main.shape-warm { stroke: #B38A1E; }
+.cl-wave-main.shape-cool { stroke: #336796; }
+.cl-wave-main.shape-heat { stroke: #C44A31; }
+
+[data-theme="dark"] .cl-wave-main.shape-warm { stroke: #D6BA62; }
+[data-theme="dark"] .cl-wave-main.shape-cool { stroke: #5887B3; }
+[data-theme="dark"] .cl-wave-main.shape-heat { stroke: #D96B52; }
+
+.cl-poly-main.is-active.shape-eq   { fill: var(--accent-light); stroke: var(--accent); }
+.cl-poly-main.is-active.shape-warm { fill: rgba(179, 138, 30, 0.14); stroke: #B38A1E; }
+.cl-poly-main.is-active.shape-cool { fill: rgba(51, 103, 150, 0.14); stroke: #336796; }
+.cl-poly-main.is-active.shape-heat { fill: rgba(196, 74, 49, 0.15);  stroke: #C44A31; }
+
+[data-theme="dark"] .cl-poly-main.is-active.shape-eq   { fill: rgba(130, 168, 139, 0.16); stroke: #82A88B; }
+[data-theme="dark"] .cl-poly-main.is-active.shape-warm { fill: rgba(214, 186, 98, 0.16);  stroke: #D6BA62; }
+[data-theme="dark"] .cl-poly-main.is-active.shape-cool { fill: rgba(88, 135, 179, 0.17);  stroke: #5887B3; }
+[data-theme="dark"] .cl-poly-main.is-active.shape-heat { fill: rgba(217, 107, 82, 0.18);  stroke: #D96B52; }
+
+
+
+
+
+/* Фіксована висота нижнього рядка Best Now (без стрибків графіка) */
+.cl-best-now {
+    height: 38px;
+    min-height: 38px;
+    box-sizing: border-box;
+}
+
+/* Тихіша заливка кристала + градієнтні ребра між вершинами */
+.cl-poly-fill {
+    stroke: none;
+}
+.cl-poly-fill.shape-eq   { fill: rgba(72, 102, 80, 0.10); }
+.cl-poly-fill.shape-warm { fill: rgba(179, 138, 30, 0.10); }
+.cl-poly-fill.shape-cool { fill: rgba(51, 103, 150, 0.10); }
+.cl-poly-fill.shape-heat { fill: rgba(196, 74, 49, 0.11); }
+
+[data-theme="dark"] .cl-poly-fill.shape-eq   { fill: rgba(130, 168, 139, 0.11); }
+[data-theme="dark"] .cl-poly-fill.shape-warm { fill: rgba(214, 186, 98, 0.11); }
+[data-theme="dark"] .cl-poly-fill.shape-cool { fill: rgba(88, 135, 179, 0.12); }
+[data-theme="dark"] .cl-poly-fill.shape-heat { fill: rgba(217, 107, 82, 0.12); }
+
+.cl-seg-edge {
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
