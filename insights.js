@@ -2,7 +2,8 @@
 // 📊 LIVE INSIGHTS MODULE (5 МОДУЛІВ НА РЕАЛЬНИХ ДАНИХ)
 // =========================================================
 window.isInsightsOpen = false;
-let insightsRange = (typeof statsMode !== 'undefined' && statsMode === 'all') ? 'all' : 'month';
+let insightsRange = 'today';
+let showInsightsGuides = false;
 
 function escapeInsightsHtml(str) {
     return String(str || '')
@@ -89,7 +90,15 @@ function extractSessionData(entry) {
                     outVal: (outVal !== null && !isNaN(outVal)) ? outVal : null,
                     delta: (outVal !== null && !isNaN(outVal)) ? (outVal - inVal) : null
                 };
-                trackedLog.push({ cat: 'Scales', label: rawCat, count: 1 });
+                const valStr = (val.outTouched && val.outText !== undefined)
+    ? `${val.inText} → ${val.outText}`
+    : String(val.inText ?? '').trim();
+trackedLog.push({
+    cat: 'Scales',
+    label: rawCat,
+    dayLabel: valStr ? `${rawCat} ${valStr}` : rawCat,
+    count: 1
+});
             }
             return;
         }
@@ -100,7 +109,13 @@ function extractSessionData(entry) {
             const inVal = parseInt(String(val.text ?? '').replace(/\s+/g, ''), 10);
             if (!isNaN(inVal)) {
                 scales[name] = { inVal, outVal: null, delta: null };
-                trackedLog.push({ cat: 'Scales', label: rawCat, count: 1 });
+                const valStr = String(val.text ?? '').trim();
+trackedLog.push({
+    cat: 'Scales',
+    label: rawCat,
+    dayLabel: valStr ? `${rawCat} ${valStr}` : rawCat,
+    count: 1
+});
             }
             return;
         }
@@ -113,7 +128,7 @@ function extractSessionData(entry) {
                 const c = Number(cnt) || 0;
                 if (c <= 0) return;
                 const sym = rawSym.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
-                trackedLog.push({ cat: rawCat, label: sym, count: c });
+                trackedLog.push({ cat: rawCat, label: sym, count: c, isQuick: true });
                 if (cat === 'doing' || cat === 'do') {
                     if (sym === '⊡') doingQuick.contain += c;
                     else if (sym === '↻' || sym === '✘') doingQuick.auto += c;
@@ -215,7 +230,11 @@ function renderInsightsPanel() {
         sessions.forEach(s => {
             (s.trackedLog || []).forEach(entry => {
                 if (!byCat[entry.cat]) byCat[entry.cat] = {};
-                byCat[entry.cat][entry.label] = (byCat[entry.cat][entry.label] || 0) + entry.count;
+                const lbl = (insightsRange === 'today' && entry.dayLabel) ? entry.dayLabel : entry.label;
+                if (!byCat[entry.cat][lbl]) {
+                    byCat[entry.cat][lbl] = { count: 0, isQuick: !!entry.isQuick };
+                }
+                byCat[entry.cat][lbl].count += entry.count;
                 totalMarks += entry.count;
             });
             if (s.energyZones) {
@@ -239,10 +258,13 @@ function renderInsightsPanel() {
             digestInner = `<div class="ins-muted">${insightsRange === 'today' ? 'Сьогодні ще немає збережених записів.' : 'За останні 7 днів записів ще немає.'}</div>`;
         } else {
             const groupsHtml = sortedCats.map(cat => {
-                const entries = Object.entries(byCat[cat]).sort((a, b) => b[1] - a[1]);
-                const chips = entries.map(([lbl, cnt]) =>
-                    `<span class="ins-chip">${escapeInsightsHtml(lbl)}${cnt > 1 ? ` <b>×${cnt}</b>` : ''}</span>`
-                ).join('');
+                const entries = Object.entries(byCat[cat]).sort((a, b) => b[1].count - a[1].count);
+                const chips = entries.map(([lbl, info]) => {
+                    const content = (info.isQuick && typeof renderQuickSymbol === 'function')
+                        ? `<span class="ins-q-svg">${renderQuickSymbol(lbl)}</span>`
+                        : escapeInsightsHtml(lbl);
+                    return `<span class="ins-chip">${content}${info.count > 1 ? ` <b>×${info.count}</b>` : ''}</span>`;
+                }).join('');
                 return `
                     <div class="ins-chip-group">
                         <div class="ins-chip-label">${escapeInsightsHtml(cat)}</div>
@@ -347,7 +369,7 @@ function renderInsightsPanel() {
                 </div>
                 <div class="ins-kpi">
                     <span class="ins-kpi-num">${totalAuto}</span>
-                    <span class="ins-kpi-lbl">автопілот ✘</span>
+                    <span class="ins-kpi-lbl">автопілот ↻</span>
                 </div>
                 <div class="ins-kpi">
                     <span class="ins-kpi-num">${totalImpulse}</span>
@@ -445,7 +467,7 @@ function renderInsightsPanel() {
     if (totalAuto >= 3 && totalImpulse < Math.ceil(totalAuto * 0.5)) {
         blindSpots.push({
             tag: 'Запізнілий спостерігач',
-            text: `Автопілот (<b>✘</b>: ${totalAuto}) фіксується значно частіше, ніж ранні потяги (<b>→ / ←</b>: ${totalImpulse}). Свідомість вмикається вже після дії – лови сам момент імпульсу.`
+            text: `Автопілот (<b>↻</b>: ${totalAuto}) фіксується значно частіше, ніж ранні потяги (<b>→ / ←</b>: ${totalImpulse}). Свідомість вмикається вже після дії – лови сам момент імпульсу.`
         });
     }
 
@@ -661,14 +683,18 @@ function renderInsightsPanel() {
             .slice(0, 5);
     }
 
-    // Fallback на trackerStats.links, якщо локальних сесій замало
-    if (localLinks.length === 0) {
+    // Fallback на trackerStats.links (лише для 7D / 30D / ALL і без технічних quick-ключів)
+    if (localLinks.length === 0 && insightsRange !== 'today') {
+        const isQuickKey = (str) => {
+            const s = String(str || '').trim();
+            return s.includes(':') || /^(now|body|emotions|thoughts|doing|do)\s+[^\wа-яіїєґ]{1,3}$/i.test(s);
+        };
         const seenPairs = new Set();
         Object.entries(trackerStats || {}).forEach(([k, st]) => {
             const cnt = getStatCount(k, insightsRange);
-            if (cnt < 3 || k.toLowerCase() === 'routine' || k === 'AWRS' || !st || !Array.isArray(st.links)) return;
+            if (cnt < 3 || isQuickKey(k) || k.toLowerCase() === 'routine' || k === 'AWRS' || !st || !Array.isArray(st.links)) return;
             st.links.forEach(l => {
-                if (!l || !l.name || l.name.toLowerCase() === 'routine' || l.name === 'AWRS') return;
+                if (!l || !l.name || isQuickKey(l.name) || l.name.toLowerCase() === 'routine' || l.name === 'AWRS') return;
                 const pairId = [k.toLowerCase(), l.name.toLowerCase()].sort().join('||');
                 if (seenPairs.has(pairId)) return;
                 seenPairs.add(pairId);
@@ -858,45 +884,97 @@ function renderInsightsPanel() {
             </div>`;
     }
 
-    body.innerHTML = `
-        ${digestSectionHtml}
-        <section class="ins-card">
-            <div class="ins-card-title">1. Баланс центрів & М’яз паузи</div>
-            ${channelsHtml}
-            <div class="ins-divider"></div>
-            ${pauseHtml}
-            <div class="ins-subhead">Ритм AWRS за часом доби</div>
-            ${rhythmHtml}
-            <div class="ins-guide">Показує розподіл уваги між 5 каналами та частку втриманих пауз (⊡ проти ✘). Звертай увагу на години з найглибшим мінусом AWRS – це твої вікна вразливості до автопілоту.</div>
-        </section>
+    const isDayView = insightsRange === 'today';
+    const cards = [];
 
-        <section class="ins-card">
-            <div class="ins-card-title">2. Детектор сліпих зон</div>
-            ${blindSpotsHtml}
-            <div class="ins-guide">Автоматично ловить перекоси системи: канали й зони тіла, які випадають із поля зору, запізніле помічання імпульсів та сильні практики, що досі не запускалися.</div>
-        </section>
+    if (digestSectionHtml) cards.push(digestSectionHtml);
 
-        <section class="ins-card">
-            <div class="ins-card-title">3. Фактори, Зв’язки & Передвісники</div>
-            ${factorsHtml}
-            ${linksHtml}
-            ${precursorsHtml}
-            <div class="ins-guide">Відсіває випадковий шум і показує стабільні петлі: які фактори просаджують стан, які міжканальні пари тримаються разом (відсортовано за Lift) і які сигнали з’являються за 0.5–8 год до спаду.</div>
-        </section>
+    if (isDayView) {
+        const compactChannelsHtml = totalCoreClicks > 0
+            ? `<div class="ins-compact-channels">${coreChannels.map(ch => {
+                const pct = Math.round((chCounts[ch] / totalCoreClicks) * 100);
+                return `
+                    <div class="ins-cc-item">
+                        <div class="ins-cc-head"><span>${ch}</span><b>${pct}%</b></div>
+                        <div class="ins-cc-track"><div class="ins-cc-fill" style="width:${pct}%"></div></div>
+                    </div>`;
+            }).join('')}</div>`
+            : `<div class="ins-muted">Ще замало кліків у 5 каналах за сьогодні.</div>`;
 
-        <section class="ins-card">
-            <div class="ins-card-title">4. Лабораторія практик (ROI)</div>
-            ${pracHtml}
-            <div class="ins-guide">Порівнює реальний зсув шкал IN → OUT після кожної практики. Шукай інструменти з найстабільнішим плюсом AWRS або мінусом SUDS – це твій перевірений набір швидкої допомоги.</div>
-        </section>
+        const compactPauseHtml = pauseDenom > 0
+            ? `<div class="ins-compact-pause">Пауза <b>${pauseRatio}%</b> <span>(⊡ ${totalContain} · ↻ ${totalAuto}${totalImpulse > 0 ? ` · імпульси ${totalImpulse}` : ''})</span></div>`
+            : '';
 
-        <section class="ins-card">
-            <div class="ins-card-title">5. Атлас тіла${energySessionsCount ? ` (${energySessionsCount})` : ''}, Емоції & Частини</div>
-            ${atlasHtml}
-            ${lowerChipsHtml ? `<div class="ins-chips-wrap">${lowerChipsHtml}</div>` : ''}
-            <div class="ins-guide">Карта тілесних патернів із Energy Pad (смужка – частота, ⌖ – фокус уваги) та емоційний зріз із пригніченнями (×), активними частинами й незакритими потребами.</div>
-        </section>
-    `;
+        cards.push(`
+            <section class="ins-card">
+                <div class="ins-card-title">Баланс & Ритм AWRS</div>
+                ${compactChannelsHtml}
+                ${compactPauseHtml}
+                <div class="ins-subhead">Ритм AWRS за часом доби</div>
+                ${rhythmHtml}
+                <div class="ins-guide">Показує розподіл уваги між 5 каналами за сьогодні та динаміку AWRS по періодах доби.</div>
+            </section>
+        `);
+
+        if (energySessionsCount > 0) {
+            cards.push(`
+                <section class="ins-card">
+                    <div class="ins-card-title">Атлас тіла (${energySessionsCount})</div>
+                    ${atlasHtml}
+                    <div class="ins-guide">Карта тілесних патернів із Energy Pad за сьогодні (смужка – частота, ⌖ – фокус уваги).</div>
+                </section>
+            `);
+        }
+    } else {
+        cards.push(`
+            <section class="ins-card">
+                <div class="ins-card-title">1. Баланс центрів & М’яз паузи</div>
+                ${channelsHtml}
+                <div class="ins-divider"></div>
+                ${pauseHtml}
+                <div class="ins-subhead">Ритм AWRS за часом доби</div>
+                ${rhythmHtml}
+                <div class="ins-guide">Показує розподіл уваги між 5 каналами та частку втриманих пауз (⊡ проти ↻). Звертай увагу на години з найглибшим мінусом AWRS – це твої вікна вразливості до автопілоту.</div>
+            </section>
+        `);
+
+        cards.push(`
+            <section class="ins-card">
+                <div class="ins-card-title">2. Детектор сліпих зон</div>
+                ${blindSpotsHtml}
+                <div class="ins-guide">Автоматично ловить перекоси системи: канали й зони тіла, які випадають із поля зору, запізніле помічання імпульсів та сильні практики, що досі не запускалися.</div>
+            </section>
+        `);
+
+        cards.push(`
+            <section class="ins-card">
+                <div class="ins-card-title">3. Фактори, Зв’язки & Передвісники</div>
+                ${factorsHtml}
+                ${linksHtml}
+                ${precursorsHtml}
+                <div class="ins-guide">Відсіває випадковий шум і показує стабільні петлі: які фактори просаджують стан, які міжканальні пари тримаються разом (відсортовано за Lift) і які сигнали з’являються за 0.5–8 год до спаду.</div>
+            </section>
+        `);
+
+        cards.push(`
+            <section class="ins-card">
+                <div class="ins-card-title">4. Лабораторія практик (ROI)</div>
+                ${pracHtml}
+                <div class="ins-guide">Порівнює реальний зсув шкал IN → OUT після кожної практики. Шукай інструменти з найстабільнішим плюсом AWRS або мінусом SUDS – це твій перевірений набір швидкої допомоги.</div>
+            </section>
+        `);
+
+        cards.push(`
+            <section class="ins-card">
+                <div class="ins-card-title">5. Атлас тіла${energySessionsCount ? ` (${energySessionsCount})` : ''}, Емоції & Частини</div>
+                ${atlasHtml}
+                ${lowerChipsHtml ? `<div class="ins-chips-wrap">${lowerChipsHtml}</div>` : ''}
+                <div class="ins-guide">Карта тілесних патернів із Energy Pad (смужка – частота, ⌖ – фокус уваги) та емоційний зріз із пригніченнями (×), активними частинами й незакритими потребами.</div>
+            </section>
+        `);
+    }
+
+    body.innerHTML = cards.join('');
 }
 
 function toggleInsightsRange(event) {
@@ -906,6 +984,16 @@ function toggleInsightsRange(event) {
     insightsRange = order[nextIdx];
     if (typeof haptic === 'function') haptic();
     renderInsightsPanel();
+}
+
+function toggleInsightsGuides(event) {
+    if (event) event.stopPropagation();
+    showInsightsGuides = !showInsightsGuides;
+    const panel = document.getElementById('insights-panel');
+    const btn = document.getElementById('insights-guide-btn');
+    if (panel) panel.classList.toggle('show-guides', showInsightsGuides);
+    if (btn) btn.classList.toggle('active', showInsightsGuides);
+    if (typeof haptic === 'function') haptic();
 }
 
 function closeInsightsPanel(restoreFab = true) {
@@ -951,7 +1039,7 @@ function toggleInsightsPanel(event) {
         if (reportPanel && reportPanel.classList.contains('open')) reportPanel.classList.remove('open');
         if (fab) fab.classList.add('hidden');
 
-        insightsRange = (typeof statsMode !== 'undefined' && ['today', 'week', 'month', 'all'].includes(statsMode)) ? statsMode : 'today';
+        insightsRange = 'today';
         renderInsightsPanel();
 
         window.isInsightsOpen = true;
@@ -1003,6 +1091,17 @@ function initInsightsPanel() {
     const panel = document.getElementById('insights-panel');
     const backdrop = document.getElementById('insights-backdrop');
     if (!panel || panel.dataset.bound === 'true') return;
+    const actionsEl = panel.querySelector('.insights-head-actions');
+    if (actionsEl && !document.getElementById('insights-guide-btn')) {
+        const gBtn = document.createElement('button');
+        gBtn.type = 'button';
+        gBtn.id = 'insights-guide-btn';
+        gBtn.className = 'insights-range-btn';
+        gBtn.textContent = '?';
+        gBtn.title = 'Пояснення модулів';
+        gBtn.onclick = toggleInsightsGuides;
+        actionsEl.insertBefore(gBtn, actionsEl.firstChild);
+    }
     panel.dataset.bound = 'true';
 
     panel.addEventListener('click', (e) => e.stopPropagation());

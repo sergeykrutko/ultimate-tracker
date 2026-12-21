@@ -568,3 +568,88 @@ body.insights-scroll-lock {
 [data-theme="dark"] .ins-sup-tag {
     color: #e28b77;
 }
+
+
+
+.ins-q-svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.ins-q-svg svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+
+/* Приховування підказок за замовчуванням (вмикається кнопкою ?) */
+.insights-panel:not(.show-guides) .ins-guide {
+    display: none;
+}
+#insights-guide-btn {
+    min-width: 28px;
+    padding: 0 7px;
+}
+#insights-guide-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+}
+
+/* Компактний баланс 5 центрів у режимі 1D */
+.ins-compact-channels {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+.ins-cc-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.ins-cc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--text-desc);
+}
+.ins-cc-head span {
+    text-transform: capitalize;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ins-cc-head b {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: var(--text-main);
+}
+.ins-cc-track {
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+}
+.ins-cc-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--accent);
+}
+.ins-compact-pause {
+    margin-top: 9px;
+    font-size: 11px;
+    color: var(--text-main);
+}
+.ins-compact-pause span {
+    color: var(--text-desc);
+}
