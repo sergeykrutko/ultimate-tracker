@@ -898,3 +898,28 @@ body.climate-scroll-lock {
     stroke-width: 2.2;
     stroke-linecap: round;
 }
+
+
+
+
+
+/* Життєрадісний перехід: живий зелений -> весняний салатовий -> сонячне золото -> бурштин */
+.tone-eq     { --cl-c: #3A8759; --cl-soft: rgba(58, 135, 89, 0.14);  --cl-knob: #3A8759; }
+.tone-warm-1 { --cl-c: #67A832; --cl-soft: rgba(103, 168, 50, 0.15); --cl-knob: #67A832; }
+.tone-warm-2 { --cl-c: #E0A100; --cl-soft: rgba(224, 161, 0, 0.16);  --cl-knob: #E0A100; }
+.tone-warm-3 { --cl-c: #EB7E10; --cl-soft: rgba(235, 126, 16, 0.18); --cl-knob: #EB7E10; }
+
+[data-theme="dark"] .tone-eq     { --cl-c: #6BC287; --cl-soft: rgba(107, 194, 135, 0.16); --cl-knob: #E0F5E7; }
+[data-theme="dark"] .tone-warm-1 { --cl-c: #A8DC6B; --cl-soft: rgba(168, 220, 107, 0.17); --cl-knob: #ECF9DB; }
+[data-theme="dark"] .tone-warm-2 { --cl-c: #F5CC47; --cl-soft: rgba(245, 204, 71, 0.19);  --cl-knob: #FDF4CF; }
+[data-theme="dark"] .tone-warm-3 { --cl-c: #FF9E3B; --cl-soft: rgba(255, 158, 59, 0.22);  --cl-knob: #FFEBD4; }
+
+.cl-wave-main.shape-eq   { stroke: #3A8759; }
+.cl-wave-main.shape-warm { stroke: #E0A100; }
+[data-theme="dark"] .cl-wave-main.shape-eq   { stroke: #6BC287; }
+[data-theme="dark"] .cl-wave-main.shape-warm { stroke: #F5CC47; }
+
+.cl-poly-fill.shape-eq   { fill: rgba(58, 135, 89, 0.10); }
+.cl-poly-fill.shape-warm { fill: rgba(224, 161, 0, 0.11); }
+[data-theme="dark"] .cl-poly-fill.shape-eq   { fill: rgba(107, 194, 135, 0.11); }
+[data-theme="dark"] .cl-poly-fill.shape-warm { fill: rgba(245, 204, 71, 0.12); }

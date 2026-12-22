@@ -16,12 +16,12 @@ let climateBestNowExpanded = false;
 // Ручний порядок усіх шкал у пульті (нові з database.md автоматично додадуться в кінець)
 const CLIMATE_CUSTOM_ORDER = [
     'AWRS', 'MIBO', 'INTN',
-    'VALN', 'FLOW', 'CTRL',
+    'VALN', 'FLOW', 'CORE', 'CTRL',
     'VITL', 'ARSL', 'SUDS'
 ];
 
 // Компактний набір для прогулянки (режим Core)
-const CLIMATE_CORE_SCALES = ['AWRS', 'VALN', 'VITL', 'SUDS'];
+const CLIMATE_CORE_SCALES = ['AWRS', 'MIBO', 'VALN', 'FLOW', 'ARSL'];
 
 function getAllClimateScales(ignoreScope = false) {
     const all = [];
@@ -85,7 +85,7 @@ function getScaleSemanticTone(scale, itemNumber) {
 
     if (t === 'ARSL') {
         if (num >= 5) return 'heat-3';
-        if (num === 4) return 'heat-2';
+        if (num === 4) return 'warm-2';
         if (num === 3) return 'warm-1';
         if (num === 2) return 'eq';
         if (num === 1) return 'cool-1';
@@ -489,13 +489,13 @@ function renderWaveSVG(scales) {
 function getClimateToneHex(tone) {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const palette = isDark ? {
-        'eq': '#82A88B',
-        'warm-1': '#B5AD74', 'warm-2': '#D6BA62', 'warm-3': '#F0C64E',
+        'eq': '#6BC287',
+        'warm-1': '#A8DC6B', 'warm-2': '#F5CC47', 'warm-3': '#FF9E3B',
         'cool-1': '#7693A8', 'cool-2': '#5887B3', 'cool-3': '#3E7EC2',
         'heat-1': '#BD7E6E', 'heat-2': '#D96B52', 'heat-3': '#EB5340'
     } : {
-        'eq': '#486650',
-        'warm-1': '#8F8238', 'warm-2': '#B38A1E', 'warm-3': '#C98A00',
+        'eq': '#3A8759',
+        'warm-1': '#67A832', 'warm-2': '#E0A100', 'warm-3': '#EB7E10',
         'cool-1': '#56758C', 'cool-2': '#336796', 'cool-3': '#1C5694',
         'heat-1': '#A86254', 'heat-2': '#C44A31', 'heat-3': '#D63322'
     };
@@ -511,9 +511,10 @@ function renderCrystalSVG(scales) {
     const rMax = 104;
     const n = scales.length;
 
-    const getPoint = (i, idx, maxIdx) => {
+    const getPoint = (i, idx, maxIdx, invert = false) => {
         const angle = -Math.PI / 2 + (2 * Math.PI * i) / Math.max(1, n);
-        const ratio = maxIdx > 0 ? idx / maxIdx : 0.5;
+        const rawRatio = maxIdx > 0 ? idx / maxIdx : 0.5;
+        const ratio = invert ? (1 - rawRatio) : rawRatio;
         const r = rMin + ratio * (rMax - rMin);
         return {
             angle,
@@ -526,15 +527,16 @@ function renderCrystalSVG(scales) {
     const states = scales.map((sc, i) => {
         const st = getClimateScaleState(sc);
         const maxIdx = Math.max(1, sc.items.length - 1);
-        const originPt = getPoint(i, sc.originIdx, maxIdx);
-        const inPt = getPoint(i, st.inIdx, maxIdx);
-        const curPt = getPoint(i, st.outTouched ? st.outIdx : st.inIdx, maxIdx);
+        const inv = sc.title.toUpperCase() === 'SUDS';
+        const originPt = getPoint(i, sc.originIdx, maxIdx, inv);
+        const inPt = getPoint(i, st.inIdx, maxIdx, inv);
+        const curPt = getPoint(i, st.outTouched ? st.outIdx : st.inIdx, maxIdx, inv);
         const displayIdx = (sc.isDelta && climateDeltaLayer === 'IN') ? st.inIdx : (st.outTouched ? st.outIdx : st.inIdx);
         const displayPt = (sc.isDelta && climateDeltaLayer === 'IN') ? inPt : curPt;
         const ghostPt = (sc.isDelta && climateDeltaLayer === 'IN') ? curPt : inPt;
         const displayNum = sc.items[displayIdx] ? sc.items[displayIdx].number : 0;
         const tone = st.active ? getScaleSemanticTone(sc, displayNum) : 'idle';
-        const endPt = getPoint(i, maxIdx, maxIdx);
+        const endPt = getPoint(i, maxIdx, maxIdx, false);
         const lblR = rMax + 16;
         const lblX = cx + Math.cos(endPt.angle) * lblR;
         const lblY = cy + Math.sin(endPt.angle) * lblR;
@@ -1208,6 +1210,10 @@ function bindClimateCanvasOnce(canvasWrap) {
             ratio = (proj - meta.rMin) / (meta.rMax - meta.rMin);
         }
         ratio = Math.max(0, Math.min(1, ratio));
+        const isInverted = climateViewMode === 'crystal' && s.sc.title.toUpperCase() === 'SUDS';
+        const finalRatio = isInverted ? (1 - ratio) : ratio;
+        return Math.round(finalRatio * maxIdx);
+
         return Math.round(ratio * maxIdx);
     };
 
@@ -1392,7 +1398,7 @@ function initClimatePad() {
                         </button>
                     </div>
                     <div class="cl-seg" role="group" aria-label="Набір шкал">
-                        <button type="button" id="climate-scope-core" class="cl-seg-btn" onclick="setClimateScopeMode('core', event)" title="4 ключові шкали">Core</button>
+                        <button type="button" id="climate-scope-core" class="cl-seg-btn" onclick="setClimateScopeMode('core', event)" title="5 ключових шкал">Base</button>
                         <button type="button" id="climate-scope-all" class="cl-seg-btn" onclick="setClimateScopeMode('all', event)" title="Усі шкали">All</button>
                     </div>
                 </div>
