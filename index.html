@@ -4314,6 +4314,9 @@ if (category === 'Inbox') {
             const header = document.createElement('div');
             header.className = 'category-header';
             header.innerHTML = `
+                <div class="cat-nav-controls" title="${hasSubheaders ? 'Розгорнути все → згорнути підгрупи → закрити' : 'Розгорнути / згорнути'}">
+                    <div class="category-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5 L18.5 8.5 L12 16.5 Z"/></svg></div>
+                </div>
                 <div class="category-header-left">
                     <span>${category}</span>
                     ${analyticHtml}
@@ -4321,9 +4324,6 @@ if (category === 'Inbox') {
                 </div>
                 <div class="category-header-right">
                     ${smartBtnHtml}
-                    <div class="cat-nav-controls" title="${hasSubheaders ? 'Розгорнути все → згорнути підгрупи → закрити' : 'Розгорнути / згорнути'}">
-                        <div class="category-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5 L18.5 8.5 L12 16.5 Z"/></svg></div>
-                    </div>
                 </div>
             `;
 

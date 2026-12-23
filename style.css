@@ -5727,3 +5727,121 @@ body:has(#report-fab.hidden) .floating-search-btn {
     font-weight: 400;
     color: var(--text-desc);
 }
+
+
+
+
+/* =========================================================
+   ТОГГЛИ ЛІВОРУЧ + ЗБІЛЬШЕНІ QUICK-TAPS ПРАВОРУЧ
+   ========================================================= */
+
+.category-header {
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 5px 10px 5px 8px;
+}
+
+.category-header.has-quick-taps {
+    padding: 4px 8px 4px 8px;
+}
+
+.category-header-left {
+    min-width: 0;
+    gap: 6px;
+}
+
+.category-header-right {
+    margin-left: auto;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.cat-nav-controls {
+    width: 22px;
+    min-width: 22px;
+    height: 28px;
+    margin-left: -2px;
+    flex-shrink: 0;
+    justify-content: center;
+}
+
+/* Уніфікований напрямок стрілки: ▸ згорнуто → ▾ відкрито */
+.category-chevron {
+    transform: rotate(-90deg);
+}
+
+.category-block.expanded .category-chevron {
+    transform: rotate(0deg);
+    opacity: 0.55 !important;
+}
+
+/* Швидкі кнопки без правого роздільника – рівний край по • */
+.quick-tap-group {
+    gap: 3px;
+    margin-right: 0;
+    padding-right: 0;
+}
+
+.quick-tap-group::after {
+    display: none;
+}
+
+.quick-tap-btn {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 32px;
+    font-size: 17px;
+}
+
+.quick-tap-btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.quick-tap-btn[data-quick-sym="•"] {
+    font-size: 22px;
+}
+
+/* Пошук та My State: ховаємо лівий тоггл і тримаємо кнопки поруч із назвою */
+#app-container.search-compact-mode .cat-nav-controls,
+#app-container.my-state-mode .category-block.has-active-quick .cat-nav-controls {
+    display: none !important;
+}
+
+#app-container.my-state-mode .category-block.has-active-quick .category-header-right {
+    margin-left: 0 !important;
+}
+
+@media (max-width: 480px) {
+    .category-header {
+        padding: 5px 8px 5px 7px;
+    }
+    .category-header.has-quick-taps {
+        padding: 4px 7px 4px 7px;
+    }
+    .cat-nav-controls {
+        width: 20px;
+        min-width: 20px;
+        height: 28px;
+    }
+    .quick-tap-group {
+        gap: 2px;
+        margin-right: 0;
+        padding-right: 0;
+    }
+    .quick-tap-btn {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+    .quick-tap-btn svg {
+        width: 16.5px;
+        height: 16.5px;
+    }
+    /* У 7-кнопковому now кнопки зростають з 25px до комфортних 30px */
+    [id="cat-now" i] .quick-tap-btn:not(:last-child) {
+        flex: 0 0 30px;
+        width: 30px;
+    }
+}
