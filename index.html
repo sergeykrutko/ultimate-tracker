@@ -6792,7 +6792,7 @@ function openSearchDashboard(focusInput = true) {
     if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
     if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
 
-    // Закриваємо будь-які відкриті попапи ⋮, щоб вони не блокували тап у пошуку
+    // Закриваємо відкриті попапи ⋮, щоб вони не блокували тап у пошуку
     document.querySelectorAll('.option-info.open, .scale-info-block.open').forEach(el => {
         el.classList.remove('open');
         const icon = el.parentElement.querySelector('.unified-menu-btn') || el.parentElement.querySelector('.info-icon-btn');
@@ -6820,13 +6820,27 @@ function openSearchDashboard(focusInput = true) {
 
     document.getElementById('fab-search-btn')?.classList.add('active');
 
-    // Спершу перебудовуємо DOM і висоту сторінки, і лише потім скролимо та ставимо фокус
-    filterItems();
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (focusInput) {
+        window._openingSearch = true;
         searchEl.focus({ preventScroll: true });
+        window._openingSearch = false;
     }
+    filterItems();
     setTimeout(() => { isKeyboardOpening = false; }, 1200);
+}
+
+function toggleSearchFromFab(event) {
+    if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    const searchEl = document.getElementById('search-input');
+    if (!searchEl) return;
+    const isOpen = searchEl.dataset.focused === 'true' || searchEl.value.trim() !== '';
+    if (isOpen) closeSearchDashboard(true);
+    else openSearchDashboard(true);
+    if (typeof haptic === 'function') haptic();
 }
 
 function closeSearchDashboard(restoreScroll = true) {
@@ -7162,6 +7176,7 @@ let isKeyboardOpening = false;
 
 
 searchInput.addEventListener('focus', () => {
+    if (window._openingSearch) return;
     if (searchInput.dataset.focused !== 'true' || (!searchInput.value.trim() && !document.getElementById('quick-access-hub'))) {
         openSearchDashboard(false);
     }
