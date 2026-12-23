@@ -49,7 +49,7 @@
             <span class="brand-text">Tracker</span>
         </div>
         <div class="search-wrapper">
-            <input type="text" class="search-bar" id="search-input" placeholder="Search...">
+            <input type="text" class="search-bar" id="search-input" placeholder="Search..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
             <button id="clear-search-btn" class="search-clear-btn" onclick="clearSearch()">✕</button>
         </div>
         <div class="header-actions">
@@ -6446,7 +6446,7 @@ function filterItems() {
                 let count = 0;
                 let originalKey = Object.keys(trackerStats).find(k => k.toLowerCase().trim() === titleText);
                 if (originalKey) {
-                    count = getStatVal(trackerStats[originalKey]);
+                    count = trackerStats[originalKey].all || 0;
                 }
 
                 // Додаємо кнопку до кандидатів, ТІЛЬКИ якщо натискань >= minClicks
@@ -6785,10 +6785,21 @@ function openSearchDashboard(focusInput = true) {
     const searchEl = document.getElementById('search-input');
     if (!searchEl) return;
 
+    if (typeof closeClimatePad === 'function') closeClimatePad(true);
+    if (typeof closeInsightsPanel === 'function') closeInsightsPanel(true);
     if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
     if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
     if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
     if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+
+    // Закриваємо будь-які відкриті попапи ⋮, щоб вони не блокували тап у пошуку
+    document.querySelectorAll('.option-info.open, .scale-info-block.open').forEach(el => {
+        el.classList.remove('open');
+        const icon = el.parentElement.querySelector('.unified-menu-btn') || el.parentElement.querySelector('.info-icon-btn');
+        if (icon) { icon.style.opacity = ''; icon.style.color = ''; icon.style.transform = ''; }
+    });
+    window.activeUnifiedMenuId = null;
+
     const reportPanel = document.getElementById('report-panel');
     if (reportPanel && reportPanel.classList.contains('open')) {
         reportPanel.classList.remove('open');
@@ -6809,25 +6820,13 @@ function openSearchDashboard(focusInput = true) {
 
     document.getElementById('fab-search-btn')?.classList.add('active');
 
+    // Спершу перебудовуємо DOM і висоту сторінки, і лише потім скролимо та ставимо фокус
+    filterItems();
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (focusInput) {
         searchEl.focus({ preventScroll: true });
     }
-    filterItems();
     setTimeout(() => { isKeyboardOpening = false; }, 1200);
-}
-
-function toggleSearchFromFab(event) {
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    const searchEl = document.getElementById('search-input');
-    if (!searchEl) return;
-    const isOpen = searchEl.dataset.focused === 'true' || searchEl.value.trim() !== '';
-    if (typeof haptic === 'function') haptic();
-    if (isOpen) closeSearchDashboard(true);
-    else openSearchDashboard(true);
 }
 
 function closeSearchDashboard(restoreScroll = true) {
