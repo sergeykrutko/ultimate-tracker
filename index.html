@@ -3926,6 +3926,74 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
         globalRawTriggers = Array.from(globalRawTriggersSet);
 
+
+        // 3b. Вихідні тригери: thoughts -> emotions & needs; emotions -> needs
+        const suggestedByCat = { emotions: {}, needs: {} };
+        const suggestedParentsByCat = { emotions: new Set(), needs: new Set() };
+
+        try {
+            const targetCatalog = { emotions: new Map(), needs: new Map() };
+            parsedBlocks.forEach(b => {
+                if (b.type !== 'category' || !b.title) return;
+                const cLow = b.title.toLowerCase();
+                if (cLow !== 'emotions' && cLow !== 'needs') return;
+                b.items.forEach(it => {
+                    if (it.type === 'item' && it.name) {
+                        targetCatalog[cLow].set(it.name.toLowerCase().trim(), {
+                            exactName: it.name,
+                            parent: it.parent || null
+                        });
+                    }
+                });
+            });
+
+            Object.values(selectedItems).forEach(sel => {
+                if (!sel || !sel.category || !sel.name) return;
+                const srcCat = String(sel.category).toLowerCase();
+                if (srcCat !== 'thoughts' && srcCat !== 'emotions') return;
+
+                const srcBlock = parsedBlocks.find(b => b.type === 'category' && b.title && b.title.toLowerCase() === srcCat);
+                if (!srcBlock) return;
+                const srcItem = srcBlock.items.find(it => it.type === 'item' && it.name === sel.name);
+                if (!srcItem || !Array.isArray(srcItem.triggers) || srcItem.triggers.length === 0) return;
+
+                srcItem.triggers.forEach(rawTag => {
+                    const tag = String(rawTag || '').replace(/\*+$/, '').trim();
+                    const tagLow = tag.toLowerCase();
+                    if (!tagLow) return;
+
+                    let targetCat = null;
+                    if (srcCat === 'emotions') {
+                        if (targetCatalog.needs.has(tagLow)) targetCat = 'needs';
+                    } else {
+                        const inEmo = targetCatalog.emotions.has(tagLow);
+                        const inNeeds = targetCatalog.needs.has(tagLow);
+                        if (inEmo && inNeeds) {
+                            // Розділяємо колізії на кшталт Love/love, Belonging/belonging за регістром
+                            const isUpperStart = tag[0] === tag[0].toUpperCase() && tag[0] !== tag[0].toLowerCase();
+                            targetCat = isUpperStart ? 'emotions' : 'needs';
+                        } else if (inEmo) {
+                            targetCat = 'emotions';
+                        } else if (inNeeds) {
+                            targetCat = 'needs';
+                        }
+                    }
+
+                    if (!targetCat) return;
+                    const entry = targetCatalog[targetCat].get(tagLow);
+                    if (!entry) return;
+
+                    if (!suggestedByCat[targetCat][entry.exactName]) {
+                        suggestedByCat[targetCat][entry.exactName] = { sources: new Set(), parent: entry.parent };
+                    }
+                    suggestedByCat[targetCat][entry.exactName].sources.add(sel.name);
+                    if (entry.parent) suggestedParentsByCat[targetCat].add(entry.parent);
+                });
+            });
+        } catch (e) { console.error("Suggested Triggers Error", e); }
+
+
+
 parsedBlocks.forEach(blockData => {
             if (blockData.type !== 'category' && blockData.type !== 'scale-category' && blockData.type !== 'delta-category') return;
 
@@ -4295,6 +4363,16 @@ if (category === 'Inbox') {
     smartBtnHtml = allTempCount > 0 ? `<span class="inbox-count-pill">${allTempCount}</span>` : '';
 }
 
+
+const suggestedForCat = suggestedByCat[catLower] || {};
+const suggestedEntries = Object.entries(suggestedForCat)
+    .sort((a, b) => b[1].sources.size - a[1].sources.size);
+if ((catLower === 'emotions' || catLower === 'needs') && suggestedEntries.length > 0) {
+    smartBtnHtml = `<span class="smart-toggle active" style="pointer-events:none;">✦ (${suggestedEntries.length})</span>`;
+}
+
+
+
             // 🟢 МАГІЯ: Формуємо мікро-бар аналітики для цього заголовка
             let catScore = catTotals[category] || 0;
             let catPercent = grandTotalClicks > 0 ? Math.round((catScore / grandTotalClicks) * 100) : 0;
@@ -4481,6 +4559,33 @@ if (category === 'Inbox') {
             }
 
 
+
+
+            // ✨ ХМАРКА ПІДСВІЧЕНИХ ЕМОЦІЙ ТА ПОТРЕБ (від тригерів thoughts / emotions)
+            if ((catLower === 'emotions' || catLower === 'needs') && suggestedEntries.length > 0) {
+                const sugCloudWrap = document.createElement('div');
+                sugCloudWrap.className = 'rec-box rec-box-warm';
+                const boxTitle = catLower === 'emotions' ? '💡 Можливі емоції:' : '💡 Можливі потреби:';
+                sugCloudWrap.innerHTML = `<div class="rec-box-title">${boxTitle}</div>`;
+
+                const sTagsCloud = document.createElement('div');
+                sTagsCloud.className = 'rec-box-cloud';
+
+                suggestedEntries.forEach(([sName, info]) => {
+                    const hits = info.sources.size;
+                    const dotsHtml = hits > 1
+                        ? `<span style="opacity: 0.65; font-size: 11px; letter-spacing: 1px;">${'•'.repeat(Math.min(hits, 4))}</span>`
+                        : '';
+                    sTagsCloud.appendChild(buildRecChip(category, blockData, sName, 'warm', dotsHtml));
+                });
+
+                sugCloudWrap.appendChild(sTagsCloud);
+                currentGrid.appendChild(sugCloudWrap);
+            }
+
+
+
+
             containerWrap.appendChild(currentGrid);
             let subheaderWraps = [];
             let activeNestedChildrenWrap = null;
@@ -4532,6 +4637,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                     subWrap.id = `subwrap-${category.replace(/\s+/g, '-')}-${subIndex}`;
                     let subItems = [];
                     let activeSubCount = 0;
+                    let suggestedSubCount = 0;
                     let subHasInlineScales = false; // Перевірка на шкали всередині підгрупи
                     let historicalSubTotal = 0; // 🟢 МАГІЯ: Змінна для підрахунку всієї історії підгрупи
 
@@ -4552,6 +4658,7 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                             subItems.push(nextItem);
                             const subItemId = `${category}|${nextItem.name}`;
                             if (selectedItems[subItemId]) activeSubCount++;
+                            if (suggestedForCat[nextItem.name]) suggestedSubCount++;
                             // Рахуємо кліки для звичайних карток
                             if (trackerStats[nextItem.name]) {
                                 historicalSubTotal += getStatVal(trackerStats[nextItem.name]);
@@ -4576,7 +4683,8 @@ if (category === "Inbox") subWrap.dataset.forceOpen = "true";
                         <div style="display: flex; align-items: center; gap: 4px;">
                             <span>${item.title}</span>${historicalBadgeHtml}
                             ${activeSubCount > 0 ? `<span style="background: var(--accent); color: white; font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 6px; line-height: 1.2; margin-left: 4px;">${activeSubCount}</span>` : ''}
-                        </div>
+                       ${suggestedSubCount > 0 ? `<span class="smart-toggle active" style="border: none !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; margin-left: 4px; font-size: 10.5px; font-weight: 800; pointer-events: none;">✦${suggestedSubCount}</span>` : ''}
+                            </div>
                         <span class="subheader-chevron"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5 L18.5 8.5 L12 16.5 Z"/></svg></span>
                     `;
 
@@ -4754,6 +4862,20 @@ try {
                             tagsHtml = `<div class="practice-tags-wrap">${allTags.join('')}</div>`;
                         }
                     }
+
+
+                    // ✨ ЛОГІКА ДЛЯ EMOTIONS ТА NEEDS (від тригерів thoughts / emotions)
+                    const sugInfo = suggestedForCat[item.name];
+                    if ((catLower === 'emotions' || catLower === 'needs') && sugInfo) {
+                        smartClass = 'recommended';
+                        const srcTags = Array.from(sugInfo.sources)
+                            .map(src => `<span class="p-tag active-trigger">[${src}]</span>`);
+                        if (srcTags.length > 0) {
+                            tagsHtml = `<div class="practice-tags-wrap">${srcTags.join('')}</div>`;
+                        }
+                    }
+
+
                 } catch(e) { console.error("SmartClass Error", e); }
 
                 // 🟢 МАГІЯ: Якщо картка ВЖЕ обрана, ми жорстко забороняємо фільтрам її ховати!
@@ -4763,8 +4885,10 @@ try {
 
                 const isParentNode = blockData.items.some(i => i.type === 'item' && i.parent === item.name);
                 window.expandedParents = window.expandedParents || new Set();
+                window.collapsedParents = window.collapsedParents || new Set();
                 const isCloudPopup = (activeCloudPopupId === itemId);
-                const isExpanded = window.expandedParents.has(item.name); 
+                const hasSuggestedChild = isParentNode && suggestedParentsByCat[catLower] && suggestedParentsByCat[catLower].has(item.name);
+                const isExpanded = window.expandedParents.has(item.name) || (hasSuggestedChild && !window.collapsedParents.has(item.name));
                 
                 const btn = document.createElement('div');
                 btn.className = `option-btn ${isSelected ? 'active' : ''} ${item.desc ? 'has-desc' : ''} ${smartClass} ${isParentNode ? 'parent-card' : ''} ${isCloudPopup ? 'show-cloud-popup' : ''} ${isExpanded ? 'is-expanded' : ''} ${item.isCustom ? 'custom-added-card' : ''} ${isDimmedCard ? 'dimmed' : ''}`;
@@ -4781,7 +4905,9 @@ try {
                 const searchInput = document.getElementById('search-input');
                 const isSearching = searchInput && searchInput.value.trim().length > 0;
                 
-                if (item.parent && !window.expandedParents.has(item.parent) && !isSearching) {
+                const parentHasSuggested = !!(item.parent && suggestedParentsByCat[catLower] && suggestedParentsByCat[catLower].has(item.parent));
+                const isParentExpanded = !!(item.parent && (window.expandedParents.has(item.parent) || (parentHasSuggested && !window.collapsedParents.has(item.parent))));
+                if (item.parent && !isParentExpanded && !isSearching) {
                     btn.style.display = 'none';
                     btn.classList.add('collapsed-child');
                 }
@@ -4869,7 +4995,7 @@ if (trackerStats[item.name]) {
 
                     <div style="position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%) !important; display: flex; gap: 2px; z-index: 2; align-items: center;">
                         ${hasUnifiedMenu ? `<span class="unified-menu-btn" style="color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; cursor:pointer; padding: 4px 6px; transition: all 0.2s; line-height:1; user-select:none;">⋮</span>` : ''}
-                        ${isParentNode ? `<span class="parent-chevron-btn" style="color:var(--text-desc); font-size:12px; opacity:0.8; cursor:pointer; padding: 2px 4px; transition: transform 0.3s; transform: rotate(${window.expandedParents.has(item.name) ? '180deg' : '0deg'});">▼</span>` : ''}
+                        ${isParentNode ? `<span class="parent-chevron-btn" style="color:var(--text-desc); font-size:12px; opacity:0.8; cursor:pointer; padding: 2px 4px; transition: transform 0.3s; transform: rotate(${isExpanded ? '180deg' : '0deg'});">▼</span>` : ''}
                     </div>
 
                     ${item.desc ? `<div class="list-mode-desc">${renderInlineMarkdown(item.desc)}</div>` : ''}
@@ -4881,8 +5007,13 @@ if (trackerStats[item.name]) {
                 if (chevronBtn) {
                     chevronBtn.onclick = (e) => {
                         e.stopPropagation(); 
-                        if (window.expandedParents.has(item.name)) window.expandedParents.delete(item.name);
-                        else window.expandedParents.add(item.name);
+                        if (isExpanded) {
+                            window.expandedParents.delete(item.name);
+                            window.collapsedParents.add(item.name);
+                        } else {
+                            window.collapsedParents.delete(item.name);
+                            window.expandedParents.add(item.name);
+                        }
                         saveAndRender(); 
                     };
                 }
@@ -7058,6 +7189,7 @@ function clearSearch() {
         // 🟢 ФІКС: Примусово забуваємо розгорнуті дельта-шкали при очищенні
         window.expandedDeltas = new Set();
         window.collapsedDeltas = new Set();
+        window.collapsedParents = new Set();
         
 
         isTimeManuallySet = false;

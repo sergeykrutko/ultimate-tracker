@@ -71,7 +71,10 @@ function extractSessionData(entry) {
     const factors = [];
     const emotions = [];
     const parts = [];
+    const thoughts = [];
+    const needs = [];
     const unmetNeeds = [];
+    const needsQuick = { met: 0, unmet: 0 };
     const doingQuick = { impulse: 0, contain: 0, auto: 0, fact: 0 };
     const scales = {};
     const trackedLog = [];
@@ -135,6 +138,10 @@ trackedLog.push({
                     else if (sym === '•') doingQuick.fact += c;
                     else if (['+', '–', '→', '←', '~'].includes(sym)) doingQuick.impulse += c;
                 }
+                if (cat === 'needs') {
+                    if (sym === '✓') needsQuick.met += c;
+                    else if (sym === '✘' || sym === '×') needsQuick.unmet += c;
+                }
             });
             return;
         }
@@ -159,11 +166,22 @@ trackedLog.push({
         if (cat === 'emotions') {
             emotions.push({
                 name: cleanInsightsName(name),
-                suppressed: normMods.includes('×')
+                suppressed: normMods.includes('×'),
+                inward: normMods.includes('↙'),
+                outward: normMods.includes('↗'),
+                contained: normMods.includes('⊡'),
+                expressed: normMods.includes('≈')
             });
         }
+        if (cat === 'thoughts') thoughts.push(cleanInsightsName(name));
         if (cat === 'parts') parts.push(cleanInsightsName(name));
-        if (cat === 'needs' && normMods.includes('✘')) unmetNeeds.push(cleanInsightsName(name));
+        if (cat === 'needs') {
+            const cleanNeed = cleanInsightsName(name);
+            const isMet = normMods.includes('✓');
+            const isUnmet = normMods.includes('✘') || normMods.includes('×');
+            needs.push({ name: cleanNeed, met: isMet, unmet: isUnmet });
+            if (isUnmet) unmetNeeds.push(cleanNeed);
+        }
         if (cat === 'doing' || cat === 'do') {
             if (normMods.includes('⊡')) doingQuick.contain += 1;
             if (normMods.includes('✘')) doingQuick.auto += 1;
@@ -183,8 +201,8 @@ trackedLog.push({
     const isStress = (awrsIn !== null && awrsIn <= -1) || (sudsIn !== null && sudsIn >= 5) || doingQuick.auto > 0;
 
     return {
-        ts, hour, channels, itemNames, practices, factors, emotions,
-        parts, unmetNeeds, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog
+        ts, hour, channels, itemNames, practices, factors, emotions, thoughts,
+        parts, needs, unmetNeeds, needsQuick, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog
     };
 }
 
@@ -517,14 +535,32 @@ function renderInsightsPanel() {
         }
     }
 
+    const fauxMap = new Map();
+    const fauxAgg = {};
+    const fauxLensAgg = {};
+    let fauxSessionsTotal = 0;
+    let fauxTranslatedSessions = 0;
+
     const thoughtsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'thoughts');
     if (thoughtsBlock) {
         let inBuffers = false;
+        let inFaux = false;
+        let currentFauxLens = 'Інтерпретації';
         const bufferNames = new Set();
         thoughtsBlock.items.forEach(it => {
-            if (it.type === 'subheader') inBuffers = String(it.title).toLowerCase().includes('buffer');
-            else if (inBuffers && it.type === 'item') bufferNames.add(it.name.toLowerCase());
+            if (it.type === 'subheader') {
+                const tLow = String(it.title || '').toLowerCase();
+                inBuffers = tLow.includes('buffer');
+                inFaux = tLow.includes('faux');
+                currentFauxLens = 'Інтерпретації';
+            } else if (inFaux && it.type === 'mini-header' && it.title) {
+                currentFauxLens = String(it.title).replace(/\*/g, '').replace(/[«»]/g, '').trim() || 'Інтерпретації';
+            } else if (it.type === 'item' && it.name) {
+                if (inBuffers) bufferNames.add(it.name.toLowerCase());
+                if (inFaux) fauxMap.set(it.name.toLowerCase(), { name: cleanInsightsName(it.name), lens: currentFauxLens });
+            }
         });
+
         const hitBuffers = {};
         sessions.forEach(s => {
             s.itemNames.forEach(it => {
@@ -532,12 +568,39 @@ function renderInsightsPanel() {
                     hitBuffers[it.name] = (hitBuffers[it.name] || 0) + 1;
                 }
             });
+
+            let hasFauxInSession = false;
+            (s.thoughts || []).forEach(th => {
+                const fInfo = fauxMap.get(th.toLowerCase());
+                if (fInfo) {
+                    hasFauxInSession = true;
+                    fauxAgg[fInfo.name] = (fauxAgg[fInfo.name] || 0) + 1;
+                    fauxLensAgg[fInfo.lens] = (fauxLensAgg[fInfo.lens] || 0) + 1;
+                }
+            });
+            if (hasFauxInSession) {
+                fauxSessionsTotal += 1;
+                if ((s.emotions && s.emotions.length > 0) || (s.needs && s.needs.length > 0)) {
+                    fauxTranslatedSessions += 1;
+                }
+            }
         });
+
         const topBuf = Object.entries(hitBuffers).sort((a, b) => b[1] - a[1])[0];
         if (topBuf) {
             blindSpots.push({
                 tag: 'Фраза сну (Buffer)',
                 text: `Найчастіше свідомість заколисує буфер <b>${escapeInsightsHtml(topBuf[0])}</b> (${topBuf[1]}× в історії).`
+            });
+        }
+
+        const untranslatedFaux = fauxSessionsTotal - fauxTranslatedSessions;
+        if (fauxSessionsTotal >= 3 && untranslatedFaux / fauxSessionsTotal >= 0.6) {
+            const topLens = Object.entries(fauxLensAgg).sort((a, b) => b[1] - a[1])[0];
+            const lensHint = topLens ? ` (найчастіше – «${escapeInsightsHtml(topLens[0])}»)` : '';
+            blindSpots.push({
+                tag: 'Застрягання в інтерпретації',
+                text: `У ${untranslatedFaux} із ${fauxSessionsTotal} сесій із псевдопочуттями${lensHint} не зафіксовано реальних емоцій чи потреб – перевіряй підсвічені картки в <b>emotions</b> та <b>needs</b>.`
             });
         }
     }
@@ -828,61 +891,212 @@ function renderInsightsPanel() {
         }).join('')}</div>`
         : `<div class="ins-muted">Заповнюй <b>⚡︎ Energy Pad</b> – тут з’явиться 11-зонна теплова карта тіла й фокусів ⌖.</div>`;
 
-    // Емоційний профіль (з фіксацією пригнічених ×)
-    const emoAgg = {};
-    sessions.forEach(s => {
-        s.emotions.forEach(em => {
-            if (!em.name) return;
-            if (!emoAgg[em.name]) emoAgg[em.name] = { name: em.name, cnt: 0, sup: 0 };
-            emoAgg[em.name].cnt += 1;
-            if (em.suppressed) emoAgg[em.name].sup += 1;
-        });
-    });
-    const topEmotions = Object.values(emoAgg)
-        .sort((a, b) => b.cnt - a.cnt)
-        .slice(0, 5);
-
     const partsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'parts');
     const topParts = partsBlock
         ? partsBlock.items
             .filter(i => i.type === 'item' && getStatCount(i.name, insightsRange) > 0)
             .map(i => ({ name: cleanInsightsName(i.name), cnt: getStatCount(i.name, insightsRange) }))
             .sort((a, b) => b.cnt - a.cnt)
-            .slice(0, 4)
+            .slice(0, 5)
         : [];
 
-    const unmetMap = {};
-    sessions.forEach(s => s.unmetNeeds.forEach(n => { unmetMap[n] = (unmetMap[n] || 0) + 1; }));
-    const topUnmet = Object.entries(unmetMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
-
-    let lowerChipsHtml = '';
-    if (topEmotions.length > 0) {
-        lowerChipsHtml += `
+    const partsChipsHtml = topParts.length > 0
+        ? `
             <div class="ins-chip-group">
-                <div class="ins-chip-label">Емоції</div>
-                <div class="ins-chips-row">
-                    ${topEmotions.map(e => `<span class="ins-chip is-emo">${escapeInsightsHtml(e.name)} <b>${e.cnt}</b>${e.sup > 0 ? `<span class="ins-sup-tag" title="Пригнічено (×)">×${e.sup}</span>` : ''}</span>`).join('')}
-                </div>
-            </div>`;
-    }
-    if (topParts.length > 0) {
-        lowerChipsHtml += `
-            <div class="ins-chip-group">
-                <div class="ins-chip-label">Частини</div>
+                <div class="ins-chip-label">Активні частини (IFS)</div>
                 <div class="ins-chips-row">
                     ${topParts.map(p => `<span class="ins-chip">${escapeInsightsHtml(p.name)} <b>${p.cnt}</b></span>`).join('')}
                 </div>
-            </div>`;
+            </div>`
+        : '';
+
+    // ---------------------------------------------------------
+    // МОДУЛЬ 6: ЕМОЦІЇ, ПОТРЕБИ & ЛІНЗИ (ННС-КОНТУР)
+    // ---------------------------------------------------------
+    const emoAgg = {};
+    let emoOpenFlow = 0;  // ≈ + ⊡
+    let emoTightFlow = 0; // × + ↙
+    sessions.forEach(s => {
+        (s.emotions || []).forEach(em => {
+            if (!em.name) return;
+            if (!emoAgg[em.name]) emoAgg[em.name] = { name: em.name, cnt: 0, sup: 0, inw: 0, exp: 0, con: 0 };
+            const ea = emoAgg[em.name];
+            ea.cnt += 1;
+            if (em.suppressed) { ea.sup += 1; emoTightFlow += 1; }
+            if (em.inward) { ea.inw += 1; emoTightFlow += 1; }
+            if (em.expressed) { ea.exp += 1; emoOpenFlow += 1; }
+            if (em.contained) { ea.con += 1; emoOpenFlow += 1; }
+        });
+    });
+    const topEmotions = Object.values(emoAgg)
+        .sort((a, b) => b.cnt - a.cnt)
+        .slice(0, 6);
+
+    // Мапа 8 макрокатегорій потреб із database.md
+    const needGroupMap = new Map();
+    const needsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'needs');
+    if (needsBlock) {
+        let curGroup = 'Інше';
+        needsBlock.items.forEach(it => {
+            if (it.type === 'subheader' && it.title) {
+                curGroup = String(it.title).replace(/^[^\wа-яА-ЯіІїЇєЄґҐ]+/, '').split('&')[0].trim() || 'Інше';
+            } else if (it.type === 'item' && it.name) {
+                needGroupMap.set(cleanInsightsName(it.name).toLowerCase(), curGroup);
+            }
+        });
     }
-    if (topUnmet.length > 0) {
-        lowerChipsHtml += `
+
+    const unmetMap = {};
+    const metMap = {};
+    const neutralNeedMap = {};
+    const unmetGroupCounts = {};
+    const allGroupCounts = {};
+    let metTotal = 0;
+    let unmetTotal = 0;
+
+    sessions.forEach(s => {
+        if (s.needsQuick) {
+            metTotal += s.needsQuick.met || 0;
+            unmetTotal += s.needsQuick.unmet || 0;
+        }
+        (s.needs || []).forEach(n => {
+            const lowName = n.name.toLowerCase();
+            const grp = needGroupMap.get(lowName)
+                || (lowName.includes('/') && needGroupMap.get(lowName.split('/')[0].trim()))
+                || (lowName.includes('/') && needGroupMap.get(lowName.split('/')[1].trim()))
+                || 'Інше';
+            allGroupCounts[grp] = (allGroupCounts[grp] || 0) + 1;
+            if (n.unmet) {
+                unmetTotal += 1;
+                unmetMap[n.name] = (unmetMap[n.name] || 0) + 1;
+                unmetGroupCounts[grp] = (unmetGroupCounts[grp] || 0) + 1;
+            } else if (n.met) {
+                metTotal += 1;
+                metMap[n.name] = (metMap[n.name] || 0) + 1;
+            } else {
+                neutralNeedMap[n.name] = (neutralNeedMap[n.name] || 0) + 1;
+            }
+        });
+    });
+
+    const topUnmet = Object.entries(unmetMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topMet = Object.entries(metMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const topNeutralNeeds = Object.entries(neutralNeedMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+    const hasUnmetGroups = Object.keys(unmetGroupCounts).length > 0;
+    const activeNeedGroups = Object.entries(hasUnmetGroups ? unmetGroupCounts : allGroupCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+    const totalGroupHits = activeNeedGroups.reduce((sum, [, c]) => sum + c, 0);
+
+    const nvcBlocks = [];
+
+    // 1. Емоції та рух енергії
+    if (topEmotions.length > 0) {
+        const emoFlowTotal = emoOpenFlow + emoTightFlow;
+        const emoFlowHint = emoFlowTotal >= 2
+            ? ` · прожито ${Math.round((emoOpenFlow / emoFlowTotal) * 100)}% (≈/⊡ ${emoOpenFlow} vs ×/↙ ${emoTightFlow})`
+            : '';
+        nvcBlocks.push(`
             <div class="ins-chip-group">
-                <div class="ins-chip-label">Незакриті потреби</div>
+                <div class="ins-chip-label">Емоції${emoFlowHint}</div>
                 <div class="ins-chips-row">
-                    ${topUnmet.map(([n, c]) => `<span class="ins-chip is-unmet">✘ ${escapeInsightsHtml(n)} <b>${c}</b></span>`).join('')}
+                    ${topEmotions.map(e => {
+                        const marks = [];
+                        if (e.sup > 0) marks.push(`<span class="ins-sup-tag" title="Пригнічено (×)">×${e.sup}</span>`);
+                        if (e.inw > 0) marks.push(`<span class="ins-sup-tag" title="Всередину (↙)">↙${e.inw}</span>`);
+                        if (e.exp > 0) marks.push(`<span class="ins-sup-tag" title="Виражено (≈)" style="color: var(--accent); opacity: 0.9;">≈${e.exp}</span>`);
+                        return `<span class="ins-chip is-emo">${escapeInsightsHtml(e.name)} <b>${e.cnt}</b>${marks.join('')}</span>`;
+                    }).join('')}
                 </div>
-            </div>`;
+            </div>`);
     }
+
+    // 2. Баланс потреб та 8 макрокатегорій
+    const needsTotalSigned = metTotal + unmetTotal;
+    if (needsTotalSigned > 0 || activeNeedGroups.length > 0 || topNeutralNeeds.length > 0) {
+        let needsSection = '';
+        if (needsTotalSigned > 0) {
+            const metPct = Math.round((metTotal / needsTotalSigned) * 100);
+            needsSection += `
+                <div class="ins-kpi-row" style="margin: 10px 0;">
+                    <div class="ins-kpi"><span class="ins-kpi-num">${metTotal}</span><span class="ins-kpi-lbl">✓ закрито</span></div>
+                    <div class="ins-kpi"><span class="ins-kpi-num">${unmetTotal}</span><span class="ins-kpi-lbl">✘ дефіцит</span></div>
+                    <div class="ins-kpi"><span class="ins-kpi-num">${metPct}%</span><span class="ins-kpi-lbl">баланс ✓</span></div>
+                </div>`;
+        }
+        if (activeNeedGroups.length > 0 && totalGroupHits > 0) {
+            needsSection += `<div class="ins-subhead" style="margin-top:2px;">${hasUnmetGroups ? 'Зони дефіциту потреб (✘)' : 'Фокус потреб по групах'}</div>`;
+            needsSection += activeNeedGroups.map(([grp, cnt]) => {
+                const pct = Math.round((cnt / totalGroupHits) * 100);
+                return `
+                    <div class="ins-bar-row">
+                        <span class="ins-bar-lbl">${escapeInsightsHtml(grp)}</span>
+                        <div class="ins-bar-track"><div class="ins-bar-fill" style="width:${pct}%"></div></div>
+                        <span class="ins-bar-val">${cnt}×</span>
+                    </div>`;
+            }).join('');
+        }
+        if (topUnmet.length > 0) {
+            needsSection += `
+                <div class="ins-chip-group" style="margin-top:8px;">
+                    <div class="ins-chip-label">Незакриті потреби (✘)</div>
+                    <div class="ins-chips-row">
+                        ${topUnmet.map(([n, c]) => `<span class="ins-chip is-unmet">✘ ${escapeInsightsHtml(n)} <b>${c}</b></span>`).join('')}
+                    </div>
+                </div>`;
+        }
+        if (topMet.length > 0) {
+            needsSection += `
+                <div class="ins-chip-group" style="margin-top:8px;">
+                    <div class="ins-chip-label">Ресурсні потреби (✓)</div>
+                    <div class="ins-chips-row">
+                        ${topMet.map(([n, c]) => `<span class="ins-chip">✓ ${escapeInsightsHtml(n)} <b>${c}</b></span>`).join('')}
+                    </div>
+                </div>`;
+        }
+        if (topUnmet.length === 0 && topMet.length === 0 && topNeutralNeeds.length > 0) {
+            needsSection += `
+                <div class="ins-chip-group" style="margin-top:8px;">
+                    <div class="ins-chip-label">Помічені потреби</div>
+                    <div class="ins-chips-row">
+                        ${topNeutralNeeds.map(([n, c]) => `<span class="ins-chip">${escapeInsightsHtml(n)} <b>${c}</b></span>`).join('')}
+                    </div>
+                </div>`;
+        }
+        nvcBlocks.push(needsSection);
+    }
+
+    // 3. Псевдопочуття (авто-блок, ховається при 0)
+    if (fauxSessionsTotal > 0) {
+        const topLenses = Object.entries(fauxLensAgg).sort((a, b) => b[1] - a[1]).slice(0, 2);
+        const topFauxWords = Object.entries(fauxAgg).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const transPct = Math.round((fauxTranslatedSessions / fauxSessionsTotal) * 100);
+        const transCls = transPct >= 60 ? 'is-pos' : (fauxSessionsTotal >= 3 && transPct <= 40 ? 'is-neg' : '');
+
+        const lensesRows = topLenses.map(([lens, cnt]) => `
+            <div class="ins-pair-row">
+                <span class="ins-pair-names">«${escapeInsightsHtml(lens)}»</span>
+                <span class="ins-pair-val">${cnt}×</span>
+            </div>`).join('');
+
+        const fauxChips = topFauxWords
+            .map(([w, c]) => `<span class="ins-chip">${escapeInsightsHtml(w)} <b>${c}</b></span>`)
+            .join('');
+
+        nvcBlocks.push(`
+            <div class="ins-divider"></div>
+            <div class="ins-pair-row" style="margin-bottom:4px;">
+                <span class="ins-subhead" style="margin:0;">Псевдопочуття · лінзи</span>
+                <span class="ins-delta-pill ${transCls}" title="Сесії з псевдопочуттям, де поруч зафіксовано реальну емоцію або потребу">ННС ${fauxTranslatedSessions}/${fauxSessionsTotal}</span>
+            </div>
+            ${lensesRows}
+            <div class="ins-chips-row" style="margin-top:6px;">${fauxChips}</div>`);
+    }
+
+    const nvcHtml = nvcBlocks.length > 0
+        ? nvcBlocks.join('')
+        : `<div class="ins-muted">Позначай емоції (↗ ↙ ⊡ × ≈) та потреби (✓ / ✘) – тут з’явиться твій ННС-профіль і домінуючі лінзи.</div>`;
 
     const isDayView = insightsRange === 'today';
     const cards = [];
@@ -966,10 +1180,18 @@ function renderInsightsPanel() {
 
         cards.push(`
             <section class="ins-card">
-                <div class="ins-card-title">5. Атлас тіла${energySessionsCount ? ` (${energySessionsCount})` : ''}, Емоції & Частини</div>
+                <div class="ins-card-title">5. Атлас тіла${energySessionsCount ? ` (${energySessionsCount})` : ''} & Частини</div>
                 ${atlasHtml}
-                ${lowerChipsHtml ? `<div class="ins-chips-wrap">${lowerChipsHtml}</div>` : ''}
-                <div class="ins-guide">Карта тілесних патернів із Energy Pad (смужка – частота, ⌖ – фокус уваги) та емоційний зріз із пригніченнями (×), активними частинами й незакритими потребами.</div>
+                ${partsChipsHtml ? `<div class="ins-chips-wrap">${partsChipsHtml}</div>` : ''}
+                <div class="ins-guide">Карта тілесних патернів із Energy Pad (смужка – частота, ⌖ – фокус уваги) та найчастіші субособистості (IFS).</div>
+            </section>
+        `);
+
+        cards.push(`
+            <section class="ins-card">
+                <div class="ins-card-title">6. Емоції, Потреби & Лінзи</div>
+                ${nvcHtml}
+                <div class="ins-guide">ННС-контур за період: рух емоційної енергії (≈/⊡ проти ×/↙), баланс закритих і незакритих потреб по 8 макрогрупах та автоматичний зріз псевдопочуттів із індикатором перекладу в живий стан.</div>
             </section>
         `);
     }
