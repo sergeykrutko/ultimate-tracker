@@ -77,21 +77,20 @@
                     <line x1="8.5" y1="12" x2="15.5" y2="12"/>
                 </svg>
             </button>
+            <button type="button" class="icon-btn my-state-btn" id="my-state-toggle" onclick="toggleMyState(event)" title="My State (Відмічене)" aria-label="My State" aria-pressed="false">
+                <span class="my-state-icon">◎</span>
+                <span class="my-state-count" id="my-state-count"></span>
+            </button>
             <button type="button" class="icon-btn new-session-btn" onclick="clearData()" title="Новий запис (New)" aria-label="Новий запис">
                 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M11.5 5H6.5a2 2 0 0 0-2 2v10.5a2 2 0 0 0 2 2H17a2 2 0 0 0 2-2v-5"/>
                     <path d="M18.2 3.8a1.9 1.9 0 0 1 2.7 2.7L12.5 15l-3.2.8.8-3.2 8.1-8.8Z"/>
                 </svg>
             </button>
+            
             <div class="header-more-wrap" id="header-more-wrap">
                 <button type="button" class="icon-btn" id="header-more-btn" onclick="toggleHeaderMoreMenu(event)" title="Меню" aria-label="Меню" aria-expanded="false">⋯</button>
                 <div class="header-more-menu" id="header-more-menu" onclick="event.stopPropagation()">
-                    <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
-                        <button type="button" class="icon-btn my-state-btn" id="my-state-toggle" onclick="toggleMyState(event)" title="My State (Відмічене)" aria-label="My State" aria-pressed="false">
-                            <span class="my-state-icon">◎</span>
-                            <span class="my-state-count" id="my-state-count"></span>
-                        </button>
-                    </div>
                     <div class="header-menu-row" onclick="if (!event.target.closest('button')) this.querySelector('button').click()">
                         <button class="stats-mode-btn" id="stats-mode-btn" onclick="toggleStatsMode(event)" title="Статистика">OFF</button>
                     </div>
@@ -3436,7 +3435,7 @@ function buildSyncLinksHtml(statKey) {
 
 
 
-function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
+function buildRecChip(category, blockData, itemName, variant, extraHtml = '', menuPrefix = 'rec_') {
         const itemId = `${category}|${itemName}`;
         const isSelected = !!selectedItems[itemId];
         const itemData = (blockData && Array.isArray(blockData.items))
@@ -3446,9 +3445,23 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
         const chip = document.createElement('div');
         chip.className = `rec-chip variant-${variant} ${isSelected ? 'active' : ''}`;
 
+        let activeMetaHtml = '';
+        if (isSelected) {
+            const metaParts = [];
+            if (selectedItems[itemId].mods && selectedItems[itemId].mods.length > 0) {
+                metaParts.push(selectedItems[itemId].mods.join(' '));
+            }
+            if (selectedItems[itemId].scale) metaParts.push(selectedItems[itemId].scale);
+            if (selectedItems[itemId].note && selectedItems[itemId].note.trim() !== '') metaParts.push('✎');
+            if (metaParts.length > 0) {
+                const safeMeta = metaParts.join(' · ').replace(/"/g, '&quot;');
+                activeMetaHtml = `<span class="active-meta-badge" data-meta="${safeMeta}"></span>`;
+            }
+        }
+
         const labelSpan = document.createElement('span');
         labelSpan.className = 'rec-chip-label';
-        labelSpan.innerHTML = `${renderInlineMarkdown(String(itemName))}${extraHtml}`;
+        labelSpan.innerHTML = `${renderInlineMarkdown(String(itemName))}${extraHtml}${activeMetaHtml}`;
 
         const menuIcon = document.createElement('span');
         menuIcon.className = 'unified-menu-btn';
@@ -3549,7 +3562,7 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
         popupDiv.appendChild(unifiedNoteWrap);
         chip.appendChild(popupDiv);
 
-        const menuId = `rec_${itemId}`;
+        const menuId = `${menuPrefix}${itemId}`;
 
         function positionPopup() {
             popupDiv.style.setProperty('left', '0', 'important');
@@ -3928,8 +3941,8 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
 
 
         // 3b. Вихідні тригери: thoughts -> emotions & needs; emotions -> needs
-        const suggestedByCat = { emotions: {}, needs: {} };
-        const suggestedParentsByCat = { emotions: new Set(), needs: new Set() };
+        const suggestedByCat = { emotions: {}, needs: {}, doing: {} };
+        const suggestedParentsByCat = { emotions: new Set(), needs: new Set(), doing: new Set() };
 
         try {
             const targetCatalog = { emotions: new Map(), needs: new Map() };
@@ -3990,7 +4003,49 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '') {
                     if (entry.parent) suggestedParentsByCat[targetCat].add(entry.parent);
                 });
             });
+
+            // Вхідні тригери для doing (Adaptive Moves: clean-stop, face-it, leave-imperfect тощо)
+            const doingBlock = parsedBlocks.find(b => b.type === 'category' && b.title && b.title.toLowerCase() === 'doing');
+            if (doingBlock && Array.isArray(doingBlock.items)) {
+                doingBlock.items.forEach(it => {
+                    if (it.type !== 'item' || !Array.isArray(it.triggers) || it.triggers.length === 0) return;
+                    it.triggers.forEach(rawTag => {
+                        const tag = String(rawTag || '').replace(/\*+$/, '').trim();
+                        const tagLow = tag.toLowerCase();
+                        if (!tagLow || !globalRawTriggersSet.has(tagLow)) return;
+                        if (!suggestedByCat.doing[it.name]) {
+                            suggestedByCat.doing[it.name] = { sources: new Set(), parent: it.parent || null };
+                        }
+                        suggestedByCat.doing[it.name].sources.add(tag);
+                        if (it.parent) suggestedParentsByCat.doing.add(it.parent);
+                    });
+                });
+            }
+
+
         } catch (e) { console.error("Suggested Triggers Error", e); }
+
+
+        // Зберігаємо живі підказки для режиму My State
+        window._liveSuggestions = {
+            emotions: Object.entries(suggestedByCat.emotions || {})
+                .sort((a, b) => b[1].sources.size - a[1].sources.size)
+                .map(([name, info]) => ({ name, hits: info.sources.size })),
+            needs: Object.entries(suggestedByCat.needs || {})
+                .sort((a, b) => b[1].sources.size - a[1].sources.size)
+                .map(([name, info]) => ({ name, hits: info.sources.size })),
+                doing: Object.entries(suggestedByCat.doing || {})
+                .sort((a, b) => b[1].sources.size - a[1].sources.size)
+                .map(([name, info]) => ({ name, hits: info.sources.size })),
+            parts: (() => {
+                let top = highlyActiveParts.slice(0, 4);
+                const topExile = highlyActiveParts.find(p => String(p.sub || '').toLowerCase().includes('exile'));
+                if (topExile && !top.includes(topExile)) {
+                    top = [...highlyActiveParts.slice(0, 3), topExile];
+                }
+                return top;
+            })()
+        };
 
 
 
@@ -4367,7 +4422,7 @@ if (category === 'Inbox') {
 const suggestedForCat = suggestedByCat[catLower] || {};
 const suggestedEntries = Object.entries(suggestedForCat)
     .sort((a, b) => b[1].sources.size - a[1].sources.size);
-if ((catLower === 'emotions' || catLower === 'needs') && suggestedEntries.length > 0) {
+if ((catLower === 'emotions' || catLower === 'needs' || catLower === 'doing') && suggestedEntries.length > 0) {
     smartBtnHtml = `<span class="smart-toggle active" style="pointer-events:none;">✦ (${suggestedEntries.length})</span>`;
 }
 
@@ -4562,11 +4617,12 @@ if ((catLower === 'emotions' || catLower === 'needs') && suggestedEntries.length
 
 
             // ✨ ХМАРКА ПІДСВІЧЕНИХ ЕМОЦІЙ ТА ПОТРЕБ (від тригерів thoughts / emotions)
-            if ((catLower === 'emotions' || catLower === 'needs') && suggestedEntries.length > 0) {
+            if ((catLower === 'emotions' || catLower === 'needs' || catLower === 'doing') && suggestedEntries.length > 0) {
                 const sugCloudWrap = document.createElement('div');
                 sugCloudWrap.className = 'rec-box rec-box-warm';
-                const boxTitle = catLower === 'emotions' ? '💡 Можливі емоції:' : '💡 Можливі потреби:';
-                sugCloudWrap.innerHTML = `<div class="rec-box-title">${boxTitle}</div>`;
+                const boxTitle = catLower === 'emotions'
+                    ? '💡 Можливі емоції:'
+                    : (catLower === 'needs' ? '💡 Можливі потреби:' : '💡 Адаптивний крок:');
 
                 const sTagsCloud = document.createElement('div');
                 sTagsCloud.className = 'rec-box-cloud';
@@ -4866,7 +4922,7 @@ try {
 
                     // ✨ ЛОГІКА ДЛЯ EMOTIONS ТА NEEDS (від тригерів thoughts / emotions)
                     const sugInfo = suggestedForCat[item.name];
-                    if ((catLower === 'emotions' || catLower === 'needs') && sugInfo) {
+                    if ((catLower === 'emotions' || catLower === 'needs' || catLower === 'doing') && sugInfo) {
                         smartClass = 'recommended';
                         const srcTags = Array.from(sugInfo.sources)
                             .map(src => `<span class="p-tag active-trigger">[${src}]</span>`);
@@ -5533,7 +5589,9 @@ if (statParts.length > 0) {
             const nowBlock = parsedBlocks.find(b => b.title && b.title.toLowerCase() === 'now');
             const nowCatName = nowBlock ? nowBlock.title : 'now';
 
-            const hasDynamicState = (activeScaleVals.length > 0 || globalRawTriggers.length > 0);
+            const hasScaleState = activeScaleVals.length > 0;
+            const hasMatchedRecs = (topNowItems && topNowItems.length > 0) || (topPractices && topPractices.length > 0);
+            const hasDynamicState = hasScaleState || hasMatchedRecs;
 
             let hubNowList = [];
             let hubPracticeList = [];
@@ -6507,7 +6565,7 @@ function filterItems() {
     const appContainer = document.getElementById('app-container');
     if (isSearching) appContainer.classList.add('search-compact-mode');
     else appContainer.classList.remove('search-compact-mode');
-    appContainer.classList.toggle('my-state-mode', typeof isMyStateMode !== 'undefined' && isMyStateMode && !isTextSearching);
+    appContainer.classList.toggle('my-state-mode', typeof isMyStateMode !== 'undefined' && isMyStateMode && !isTextSearching && !isSearchBlankFocus);
 
     document.getElementById('clear-search-btn').style.display = (hasAnyText || isSearchBlankFocus) ? 'block' : 'none';
 
@@ -6533,6 +6591,7 @@ function filterItems() {
     document.getElementById('my-state-banner')?.remove();
     document.getElementById('my-state-energy-card')?.remove();
     document.getElementById('my-state-empty')?.remove();
+    document.getElementById('my-state-suggestions')?.remove();
 
     let emptyStateElBottom = document.getElementById('search-empty-state-bottom');
     if (emptyStateElBottom) emptyStateElBottom.style.display = 'none';
@@ -6664,12 +6723,10 @@ function filterItems() {
             let matchText = block.dataset.searchText && block.dataset.searchText.toLowerCase().includes(query);
 
             let shouldShow = false;
-            if (typeof isMyStateMode !== 'undefined' && isMyStateMode && isTextSearching) {
-                shouldShow = isActive && matchText;
+            if (isTextSearching) {
+                shouldShow = matchText;
             } else if (typeof isMyStateMode !== 'undefined' && isMyStateMode) {
                 shouldShow = isActive;
-            } else if (isTextSearching) {
-                shouldShow = matchText;
             } else {
                 shouldShow = true;
             }
@@ -6714,13 +6771,18 @@ function filterItems() {
                 }
             }
 
+            const nestedGroup = item.classList.contains('nested-child-card') ? item.closest('.nested-group') : null;
+            const isChildOfExpandedMatchedParent = !!(
+                nestedGroup &&
+                nestedGroup.classList.contains('is-expanded') &&
+                nestedGroup.querySelector('.parent-card')?.style.display !== 'none'
+            );
+
             let shouldShow = false;
-            if (typeof isMyStateMode !== 'undefined' && isMyStateMode && isTextSearching) {
-                shouldShow = isActive && matchText;
+            if (isTextSearching) {
+                shouldShow = matchText || isChildOfExpandedMatchedParent;
             } else if (typeof isMyStateMode !== 'undefined' && isMyStateMode) {
                 shouldShow = isActive;
-            } else if (isTextSearching) {
-                shouldShow = matchText;
             } else {
                 shouldShow = !isSmartHidden;
             }
@@ -6752,12 +6814,10 @@ function filterItems() {
             }
 
             let shouldShow = false;
-            if (typeof isMyStateMode !== 'undefined' && isMyStateMode && isTextSearching) {
-                shouldShow = isActive && matchText;
+            if (isTextSearching) {
+                shouldShow = matchText;
             } else if (typeof isMyStateMode !== 'undefined' && isMyStateMode) {
                 shouldShow = isActive;
-            } else if (isTextSearching) {
-                shouldShow = matchText;
             } else {
                 shouldShow = true;
             }
@@ -6794,6 +6854,11 @@ function filterItems() {
         // 5. КОМЕНТАРІ ТА МІНІ-ЗАГОЛОВКИ
         block.querySelectorAll('.category-comment, .mini-header').forEach(c => { 
             c.style.display = isSearching ? 'none' : 'block'; 
+        });
+
+        const isPureMyState = typeof isMyStateMode !== 'undefined' && isMyStateMode && !isTextSearching && !isSearchBlankFocus;
+        block.querySelectorAll('.rec-box').forEach(rb => {
+            rb.style.display = isPureMyState ? 'none' : '';
         });
 
         // 6. СТАТУС ВІДОБРАЖЕННЯ КАТЕГОРІЇ
@@ -6844,7 +6909,7 @@ function filterItems() {
 
 
     // 8. ОФОРМЛЕННЯ РЕЖИМУ "MY STATE" (Банер + Energy-карта + Порожній стан)
-    if (typeof isMyStateMode !== 'undefined' && isMyStateMode && !isSearchBlankFocus) {
+    if (typeof isMyStateMode !== 'undefined' && isMyStateMode && !isSearchBlankFocus && !isTextSearching) {
         const activeGlobalScales = document.querySelectorAll('#app-container .global-scale-widget.active:not(.inline-scale-widget)').length;
         const hasEnergy = typeof hasEnergyGlyphs === 'function' && hasEnergyGlyphs();
         const totalInView = totalVisibleItems + activeGlobalScales + (hasEnergy ? 1 : 0);
@@ -6855,7 +6920,10 @@ function filterItems() {
         banner.onclick = (e) => e.stopPropagation();
         banner.innerHTML = `
             <span class="my-state-banner-title">◉ My State <span class="my-state-banner-num">${totalInView}</span></span>
-            <button type="button" class="my-state-exit-btn" onclick="toggleMyState(event)">✕ Усі категорії</button>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="my-state-exit-btn" onclick="event.stopPropagation(); openSearchDashboard(true)" title="Додати картку через пошук">+ Додати</button>
+                <button type="button" class="my-state-exit-btn" onclick="toggleMyState(event)">✕ Усі категорії</button>
+            </div>
         `;
         appContainer.prepend(banner);
 
@@ -6893,6 +6961,62 @@ function filterItems() {
             `;
             appContainer.appendChild(emptyBox);
         }
+
+
+        const liveSug = window._liveSuggestions;
+        if (liveSug && (liveSug.emotions.length > 0 || liveSug.needs.length > 0 || (liveSug.doing && liveSug.doing.length > 0) || liveSug.parts.length > 0)) {
+            const sugContainer = document.createElement('div');
+            sugContainer.id = 'my-state-suggestions';
+            sugContainer.style.cssText = 'display: flex; flex-direction: column; gap: 8px; margin-top: 12px; width: 100%;';
+            sugContainer.onclick = (e) => e.stopPropagation();
+
+            const appendSugBox = (catKey, title, items, variant, formatExtra) => {
+                if (!items || items.length === 0) return;
+                const bData = parsedBlocks.find(b => b.type === 'category' && b.title && b.title.toLowerCase() === catKey);
+                if (!bData) return;
+
+                const remaining = items.filter(entry => !selectedItems[`${bData.title}|${entry.name}`]);
+                if (remaining.length === 0) return;
+
+                const box = document.createElement('div');
+                box.className = `rec-box rec-box-${variant}`;
+                box.style.cssText = 'display: flex !important; flex-direction: column; margin: 0;';
+                box.innerHTML = `<div class="rec-box-title">${title}</div>`;
+
+                const cloud = document.createElement('div');
+                cloud.className = 'rec-box-cloud';
+
+                remaining.forEach(entry => {
+                    const extra = formatExtra ? formatExtra(entry) : '';
+                    cloud.appendChild(buildRecChip(bData.title, bData, entry.name, variant, extra, 'ms_rec_'));
+                });
+
+                box.appendChild(cloud);
+                sugContainer.appendChild(box);
+            };
+
+            appendSugBox('emotions', '💡 Можливі емоції:', liveSug.emotions, 'warm', (e) =>
+                e.hits > 1 ? `<span style="opacity: 0.65; font-size: 11px; letter-spacing: 1px;">${'•'.repeat(Math.min(e.hits, 4))}</span>` : ''
+            );
+
+            appendSugBox('needs', '💡 Можливі потреби:', liveSug.needs, 'warm', (e) =>
+                e.hits > 1 ? `<span style="opacity: 0.65; font-size: 11px; letter-spacing: 1px;">${'•'.repeat(Math.min(e.hits, 4))}</span>` : ''
+            );
+
+            appendSugBox('doing', '💡 Адаптивний крок:', liveSug.doing, 'warm', (d) =>
+                d.hits > 1 ? `<span style="opacity: 0.65; font-size: 11px; letter-spacing: 1px;">${'•'.repeat(Math.min(d.hits, 4))}</span>` : ''
+            );
+
+            appendSugBox('parts', '💡 Можливо, зараз активні:', liveSug.parts, 'parts', (p) =>
+                `<span style="opacity: 0.65; font-size: 11px; letter-spacing: 1px;">${'•'.repeat(Math.ceil(p.score / 30))}</span>`
+            );
+
+            if (sugContainer.children.length > 0) {
+                appContainer.appendChild(sugContainer);
+            }
+        }
+
+
     }
 }
 
