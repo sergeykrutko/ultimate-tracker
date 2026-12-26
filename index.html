@@ -5632,19 +5632,22 @@ if (statParts.length > 0) {
                 reportFab.insertBefore(assistBtn, reportFab.firstChild);
             }
 
-            if (assistBtn) {
-                if (totalRecs > 0 && !isSearchingTxt) {
-                    assistBtn.style.display = 'inline-flex';
+                        if (assistBtn) {
+                const isSearchOpen = isSearchingTxt || (searchInputEl && searchInputEl.dataset.focused === 'true');
+                assistBtn.dataset.hasRecs = totalRecs > 0 ? 'true' : 'false';
+                if (totalRecs > 0) {
                     assistBtn.classList.toggle('has-matches', hasDynamicState);
                     assistBtn.classList.toggle('is-open', !!window.isBestNowSheetOpen);
                     assistBtn.innerHTML = hasDynamicState
-    ? `<span class="fab-assist-star">✦</span><span class="fab-assist-count">${totalRecs}</span>`
-    : `<span class="fab-assist-star">✦</span>`;
+                        ? `<span class="fab-assist-star">✦</span><span class="fab-assist-count">${totalRecs}</span>`
+                        : `<span class="fab-assist-star">✦</span>`;
+                    assistBtn.style.display = isSearchOpen ? 'none' : 'inline-flex';
                 } else {
                     assistBtn.style.display = 'none';
                     if (window.isBestNowSheetOpen) closeBestNowSheet(true);
                 }
             }
+
 
             // 2. Спільний білдер карток (використовується і в верхній смужці, і в bottom sheet)
             function buildHubCard(catName, blockObj, itemName, isMatched, isNowItem, scopePrefix) {
@@ -5845,8 +5848,9 @@ if (statParts.length > 0) {
             }
 
             // 4. Постійна 38px смужка без внутрішніх рамок: клікабельні назви + тиха ⋮
-            if (!isSearchingTxt) {
+            {
                 const isIdle = !hasDynamicState || totalRecs === 0;
+
                 const isEmptyMatch = hasDynamicState && totalRecs === 0;
 
                 const previewEntries = [];
@@ -5946,9 +5950,13 @@ if (statParts.length > 0) {
                     strip.appendChild(stripBody);
                 }
 
+                if (isSearchingTxt || (searchInputEl && searchInputEl.dataset.focused === 'true')) {
+                    strip.style.display = 'none';
+                }
                 container.prepend(strip);
             }
         } catch (e) { console.error("Assistant Hub Error", e); }
+
         // ==========================================
     }
 
@@ -6569,6 +6577,15 @@ function filterItems() {
 
     document.getElementById('clear-search-btn').style.display = (hasAnyText || isSearchBlankFocus) ? 'block' : 'none';
 
+        const hideBestNow = hasAnyText || isSearchBlankFocus;
+    const bestNowStrip = document.getElementById('best-now-strip');
+    if (bestNowStrip) bestNowStrip.style.display = hideBestNow ? 'none' : '';
+    const assistBtnEl = document.getElementById('inline-assist-btn');
+    if (assistBtnEl) {
+        assistBtnEl.style.display = (!hideBestNow && assistBtnEl.dataset.hasRecs === 'true') ? 'inline-flex' : 'none';
+    }
+
+    
     // 🟢 1. МАГІЯ ТЕЛЕПОРТАЦІЇ: Повертаємо кнопки додому перед новим пошуком
     if (window.teleportedButtons && window.teleportedButtons.length > 0) {
         window.teleportedButtons.forEach(data => {
