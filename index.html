@@ -103,9 +103,12 @@
                 </div>
             </div>
         </div>
-    </div>
+        </div>
+
+    <div id="edit-session-banner" class="edit-session-banner" style="display:none;" onclick="event.stopPropagation()"></div>
     
     <div class="container" id="app-container">
+
         <p style="text-align:center; color:var(--text-desc); margin-top:40px; font-weight: 700;">Завантаження бази...</p>
     </div>
 </div>
@@ -143,7 +146,8 @@
     <div class="panel-header">
         <span>Report</span>
         <div class="panel-actions">
-            <button class="panel-icon-btn" onclick="restoreBackup()" title="Відновити після очищення">↩️</button>
+                        <button class="panel-icon-btn" id="log-list-toggle" onclick="toggleReportLogView(event)" title="Історія сесій (Log-лист)">🕒</button>
+
             <button class="panel-icon-btn send-cloud-btn" onclick="sendToCloud(event)" title="Зберегти в Таблицю (без DayOne)">✓</button>
             <button class="panel-icon-btn" id="align-toggle" onclick="toggleAlign(event)" title="Вирівняти">⇥</button>
             <!-- <button class="panel-icon-btn" id="shortcut-toggle" onclick="toggleShortcut(event)" title="Автоматизація iOS">⚡</button> -->
@@ -160,8 +164,10 @@
         </div>
     <input type="time" id="log-time" oninput="updateLogTime(this.value)" onchange="updateLogTime(this.value)" style="background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main); border-radius: 8px; padding: 4px 8px; font-weight: 800; font-family: monospace; outline: none; font-size: 14px; box-shadow:inset 0 1px 2px rgba(0,0,0,0.05);">       </div>
 
-    <div id="report" class="report-area"></div>
+        <div id="report" class="report-area"></div>
+    <div id="report-log-list" class="report-log-list" style="display:none;"></div>
 </div>
+
 
 
 
@@ -1986,12 +1992,14 @@ let isShortcutEnabled = true;
         }
 
 
-        initGlyphPad();
+                initGlyphPad();
         initEnergyPad();
         initBestNowSheet();
 
         renderApp();
+        updateEditBannerUI();
     }
+
 
     function renderMarkdown(text) {
         let html = text
@@ -7291,6 +7299,326 @@ function clearSearch() {
 
 
 
+        // =========================================================
+    // 🕒 LOG-ЛИСТ ТА БЕЗПЕЧНЕ РЕДАГУВАННЯ СЕСІЙ (ІЗ DRAFT STASH)
+    // =========================================================
+    let editingSessionMeta = null;
+    let stashedDraft = null;
+    try {
+        editingSessionMeta = JSON.parse(localStorage.getItem('trackerEditMeta_v7') || 'null');
+        stashedDraft = JSON.parse(localStorage.getItem('trackerStashedDraft_v7') || 'null');
+    } catch (e) {}
+    let isReportLogViewOpen = false;
+
+    function persistEditState() {
+        if (editingSessionMeta) localStorage.setItem('trackerEditMeta_v7', JSON.stringify(editingSessionMeta));
+        else localStorage.removeItem('trackerEditMeta_v7');
+
+        if (stashedDraft) localStorage.setItem('trackerStashedDraft_v7', JSON.stringify(stashedDraft));
+        else localStorage.removeItem('trackerStashedDraft_v7');
+    }
+
+    function parseBackupDateMeta(backup) {
+        const rawTime = String(backup?.time || '').trim();
+        let hhmm = '';
+        let dateOffset = 0;
+        let dayLabel = 'Сьогодні';
+        let sortTs = 0;
+
+        if (rawTime.includes('T')) {
+            const [datePart, timePart] = rawTime.split('T');
+            hhmm = (timePart || '').slice(0, 5);
+            const [y, m, d] = datePart.split('-').map(Number);
+            if (y && m && d) {
+                const target = new Date(y, m - 1, d);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+                dateOffset = diffDays > 0 ? 0 : diffDays;
+                if (dateOffset === 0) dayLabel = 'Сьогодні';
+                else if (dateOffset === -1) dayLabel = 'Вчора';
+                else dayLabel = `${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}`;
+
+                const [hh, mm] = hhmm.split(':').map(Number);
+                sortTs = new Date(y, m - 1, d, hh || 0, mm || 0).getTime();
+            }
+        } else {
+            hhmm = rawTime.slice(0, 5);
+            dateOffset = backup?.dateOffset !== undefined ? backup.dateOffset : 0;
+            if (dateOffset === 0) dayLabel = 'Сьогодні';
+            else if (dateOffset === -1) dayLabel = 'Вчора';
+            else {
+                const d = new Date();
+                d.setDate(d.getDate() + dateOffset);
+                dayLabel = d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit' });
+            }
+        }
+
+        return { hhmm, dateOffset, dayLabel, sortTs };
+    }
+
+    function summarizeHistoryEntry(entry) {
+        const items = (entry && entry.items && typeof entry.items === 'object') ? entry.items : {};
+        let awrsStr = '';
+        const tags = [];
+        let hasEnergy = false;
+
+        Object.entries(items).forEach(([k, v]) => {
+            if (!v || typeof v !== 'object') return;
+            if (k === 'energy_glyph_entry') { hasEnergy = true; return; }
+            if (k === 'glyph_entry') { tags.push('◌ soma'); return; }
+            if (k.startsWith('deltaCat_')) {
+                const cat = v.category || k.replace('deltaCat_', '');
+                const val = v.outTouched ? `${v.inText}→${v.outText}` : `${v.inText}`;
+                if (cat.toLowerCase() === 'awrs') awrsStr = `AWRS ${val}`;
+                else tags.push(`${cat} ${val}`);
+                return;
+            }
+            if (k.startsWith('scaleCat_')) {
+                const cat = v.category || k.replace('scaleCat_', '');
+                tags.push(`${cat} ${v.text}`);
+                return;
+            }
+            if (k.startsWith('quick_') && v.counts) {
+                const syms = Object.keys(v.counts).filter(s => v.counts[s] > 0);
+                if (syms.length > 0) tags.push(`${v.quickCat || k.replace('quick_', '')} ${syms.join('')}`);
+                return;
+            }
+            if (k.startsWith('custom_') && Array.isArray(v)) {
+                v.forEach(c => tags.push(String(c)));
+                return;
+            }
+            if (v.name) tags.push(String(v.name).replace(/[⭑★]/g, '').trim());
+        });
+
+        if (!hasEnergy && entry.energyGlyphs && typeof entry.energyGlyphs === 'object') {
+            hasEnergy = Object.values(entry.energyGlyphs).some(z => z && (z.glyphs || z.focus || (z.note && z.note.trim())));
+        }
+        if (hasEnergy) tags.push('⚡︎ energy');
+
+        return { awrsStr, tags };
+    }
+
+    function updateEditBannerUI() {
+        const banner = document.getElementById('edit-session-banner');
+        if (!banner) return;
+
+        if (!editingSessionMeta) {
+            banner.style.display = 'none';
+            banner.innerHTML = '';
+            return;
+        }
+
+        const hasDraft = !!stashedDraft;
+        banner.style.display = 'flex';
+        banner.innerHTML = `
+            <div class="esb-left">
+                <span class="esb-title">✎ ${editingSessionMeta.label}</span>
+                ${hasDraft ? `<span class="esb-sub">чернетку збережено</span>` : ''}
+            </div>
+            <div class="esb-actions">
+                <button type="button" class="esb-btn esb-save" onclick="sendToCloud(event)">✓ Зберегти</button>
+                <button type="button" class="esb-btn esb-cancel" onclick="cancelEditSession(event)">✕</button>
+            </div>
+        `;
+    }
+
+    function setReportLogView(open) {
+        isReportLogViewOpen = !!open;
+        const reportEl = document.getElementById('report');
+        const listEl = document.getElementById('report-log-list');
+        const btn = document.getElementById('log-list-toggle');
+        const headerTitle = document.querySelector('#report-panel .panel-header > span');
+
+        if (reportEl) reportEl.style.display = isReportLogViewOpen ? 'none' : 'block';
+        if (listEl) listEl.style.display = isReportLogViewOpen ? 'flex' : 'none';
+        if (btn) btn.classList.toggle('active-toggle', isReportLogViewOpen);
+        if (headerTitle) headerTitle.textContent = isReportLogViewOpen ? 'Log-лист' : 'Report';
+
+        if (isReportLogViewOpen) renderReportLogList();
+    }
+
+    function toggleReportLogView(event) {
+        if (event) event.stopPropagation();
+        setReportLogView(!isReportLogViewOpen);
+        if (typeof haptic === 'function') haptic();
+    }
+
+    function renderReportLogList() {
+        const listEl = document.getElementById('report-log-list');
+        if (!listEl) return;
+
+        const history = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
+        if (!Array.isArray(history) || history.length === 0) {
+            listEl.innerHTML = `<div class="log-list-empty">Історія сесій поки порожня</div>`;
+            return;
+        }
+
+        listEl.innerHTML = '';
+        let lastDayGroup = null;
+
+        history.slice(0, 40).forEach((entry, idx) => {
+            if (!entry || !entry.sessionId) return;
+            const meta = parseBackupDateMeta(entry);
+            const { awrsStr, tags } = summarizeHistoryEntry(entry);
+
+            if (meta.dayLabel !== lastDayGroup) {
+                lastDayGroup = meta.dayLabel;
+                const grpEl = document.createElement('div');
+                grpEl.className = 'log-day-divider';
+                grpEl.textContent = lastDayGroup;
+                listEl.appendChild(grpEl);
+            }
+
+            const isCurrentEdit = !!(editingSessionMeta && editingSessionMeta.sessionId === entry.sessionId);
+            const shownTags = tags.slice(0, 4).join(', ');
+            const moreCount = tags.length > 4 ? ` +${tags.length - 4}` : '';
+
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = `log-session-row ${isCurrentEdit ? 'is-editing' : ''}`;
+            row.innerHTML = `
+                <span class="log-row-time">${meta.hhmm || '--:--'}</span>
+                ${awrsStr ? `<span class="log-row-awrs">${awrsStr}</span>` : ''}
+                <span class="log-row-preview">${escapeEnergyHtml(shownTags || 'порожній запис')}${moreCount ? `<span class="log-row-more">${moreCount}</span>` : ''}</span>
+                <span class="log-row-action">${isCurrentEdit ? 'ред.' : '✎'}</span>
+            `;
+            row.onclick = (e) => openHistorySessionForEdit(entry.sessionId, e, idx);
+            listEl.appendChild(row);
+        });
+    }
+
+    function openHistorySessionForEdit(sessionId, event, fallbackIdx = -1) {
+        if (event) event.stopPropagation();
+        const history = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
+        let backup = history.find(h => h && h.sessionId === sessionId);
+        if (!backup && fallbackIdx >= 0) backup = history[fallbackIdx];
+        if (!backup) return;
+
+        // 1. Заморожуємо поточну чернетку лише при першому вході в режим редагування
+        if (!editingSessionMeta) {
+            const hasActiveWork =
+                Object.keys(selectedItems).length > 0 ||
+                (typeof glyphText === 'string' && glyphText.trim().length > 0) ||
+                hasEnergyGlyphs();
+
+            if (hasActiveWork) {
+                stashedDraft = {
+                    items: JSON.parse(JSON.stringify(selectedItems)),
+                    glyph: typeof glyphText === 'string' ? glyphText : '',
+                    energyGlyphs: JSON.parse(JSON.stringify(energyGlyphs)),
+                    sessionId: currentSessionId,
+                    time: logTimeValue,
+                    dateOffset: logDateOffset,
+                    isTimeManuallySet: isTimeManuallySet,
+                    isEdited: isEdited
+                };
+            } else {
+                stashedDraft = null;
+            }
+        }
+
+        // 2. Завантажуємо обрану сесію (глибока копія, щоб не мутувати історію до збереження)
+        const clonedItems = JSON.parse(JSON.stringify(backup.items || {}));
+        let loadedGlyph = backup.glyph || '';
+        if (clonedItems.glyph_entry && typeof clonedItems.glyph_entry.name === 'string') {
+            loadedGlyph = clonedItems.glyph_entry.name;
+            delete clonedItems.glyph_entry;
+        }
+
+        let loadedEnergy = createEmptyEnergyGlyphs();
+        if (clonedItems.energy_glyph_entry && clonedItems.energy_glyph_entry.zones) {
+            loadedEnergy = normalizeEnergyGlyphs(clonedItems.energy_glyph_entry.zones);
+            delete clonedItems.energy_glyph_entry;
+        } else if (backup.energyGlyphs && typeof backup.energyGlyphs === 'object') {
+            loadedEnergy = normalizeEnergyGlyphs(backup.energyGlyphs);
+        }
+
+        selectedItems = clonedItems;
+        glyphText = loadedGlyph;
+        energyGlyphs = loadedEnergy;
+        currentSessionId = backup.sessionId;
+
+        const meta = parseBackupDateMeta(backup);
+        logTimeValue = meta.hhmm || getFormattedTime();
+        logDateOffset = meta.dateOffset;
+        isTimeManuallySet = true;
+        localStorage.setItem('trackerManualTime_v7', 'true');
+
+        const timeInput = document.getElementById('log-time');
+        if (timeInput) timeInput.value = logTimeValue;
+        updateDateDisplay();
+
+        editingSessionMeta = {
+            sessionId: backup.sessionId,
+            label: `${meta.dayLabel} ${logTimeValue}`.trim()
+        };
+        persistEditState();
+
+        window.expandedDeltas = new Set();
+        window.collapsedDeltas = new Set();
+        window.collapsedParents = new Set();
+
+        // Закриваємо панель звіту й повертаємося до трекера з банером редагування
+        setReportLogView(false);
+        const panel = document.getElementById('report-panel');
+        const fab = document.getElementById('report-fab');
+        if (panel) panel.classList.remove('open');
+        if (fab) fab.classList.remove('hidden');
+
+        updateGlyphUI();
+        updateEnergyPadUI(true);
+        saveAndRender();
+        updateEditBannerUI();
+        isEdited = false;
+        if (typeof haptic === 'function') haptic();
+    }
+
+    function restoreStashedDraftOrClean() {
+        const draft = stashedDraft;
+        editingSessionMeta = null;
+        stashedDraft = null;
+        persistEditState();
+
+        if (draft) {
+            selectedItems = draft.items || {};
+            glyphText = draft.glyph || '';
+            energyGlyphs = normalizeEnergyGlyphs(draft.energyGlyphs);
+            currentSessionId = draft.sessionId || (Date.now().toString(36) + Math.random().toString(36).substr(2, 5));
+            logTimeValue = draft.time || getFormattedTime();
+            logDateOffset = draft.dateOffset !== undefined ? draft.dateOffset : 0;
+            isTimeManuallySet = !!draft.isTimeManuallySet;
+            localStorage.setItem('trackerManualTime_v7', isTimeManuallySet ? 'true' : 'false');
+
+            const timeInput = document.getElementById('log-time');
+            if (timeInput) timeInput.value = logTimeValue;
+            updateDateDisplay();
+            updateGlyphUI();
+            updateEnergyPadUI(true);
+            saveData();
+            renderApp();
+            if (typeof isMyStateMode !== 'undefined' && isMyStateMode) filterItems();
+            isEdited = !!draft.isEdited;
+            updateEditBannerUI();
+            return true;
+        }
+
+        updateEditBannerUI();
+        return false;
+    }
+
+    function cancelEditSession(event) {
+        if (event) event.stopPropagation();
+        if (!editingSessionMeta) return;
+        const hadDraft = restoreStashedDraftOrClean();
+        if (!hadDraft) {
+            clearData(false, true);
+        } else {
+            showQuickUndoToast("↩ Чернетку повернуто");
+        }
+        if (typeof haptic === 'function') haptic();
+    }
+
     function toggleReportPanel(event) {
         if (event) event.stopPropagation();
         if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
@@ -7300,36 +7628,60 @@ function clearSearch() {
         const isOpen = panel.classList.toggle('open');
 
         if (isOpen) {
+            setReportLogView(false);
             closeGlyphPad(false);
             fab.classList.add('hidden');
         } else {
+            setReportLogView(false);
             fab.classList.remove('hidden');
         }
         if (typeof haptic === 'function') haptic();
     }
     
-    function clearData() { 
+    function clearData(fromSave = false, skipEditCheck = false) {
+        // Якщо натиснули «Новий запис» під час редагування старої сесії – безпечно виходимо без перезапису
+        if (editingSessionMeta && !fromSave && !skipEditCheck) {
+            cancelEditSession();
+            return;
+        }
+
         const hasGlyphVal = typeof glyphText === 'string' && glyphText.trim().length > 0;
 
         if ((Object.keys(selectedItems).length > 0 || hasGlyphVal || hasEnergyGlyphs()) && isEdited) {
             let history = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
-            history = history.filter(h => h.sessionId !== currentSessionId);
-            
-            history.unshift({
-                items: selectedItems,
+            const snapshot = {
+                items: JSON.parse(JSON.stringify(selectedItems)),
                 glyph: typeof glyphText === 'string' ? glyphText : '',
                 energyGlyphs: JSON.parse(JSON.stringify(energyGlyphs)),
                 sessionId: currentSessionId,
-                time: logTimeValue,
+                time: getFullLogDateTimeForSheets().slice(0, 16),
                 dateOffset: logDateOffset
-            });
-            if (history.length > 101) history.pop();
+            };
+
+            const existingIdx = history.findIndex(h => h && h.sessionId === currentSessionId);
+            if (existingIdx > -1) {
+                // Оновлюємо на своєму місці, не ламаючи хронологію дня
+                history[existingIdx] = snapshot;
+            } else {
+                history.unshift(snapshot);
+                if (history.length > 101) history.pop();
+            }
             localStorage.setItem('trackerHistory', JSON.stringify(history));
+        }
+
+        // Якщо завершили збереження відредагованої сесії й була заморожена чернетка – повертаємо її
+        if (editingSessionMeta && fromSave) {
+            const restored = restoreStashedDraftOrClean();
+            if (restored) return;
+        } else if (editingSessionMeta) {
+            editingSessionMeta = null;
+            stashedDraft = null;
+            persistEditState();
+            updateEditBannerUI();
         }
 
         selectedItems = {};
 
-        // Очищаємо горизонтальну панель ◌ (якщо вона підключена)
         if (typeof glyphText !== 'undefined') {
             glyphText = '';
             localStorage.removeItem('trackerGlyph_v7');
@@ -7337,8 +7689,6 @@ function clearSearch() {
             if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
         }
 
-
-        // Очищаємо вертикальну панель ⚡︎ (усі 11 зон)
         energyGlyphs = createEmptyEnergyGlyphs();
         activeEnergyZone = 'chest';
         energyPadDirty = false;
@@ -7361,96 +7711,36 @@ function clearSearch() {
         window.idleRotationSeed = Math.floor(Math.random() * 2147483647) + 1;
         if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
         currentSessionId = Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
-        historyDepth = 0; 
+        historyDepth = 0;
 
-        // 🟢 ФІКС: Примусово забуваємо розгорнуті дельта-шкали при очищенні
         window.expandedDeltas = new Set();
         window.collapsedDeltas = new Set();
         window.collapsedParents = new Set();
-        
 
         isTimeManuallySet = false;
-localStorage.setItem('trackerManualTime_v7', 'false');
+        localStorage.setItem('trackerManualTime_v7', 'false');
 
-
-        // 🟢 Скидаємо годинник на "Сьогодні" та поточний час
         logDateOffset = 0;
         logTimeValue = getFormattedTime();
-        
         const timeInput = document.getElementById('log-time');
         if (timeInput) timeInput.value = logTimeValue;
-        
+
         updateDateDisplay();
         localStorage.setItem('trackerTime_v7', logTimeValue);
-        
-        saveData(); 
-        closeSearchDashboard(false); 
-        filterItems(); 
-        renderApp(); 
-        isEdited = false; // 🟢 Скидаємо прапорець для нової порожньої сесії
+
+        saveData();
+        closeSearchDashboard(false);
+        filterItems();
+        renderApp();
+        isEdited = false;
     }
 
-    // 🟢 ДОДАНО: Функція відновлення
     function restoreBackup() {
         const history = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
-        if (history.length === 0) { alert("Історія порожня!"); return; }
-        if (historyDepth >= history.length) { historyDepth = 0; alert("Починаємо з початку історії 🔄"); }
-
-        const backup = history[historyDepth];
-        selectedItems = backup.items;
-        glyphText = backup.glyph || '';
-
-
-        energyGlyphs = createEmptyEnergyGlyphs();
-     if (selectedItems.energy_glyph_entry && selectedItems.energy_glyph_entry.zones) {
-            energyGlyphs = normalizeEnergyGlyphs(selectedItems.energy_glyph_entry.zones);
-            delete selectedItems.energy_glyph_entry;
-        } else if (backup.energyGlyphs && typeof backup.energyGlyphs === 'object') {
-            energyGlyphs = normalizeEnergyGlyphs(backup.energyGlyphs);
-        } else {
-            energyGlyphs = createEmptyEnergyGlyphs();
-        }
-        localStorage.setItem('trackerEnergyGlyphs_v7', JSON.stringify(energyGlyphs));
-        updateEnergyPadUI(true);
-
-
-        localStorage.setItem('trackerGlyph_v7', glyphText);
-        updateGlyphUI();    
-        currentSessionId = backup.sessionId; 
-        
-        // 🟢 РОЗУМНЕ ВІДНОВЛЕННЯ ЧАСУ ТА ДАТИ (Навіть із Google Sheets)
-        if (backup.time) {
-            if (backup.time.includes('T')) {
-                // Якщо це бекап з Google (формат YYYY-MM-DDTHH:MM)
-                const parts = backup.time.split('T');
-                logTimeValue = parts[1]; // Забираємо тільки HH:MM
-                
-                // Розраховуємо, скільки днів тому це було
-                const today = new Date(); today.setHours(0,0,0,0);
-                const backupDate = new Date(parts[0]); backupDate.setHours(0,0,0,0);
-                const diffDays = Math.round((backupDate - today) / (1000 * 60 * 60 * 24));
-                logDateOffset = diffDays > 0 ? 0 : diffDays; 
-            } else {
-                // Якщо це свіжий локальний бекап
-                logTimeValue = backup.time;
-                logDateOffset = backup.dateOffset !== undefined ? backup.dateOffset : 0;
-            }
-
-            // Оновлюємо годинник та стрілочки в інтерфейсі
-            const timeInput = document.getElementById('log-time');
-            if (timeInput) timeInput.value = logTimeValue;
-            updateDateDisplay();
-        }
-
-
-        isTimeManuallySet = true;
-localStorage.setItem('trackerManualTime_v7', 'true');
-
-
-        historyDepth++; 
-        saveAndRender();
-        isEdited = false; // 🟢 МАГІЯ: Відновлений бекап НЕ вважається новим, поки ти сам щось у ньому не клацнеш!
+        if (!history.length) { alert("Історія порожня!"); return; }
+        openHistorySessionForEdit(history[0].sessionId, null, 0);
     }
+
 
     function copyReport(e) {
         if(e) e.stopPropagation();
@@ -7688,9 +7978,16 @@ function prepareRawDataForCloud() {
         btn.style.borderColor = "#34c759";
     }
 
-    isEdited = true; // Гарантуємо збереження сесії в історію для ↩️
-    clearData();
-    showQuickUndoToast("✓ Збережено в Таблицю");
+        const wasEditing = !!editingSessionMeta;
+    const hadDraft = !!stashedDraft;
+    isEdited = true;
+    clearData(true);
+    if (wasEditing) {
+        showQuickUndoToast(hadDraft ? "✓ Оновлено · чернетку повернуто" : "✓ Сесію оновлено");
+    } else {
+        showQuickUndoToast("✓ Збережено в Таблицю");
+    }
+
 
     setTimeout(() => {
         if (isMini) {
@@ -7773,7 +8070,10 @@ function prepareRawDataForCloud() {
             saveToOfflineQueue({ report: textToCopy, rawData: rawData, sessionId: sentSessionId, logTime: sentLogTime });
         });
 
-        if (isShortcutEnabled) {
+        const wasEditing = !!editingSessionMeta;
+        const hadDraft = !!stashedDraft;
+        if (isShortcutEnabled && !wasEditing) {
+
             const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             const isMac = /Mac/i.test(navigator.platform) && !isIOS;
 
@@ -7789,8 +8089,12 @@ function prepareRawDataForCloud() {
 
         btn.innerHTML = "✅";
         btn.style.color = "#34c759";
-        isEdited = true;
-        clearData();
+                isEdited = true;
+        clearData(true);
+        if (wasEditing) {
+            showQuickUndoToast(hadDraft ? "✓ Оновлено · скопійовано · чернетку повернуто" : "✓ Оновлено і скопійовано");
+        }
+
 
         setTimeout(() => {
             btn.innerHTML = origText;

@@ -184,7 +184,7 @@ trackedLog.push({
         }
         if (cat === 'doing' || cat === 'do') {
             if (normMods.includes('⊡')) doingQuick.contain += 1;
-            if (normMods.includes('✘')) doingQuick.auto += 1;
+            if (normMods.includes('↻') || normMods.includes('✘')) doingQuick.auto += 1;
             if (normMods.includes('~')) doingQuick.impulse += 1;
         }
     });
