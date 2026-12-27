@@ -16,7 +16,7 @@ let climateBestNowExpanded = false;
 // Ручний порядок усіх шкал у пульті (нові з database.md автоматично додадуться в кінець)
 const CLIMATE_CUSTOM_ORDER = [
     'AWRS', 'MIBO', 'INTN',
-    'VALN', 'FLOW', 'CORE', 'CTRL',
+    'VALN', 'FLOW', 'CORE', 'SENS', 'CTRL',
     'VITL', 'ARSL', 'SUDS'
 ];
 

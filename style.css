@@ -5839,9 +5839,39 @@ body:has(#report-fab.hidden) .floating-search-btn {
         width: 16.5px;
         height: 16.5px;
     }
-    /* У 7-кнопковому now кнопки зростають з 25px до комфортних 30px */
+        /* У 7-кнопковому now кнопки зростають з 25px до комфортних 30px */
     [id="cat-now" i] .quick-tap-btn:not(:last-child) {
         flex: 0 0 30px;
         width: 30px;
+    }
+
+    /* Ущільнюємо 7–8 кнопок у Doing, щоб без ✦ (N) усе трималося в один рядок */
+    [id="cat-doing" i] .quick-tap-btn:not(:last-child) {
+        flex: 0 0 28px;
+        width: 28px;
+    }
+
+    /* Забороняємо наїзд на назву: якщо з ✦ (N) не влазить – правий блок охайно переноситься на 2-й рядок */
+    #app-container:not(.my-state-mode) .category-header.has-quick-taps {
+        flex-wrap: wrap;
+        row-gap: 5px;
+    }
+
+    #app-container:not(.my-state-mode) .category-header.has-quick-taps .category-header-left {
+        flex: 1 0 auto;
+        white-space: nowrap;
+    }
+
+    #app-container:not(.my-state-mode) .category-header.has-quick-taps .category-header-right {
+        flex-shrink: 1;
+        max-width: 100%;
+        gap: 5px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .category-header.has-quick-taps .smart-toggle {
+        padding: 2px 7px;
+        font-size: 10px;
     }
 }
