@@ -8343,13 +8343,16 @@ window.addEventListener("pageshow", wakeUpTime);
     let pullCanTrigger = false;
 
     document.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1) {
+        if (
+            !e.touches || e.touches.length !== 1 ||
+            window.isInsightsOpen || window.isClimatePadOpen || window.isBestNowSheetOpen
+        ) {
             pullCanTrigger = false;
             return;
         }
-        const target = e.target;
-        const inOverlayOrControl = target.closest(
-            '#energy-pad-panel, #glyph-pad-panel, #best-now-sheet, #report-panel, .option-info.open, .scale-info-block.open, input, textarea, .global-scale-widget'
+        const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
+        const inOverlayOrControl = targetEl && targetEl.closest(
+            '#insights-panel, #insights-backdrop, #climate-pad-panel, #climate-pad-backdrop, #energy-pad-panel, #energy-pad-backdrop, #glyph-pad-panel, #best-now-sheet, #best-now-backdrop, #report-panel, #quick-counter-pop, .option-info.open, .scale-info-block.open, input, textarea, .global-scale-widget'
         );
         pullStartX = e.touches[0].clientX;
         pullStartY = e.touches[0].clientY;
@@ -8360,6 +8363,8 @@ window.addEventListener("pageshow", wakeUpTime);
     document.addEventListener('touchend', (e) => {
         if (!pullCanTrigger) return;
         pullCanTrigger = false;
+
+        if (window.isInsightsOpen || window.isClimatePadOpen || window.isBestNowSheetOpen) return;
 
         const searchInput = document.getElementById('search-input');
         const alreadyOpen = searchInput && (
@@ -8537,8 +8542,8 @@ document.addEventListener('pointerup', (e) => {
 </script>
 
 
-<script src="insights.js?v=1"></script>
-<script src="climate.js?v=1"></script>
+<script src="insights.js?v=2"></script>
+<script src="climate.js?v=2"></script>
 
 
 </body>

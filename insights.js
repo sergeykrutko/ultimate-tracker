@@ -1829,6 +1829,9 @@ function initInsightsPanel() {
     panel.dataset.bound = 'true';
 
     panel.addEventListener('click', (e) => e.stopPropagation());
+    ['touchstart', 'touchmove', 'touchend'].forEach(evt => {
+        panel.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+    });
     if (backdrop) {
         backdrop.addEventListener('click', (e) => {
             e.stopPropagation();
