@@ -6039,3 +6039,205 @@ body:has(#report-fab.hidden) .floating-search-btn {
     opacity: 0.65;
     flex-shrink: 0;
 }
+
+
+
+
+/* =========================================================
+   QUICK-TAP ПОПОВЕР КІЛЬКОСТІ ТА ТЕПЛОВА ШКАЛА
+   ========================================================= */
+
+.quick-counter-pop {
+    position: fixed;
+    z-index: 1200;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 5px;
+    border-radius: 999px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px) scale(0.94);
+    transition: opacity 0.14s ease, transform 0.14s ease, border-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+[data-theme="dark"] .quick-counter-pop {
+    background: #1F2320;
+    border-color: rgba(163, 191, 168, 0.28);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.68);
+}
+.quick-counter-pop.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.qcp-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--bg-color);
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 0.12s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+[data-theme="dark"] .qcp-btn {
+    background: rgba(255, 255, 255, 0.06);
+}
+.qcp-btn:active:not(:disabled) {
+    transform: scale(0.9);
+    background: var(--accent-light);
+    color: var(--accent);
+}
+.qcp-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+.qcp-reset {
+    font-size: 12px;
+    color: var(--text-desc);
+    margin-left: 2px;
+}
+.qcp-reset:hover:not(:disabled),
+.qcp-reset:active:not(:disabled) {
+    background: rgba(208, 72, 58, 0.14);
+    color: #c23e30;
+}
+[data-theme="dark"] .qcp-reset:hover:not(:disabled),
+[data-theme="dark"] .qcp-reset:active:not(:disabled) {
+    color: #ff8a80;
+}
+
+.qcp-input {
+    width: 38px;
+    height: 30px;
+    padding: 0 2px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-main);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 16px; /* 16px блокує автозум iOS Safari */
+    font-weight: 800;
+    text-align: center;
+    outline: none;
+    -moz-appearance: textfield;
+}
+.qcp-input::-webkit-outer-spin-button,
+.qcp-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.qcp-input:focus {
+    background: var(--bg-color);
+    border-color: var(--accent);
+}
+
+/* Теплова шкала quick-кнопок: 1–2 базовий акцент, 3–5 охра, 6–9 теракота, 10+ цегла */
+.quick-tap-btn.active[data-heat="2"] {
+    background: rgba(212, 146, 62, 0.14);
+    border-color: rgba(196, 128, 44, 0.52);
+    color: #a1651e;
+}
+.quick-tap-btn.active[data-heat="2"] .qt-cnt {
+    background: #b87424;
+}
+[data-theme="dark"] .quick-tap-btn.active[data-heat="2"] {
+    background: rgba(226, 184, 120, 0.15);
+    border-color: rgba(226, 184, 120, 0.48);
+    color: #e2b878;
+}
+[data-theme="dark"] .quick-tap-btn.active[data-heat="2"] .qt-cnt {
+    background: #e2b878;
+}
+
+.quick-tap-btn.active[data-heat="3"] {
+    background: rgba(212, 106, 52, 0.16);
+    border-color: rgba(196, 92, 40, 0.58);
+    color: #b55220;
+}
+.quick-tap-btn.active[data-heat="3"] .qt-cnt {
+    background: #c45c26;
+}
+[data-theme="dark"] .quick-tap-btn.active[data-heat="3"] {
+    background: rgba(232, 146, 100, 0.18);
+    border-color: rgba(232, 146, 100, 0.54);
+    color: #e89264;
+}
+[data-theme="dark"] .quick-tap-btn.active[data-heat="3"] .qt-cnt {
+    background: #e89264;
+}
+
+.quick-tap-btn.active[data-heat="4"] {
+    background: rgba(194, 66, 52, 0.18);
+    border-color: rgba(178, 54, 42, 0.66);
+    color: #a63226;
+}
+.quick-tap-btn.active[data-heat="4"] .qt-cnt {
+    background: #b83b2e;
+}
+[data-theme="dark"] .quick-tap-btn.active[data-heat="4"] {
+    background: rgba(235, 120, 108, 0.21);
+    border-color: rgba(235, 120, 108, 0.6);
+    color: #eb786c;
+}
+[data-theme="dark"] .quick-tap-btn.active[data-heat="4"] .qt-cnt {
+    background: #eb786c;
+}
+
+.quick-counter-pop[data-heat="2"] { border-color: rgba(196, 128, 44, 0.5); }
+.quick-counter-pop[data-heat="3"] { border-color: rgba(196, 92, 40, 0.58); }
+.quick-counter-pop[data-heat="4"] { border-color: rgba(178, 54, 42, 0.65); }
+
+/* =========================================================
+   ПІДСВІТКА БАТЬКІВСЬКОЇ КАРТКИ З АКТИВНИМИ ДОЧІРНІМИ
+   ========================================================= */
+
+.child-active-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    margin-left: 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--card-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+/* М’яка підсвітка батька, коли обрані лише дочірні (відрізняється від прямого .active) */
+.option-btn.parent-card.has-active-child:not(.active),
+[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.parent-card.has-active-child:not(.active),
+[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.parent-card.is-expanded.has-active-child:not(.active) {
+    border-style: dashed !important;
+    border-color: rgba(72, 94, 80, 0.55) !important;
+    background-color: rgba(72, 94, 80, 0.06) !important;
+}
+[data-theme="dark"] .option-btn.parent-card.has-active-child:not(.active),
+[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.parent-card.has-active-child:not(.active),
+[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.parent-card.is-expanded.has-active-child:not(.active) {
+    border-style: dashed !important;
+    border-color: rgba(163, 191, 168, 0.55) !important;
+    background-color: rgba(163, 191, 168, 0.11) !important;
+}
+.option-btn.parent-card.has-active-child:not(.active) .option-name {
+    color: var(--accent);
+}

@@ -177,7 +177,7 @@
 
 \- - - - -
 
-# emotions [quick: ↑, ↓, +, –, •] [mods: ↗, ↙, ⊡, ×, ≈]
+# emotions [quick: ↑, ↓, +, –, →, ←, •] [mods: ↗, ↙, ⊡, ×, ≈]
 
 - SEEK
 - RAGE
@@ -502,7 +502,7 @@
 
 \- - - - -
 
-# doing [quick: ⊡, ×, ↻, →, ←, •] [mods: ✓, ⊡, ≈, ×, ↻]
+# doing [quick: ✓, ⊡, ≈, ×, ↻, •] [mods: ✓, ⊡, ≈, ×, ↻]
 
 ### Micro-habits
 

@@ -1227,6 +1227,12 @@ document.addEventListener('click', (e) => {
         closeHeaderMoreMenu();
     }
 
+    const quickPopEl = document.getElementById('quick-counter-pop');
+    const wasQuickPopOpen = !!(quickPopEl && quickPopEl.classList.contains('open'));
+    if (wasQuickPopOpen && !e.target.closest('#quick-counter-pop')) {
+        closeQuickCounterPopover();
+    }
+
 
 const bestNowSheet = document.getElementById('best-now-sheet');
  const wasBestNowSheetOpen = !!(bestNowSheet && bestNowSheet.classList.contains('open'));
@@ -1289,12 +1295,13 @@ const bestNowSheet = document.getElementById('best-now-sheet');
                              !e.target.closest('#insights-panel') &&
                              !e.target.closest('#insights-backdrop') &&
                              !e.target.closest('.floating-search-btn') &&
+                             !e.target.closest('#quick-counter-pop') &&
                              !e.target.closest('.header-brand');
                                 
 
     if (isClickOnEmptySpace) {
         const justClosedPopup = Date.now() - (window._closedPopupAt || 0) < 400;
-        if (!hasOpenMenus && !justClosedPopup && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen) {
+        if (!hasOpenMenus && !justClosedPopup && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen && !wasQuickPopOpen) {
             const searchInput = document.getElementById('search-input');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
@@ -4480,12 +4487,13 @@ if ((catLower === 'emotions' || catLower === 'needs' || catLower === 'doing') &&
                     qBtn.type = 'button';
                     qBtn.className = `quick-tap-btn ${count > 0 ? 'active' : ''}`;
                     qBtn.dataset.quickSym = sym;
+                    qBtn.dataset.heat = getQuickHeatLevel(count);
                     qBtn.dataset.tooltip = getQuickTooltip(category, sym, blockData.quickHints);
                     qBtn.innerHTML = count > 1
                         ? `<span class="qt-sym">${renderQuickSymbol(sym)}</span><sup class="qt-cnt">${count}</sup>`
                         : `<span class="qt-sym">${renderQuickSymbol(sym)}</span>`;
                     qBtn.onclick = (e) => tapQuickBtn(category, sym, e);
-                    attachLongPress(qBtn, () => resetQuickBtn(category, sym), 350);
+                    attachLongPress(qBtn, () => openQuickCounterPopover(category, sym, qBtn), 350);
                     quickGroup.appendChild(qBtn);
                 });
 
@@ -4984,6 +4992,9 @@ try {
                 }
 
                 const isParentNode = blockData.items.some(i => i.type === 'item' && i.parent === item.name);
+                const activeChildrenCount = isParentNode
+                    ? blockData.items.filter(i => i.type === 'item' && i.parent === item.name && !!selectedItems[`${category}|${i.name}`]).length
+                    : 0;
                 window.expandedParents = window.expandedParents || new Set();
                 window.collapsedParents = window.collapsedParents || new Set();
                 const isCloudPopup = (activeCloudPopupId === itemId);
@@ -4991,7 +5002,7 @@ try {
                 const isExpanded = window.expandedParents.has(item.name) || (hasSuggestedChild && !window.collapsedParents.has(item.name));
                 
                 const btn = document.createElement('div');
-                btn.className = `option-btn ${isSelected ? 'active' : ''} ${item.desc ? 'has-desc' : ''} ${smartClass} ${isParentNode ? 'parent-card' : ''} ${isCloudPopup ? 'show-cloud-popup' : ''} ${isExpanded ? 'is-expanded' : ''} ${item.isCustom ? 'custom-added-card' : ''} ${isDimmedCard ? 'dimmed' : ''}`;
+                btn.className = `option-btn ${isSelected ? 'active' : ''} ${activeChildrenCount > 0 ? 'has-active-child' : ''} ${item.desc ? 'has-desc' : ''} ${smartClass} ${isParentNode ? 'parent-card' : ''} ${isCloudPopup ? 'show-cloud-popup' : ''} ${isExpanded ? 'is-expanded' : ''} ${item.isCustom ? 'custom-added-card' : ''} ${isDimmedCard ? 'dimmed' : ''}`;
                 btn.dataset.itemId = itemId;
 
 
@@ -5089,9 +5100,13 @@ if (trackerStats[item.name]) {
                     }
                 }
 
+                const childCountHtml = activeChildrenCount > 0
+                    ? `<span class="child-active-badge" title="Обрано вкладених: ${activeChildrenCount}">${activeChildrenCount}</span>`
+                    : '';
+
                 // 1. Формуємо вміст кнопки (ВЕРТИКАЛЬНІ КРАПКИ ⋮)
                 clickableArea.innerHTML = `
-                    <div class="option-name" style="${padRight}">${nestedPrefix}${renderInlineMarkdown(item.name)}${statsHtml}${activeMetaHtml}</div>
+                    <div class="option-name" style="${padRight}">${nestedPrefix}${renderInlineMarkdown(item.name)}${childCountHtml}${statsHtml}${activeMetaHtml}</div>
 
                     <div style="position: absolute !important; top: 50% !important; right: 6px !important; transform: translateY(-50%) !important; display: flex; gap: 2px; z-index: 2; align-items: center;">
                         ${hasUnifiedMenu ? `<span class="unified-menu-btn" style="color:var(--text-desc); font-size:16px; font-weight:900; opacity:0.6; cursor:pointer; padding: 4px 6px; transition: all 0.2s; line-height:1; user-select:none;">⋮</span>` : ''}
@@ -5111,6 +5126,15 @@ if (trackerStats[item.name]) {
                             window.expandedParents.delete(item.name);
                             window.collapsedParents.add(item.name);
                         } else {
+                            // Акордеон: згортаємо інші відкриті батьківські картки в цій категорії
+                            blockData.items.forEach(other => {
+                                if (other.type === 'item' && other.parent && other.parent !== item.name) {
+                                    window.expandedParents.delete(other.parent);
+                                    if (suggestedParentsByCat[catLower] && suggestedParentsByCat[catLower].has(other.parent)) {
+                                        window.collapsedParents.add(other.parent);
+                                    }
+                                }
+                            });
                             window.collapsedParents.delete(item.name);
                             window.expandedParents.add(item.name);
                         }
@@ -6112,10 +6136,7 @@ function getQuickTooltip(category, sym, customHints) {
             quickTooltipEl.className = 'quick-tooltip';
             document.body.appendChild(quickTooltipEl);
         }
-        const isActive = btn.classList.contains('active');
-        quickTooltipEl.innerHTML = isActive
-            ? `<span>${text}</span><span class="qt-sub">утримання – скинути</span>`
-            : `<span>${text}</span>`;
+        quickTooltipEl.innerHTML = `<span>${text}</span><span class="qt-sub">утримання – кількість</span>`;
 
         const rect = btn.getBoundingClientRect();
         quickTooltipEl.style.left = '0px';
@@ -6181,6 +6202,14 @@ function getQuickTooltip(category, sym, customHints) {
         return count;
     }
 
+    function getQuickHeatLevel(count) {
+        if (count >= 10) return '4';
+        if (count >= 6) return '3';
+        if (count >= 3) return '2';
+        if (count >= 1) return '1';
+        return '0';
+    }
+
     function syncQuickUI(category, sym) {
         const block = document.getElementById(`cat-${category.replace(/\s+/g, '-')}`);
         if (block) {
@@ -6188,6 +6217,7 @@ function getQuickTooltip(category, sym, customHints) {
             const qBtn = Array.from(block.querySelectorAll('.quick-tap-btn')).find(b => b.dataset.quickSym === sym);
             if (qBtn) {
                 qBtn.classList.toggle('active', count > 0);
+                qBtn.dataset.heat = getQuickHeatLevel(count);
                 let cntEl = qBtn.querySelector('.qt-cnt');
                 if (count > 1) {
                     if (!cntEl) {
@@ -6214,26 +6244,151 @@ function getQuickTooltip(category, sym, customHints) {
         }
     }
 
+    function setQuickCount(category, sym, rawCount) {
+        const key = `quick_${category}`;
+        const nextCount = Math.max(0, Math.min(99, parseInt(rawCount, 10) || 0));
+
+        if (nextCount === 0) {
+            if (selectedItems[key] && selectedItems[key].counts) {
+                delete selectedItems[key].counts[sym];
+                if (Object.keys(selectedItems[key].counts).length === 0) delete selectedItems[key];
+            }
+        } else {
+            if (!selectedItems[key]) selectedItems[key] = { quickCat: category, counts: {} };
+            selectedItems[key].counts[sym] = nextCount;
+        }
+
+        isEdited = true;
+        syncQuickUI(category, sym);
+        return nextCount;
+    }
+
     function tapQuickBtn(category, sym, event) {
         if (event) event.stopPropagation();
         if (Date.now() - lastQuickResetAt < 400) return;
-        const key = `quick_${category}`;
-        if (!selectedItems[key]) selectedItems[key] = { quickCat: category, counts: {} };
-        selectedItems[key].counts[sym] = (selectedItems[key].counts[sym] || 0) + 1;
-        isEdited = true;
+        const curr = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;
         if (typeof haptic === 'function') haptic();
-        syncQuickUI(category, sym);
+        setQuickCount(category, sym, curr + 1);
     }
 
     function resetQuickBtn(category, sym) {
-        const key = `quick_${category}`;
-        if (!selectedItems[key] || !selectedItems[key].counts[sym]) return;
         lastQuickResetAt = Date.now();
-        delete selectedItems[key].counts[sym];
-        if (Object.keys(selectedItems[key].counts).length === 0) delete selectedItems[key];
-        isEdited = true;
         if (typeof haptic === 'function') haptic();
-        syncQuickUI(category, sym);
+        setQuickCount(category, sym, 0);
+    }
+
+    let quickCounterPopEl = null;
+
+    function closeQuickCounterPopover() {
+        if (!quickCounterPopEl) return;
+        const inp = quickCounterPopEl.querySelector('.qcp-input');
+        if (inp && document.activeElement === inp) inp.blur();
+        quickCounterPopEl.classList.remove('open');
+        quickCounterPopEl.setAttribute('aria-hidden', 'true');
+    }
+
+    function openQuickCounterPopover(category, sym, anchorBtn) {
+        lastQuickResetAt = Date.now();
+        hideQuickTooltip();
+        if (typeof haptic === 'function') haptic();
+
+        if (!quickCounterPopEl) {
+            quickCounterPopEl = document.createElement('div');
+            quickCounterPopEl.id = 'quick-counter-pop';
+            quickCounterPopEl.className = 'quick-counter-pop';
+            quickCounterPopEl.setAttribute('aria-hidden', 'true');
+            quickCounterPopEl.innerHTML = `
+                <button type="button" class="qcp-btn qcp-dec" aria-label="Зменшити">−</button>
+                <input type="number" class="qcp-input" inputmode="numeric" pattern="[0-9]*" min="0" max="99" aria-label="Кількість">
+                <button type="button" class="qcp-btn qcp-inc" aria-label="Збільшити">+</button>
+                <button type="button" class="qcp-btn qcp-reset" aria-label="Скинути" title="Скинути">✕</button>
+            `;
+            quickCounterPopEl.addEventListener('click', (e) => e.stopPropagation());
+            document.body.appendChild(quickCounterPopEl);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && quickCounterPopEl.classList.contains('open')) {
+                    closeQuickCounterPopover();
+                }
+            });
+        }
+
+        const currCount = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;
+        const decBtn = quickCounterPopEl.querySelector('.qcp-dec');
+        const incBtn = quickCounterPopEl.querySelector('.qcp-inc');
+        const resetBtn = quickCounterPopEl.querySelector('.qcp-reset');
+        const inputEl = quickCounterPopEl.querySelector('.qcp-input');
+
+        const syncPopVisual = (val) => {
+            inputEl.value = String(val);
+            quickCounterPopEl.dataset.heat = getQuickHeatLevel(val);
+            decBtn.disabled = val <= 0;
+            resetBtn.disabled = val <= 0;
+        };
+
+        syncPopVisual(currCount);
+
+        decBtn.onclick = (e) => {
+            e.stopPropagation();
+            const now = (selectedItems[`quick_${category}`]?.counts?.[sym]) || 0;
+            if (typeof haptic === 'function') haptic();
+            syncPopVisual(setQuickCount(category, sym, now - 1));
+        };
+
+        incBtn.onclick = (e) => {
+            e.stopPropagation();
+            const now = (selectedItems[`quick_${category}`]?.counts?.[sym]) || 0;
+            if (typeof haptic === 'function') haptic();
+            syncPopVisual(setQuickCount(category, sym, now + 1));
+        };
+
+        resetBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (typeof haptic === 'function') haptic();
+            setQuickCount(category, sym, 0);
+            closeQuickCounterPopover();
+        };
+
+        inputEl.onfocus = () => {
+            setTimeout(() => { try { inputEl.select(); } catch (e) {} }, 20);
+        };
+        inputEl.oninput = () => {
+            if (inputEl.value === '') return;
+            const clean = Math.max(0, Math.min(99, parseInt(inputEl.value, 10) || 0));
+            setQuickCount(category, sym, clean);
+            quickCounterPopEl.dataset.heat = getQuickHeatLevel(clean);
+            decBtn.disabled = clean <= 0;
+            resetBtn.disabled = clean <= 0;
+        };
+        inputEl.onblur = () => {
+            const val = inputEl.value === ''
+                ? ((selectedItems[`quick_${category}`]?.counts?.[sym]) || 0)
+                : setQuickCount(category, sym, inputEl.value);
+            syncPopVisual(val);
+        };
+        inputEl.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                setQuickCount(category, sym, inputEl.value);
+                closeQuickCounterPopover();
+            }
+        };
+
+        quickCounterPopEl.classList.add('open');
+        quickCounterPopEl.setAttribute('aria-hidden', 'false');
+
+        // Позиціонуємо капсулу прямо над кнопкою (або під нею, якщо біля шапки)
+        const rect = anchorBtn.getBoundingClientRect();
+        const popRect = quickCounterPopEl.getBoundingClientRect();
+        const pad = 10;
+        const left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, rect.left + rect.width / 2 - popRect.width / 2));
+        const headerEl = document.querySelector('.header-container');
+        const minTop = (headerEl ? headerEl.getBoundingClientRect().bottom : 54) + 6;
+        let top = rect.top - popRect.height - 8;
+        if (top < minTop) top = rect.bottom + 8;
+
+        quickCounterPopEl.style.left = `${Math.round(left)}px`;
+        quickCounterPopEl.style.top = `${Math.round(top)}px`;
     }
 
     function toggleItem(id, category, name, parent) {
