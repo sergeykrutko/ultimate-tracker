@@ -6271,3 +6271,37 @@ body:has(#report-fab.hidden) .floating-search-btn {
 .option-btn.parent-card.has-active-child:not(.active) .option-name {
     color: var(--accent);
 }
+
+
+/* Фікс стрибків карток у Хмарці: бейдж модифікаторів на верхній грані */
+[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) {
+    row-gap: 9px;
+}
+#app-container.search-compact-mode .grid-unified {
+    row-gap: 9px !important;
+}
+
+[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn .active-meta-badge {
+    position: absolute;
+    top: -7px;
+    right: 6px;
+    margin: 0;
+    height: 15px;
+    padding: 0 5px;
+    font-size: 9.5px;
+    border-radius: 999px;
+    z-index: 3;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"][data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn .active-meta-badge {
+    background: #1B201C;
+    border-color: rgba(163, 191, 168, 0.42);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* При ввімкненій статистиці не прибираємо цифру, щоб картка не стискалася */
+[data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.active:has(.active-meta-badge) .option-name .stats-badge {
+    display: inline-flex;
+}
