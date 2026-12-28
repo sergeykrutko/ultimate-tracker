@@ -6311,6 +6311,47 @@ function getQuickTooltip(category, sym, customHints) {
                     closeQuickCounterPopover();
                 }
             });
+
+            let qcpSwallowClick = false;
+            let qcpSwallowTimer = null;
+            let qcpDownX = 0;
+            let qcpDownY = 0;
+
+            document.addEventListener('pointerdown', (e) => {
+                if (!quickCounterPopEl || !quickCounterPopEl.classList.contains('open')) return;
+                if (e.target && e.target.closest && e.target.closest('#quick-counter-pop')) return;
+
+                qcpDownX = e.clientX;
+                qcpDownY = e.clientY;
+                closeQuickCounterPopover();
+                qcpSwallowClick = true;
+                clearTimeout(qcpSwallowTimer);
+                qcpSwallowTimer = setTimeout(() => { qcpSwallowClick = false; }, 450);
+            }, true);
+
+            document.addEventListener('pointermove', (e) => {
+                if (!qcpSwallowClick) return;
+                if (Math.abs(e.clientX - qcpDownX) > 10 || Math.abs(e.clientY - qcpDownY) > 10) {
+                    qcpSwallowClick = false;
+                }
+            }, { passive: true, capture: true });
+
+            document.addEventListener('click', (e) => {
+                if (!qcpSwallowClick) return;
+                qcpSwallowClick = false;
+                clearTimeout(qcpSwallowTimer);
+                e.stopPropagation();
+                e.preventDefault();
+            }, true);
+
+            window.addEventListener('scroll', () => {
+                if (!quickCounterPopEl || !quickCounterPopEl.classList.contains('open')) return;
+                const inp = quickCounterPopEl.querySelector('.qcp-input');
+                if (inp && document.activeElement === inp) return;
+                closeQuickCounterPopover();
+            }, { passive: true });
+
+            
         }
 
         const currCount = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;

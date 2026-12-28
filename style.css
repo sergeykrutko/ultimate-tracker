@@ -5851,6 +5851,36 @@ body:has(#report-fab.hidden) .floating-search-btn {
         width: 28px;
     }
 
+    /* Ущільнюємо 7 кнопок у Emotions, зберігаючи праву вертикаль по • */
+    [id="cat-emotions" i] .quick-tap-group {
+        gap: 1px;
+    }
+    [id="cat-emotions" i] .quick-tap-btn:not(:last-child) {
+        flex: 0 0 26px;
+        width: 26px;
+    }
+    [id="cat-emotions" i] .quick-tap-btn:not(:last-child) svg {
+        width: 15px;
+        height: 15px;
+    }
+    [id="cat-emotions" i] .category-header-left {
+        gap: 4px;
+    }
+    [id="cat-emotions" i] .category-header-left span:first-child {
+        font-size: 17px;
+    }
+    [id="cat-emotions" i] .cat-analytic-wrap {
+        margin-left: 2px;
+    }
+    [id="cat-emotions" i] .category-badge {
+        font-size: 11px;
+        padding: 1.5px 5px;
+    }
+    /* Коли з’являється ✦ (N), тимчасово ховаємо % статистики, щоб шапка трималась в 1 рядок */
+    .category-header.has-quick-taps:has(.smart-toggle) .cat-analytic-wrap {
+        display: none;
+    }
+
     /* Забороняємо наїзд на назву: якщо з ✦ (N) не влазить – правий блок охайно переноситься на 2-й рядок */
     #app-container:not(.my-state-mode) .category-header.has-quick-taps {
         flex-wrap: wrap;
