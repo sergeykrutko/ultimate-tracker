@@ -63,7 +63,15 @@
         <circle cx="18" cy="9" r="2" fill="currentColor"/>
     </svg>
 </button>
-            <button class="icon-btn energy-toggle-btn" id="energy-pad-toggle" onclick="toggleEnergyPad(event)" title="Vertical Energy Glyph Pad" aria-label="Vertical Energy Glyph Pad" aria-expanded="false">&#x26A1;&#xFE0E;</button>
+            <button class="icon-btn energy-toggle-btn" id="energy-pad-toggle" onclick="toggleEnergyPad(event)" title="Vertical Energy Glyph Pad" aria-label="Vertical Energy Glyph Pad" aria-expanded="false">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="5.5"></circle>
+    <line x1="12" y1="2.5" x2="12" y2="6.5"></line>
+    <line x1="12" y1="17.5" x2="12" y2="21.5"></line>
+    <line x1="2.5" y1="12" x2="6.5" y2="12"></line>
+    <line x1="17.5" y1="12" x2="21.5" y2="12"></line>
+</svg>
+           </button>
             <button type="button" class="icon-btn" id="insights-toggle" onclick="window.toggleInsightsPanel && toggleInsightsPanel(event)" title="Insights (Аналітика)" aria-label="Insights">
                 <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
                     <line x1="6" y1="18.5" x2="6" y2="11.5"/>
@@ -429,7 +437,7 @@ let activeCloudPopupId = null;
 
 // =========================================================
 // =========================================================
-// ⚡︎ VERTICAL ENERGY GLYPH PAD v2 (11 ЗОН + 5×4 + NOTE + ⌖)
+// ⌖ VERTICAL ENERGY GLYPH PAD v2 (11 ЗОН + 5×4 + NOTE + ⌖)
 // =========================================================
 const ENERGY_ZONES = [
     'head',
@@ -3842,7 +3850,7 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '', me
                 }
             });
 
-            // Підключаємо сигнали з вертикальної панелі ⚡︎ energy
+            // Підключаємо сигнали з вертикальної панелі ⌖ energy
             if (typeof hasEnergyGlyphs === 'function' && hasEnergyGlyphs()) {
                 ENERGY_ZONES.forEach(zone => {
                     const st = energyGlyphs[zone];
@@ -6351,7 +6359,7 @@ function getQuickTooltip(category, sym, customHints) {
                 closeQuickCounterPopover();
             }, { passive: true });
 
-            
+
         }
 
         const currCount = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;
@@ -7194,7 +7202,7 @@ function filterItems() {
             };
             energyCard.innerHTML = `
                 <div class="my-state-energy-head">
-                    <span>⚡︎ ENERGY</span>
+                    <span>⌖ ENERGY</span>
                     <span class="my-state-energy-edit">змінити</span>
                 </div>
                 <pre class="report-energy-block">${formatEnergyGlyphHtml()}</pre>
@@ -7590,7 +7598,7 @@ function clearSearch() {
         if (!hasEnergy && entry.energyGlyphs && typeof entry.energyGlyphs === 'object') {
             hasEnergy = Object.values(entry.energyGlyphs).some(z => z && (z.glyphs || z.focus || (z.note && z.note.trim())));
         }
-        if (hasEnergy) tags.push('⚡︎ energy');
+        if (hasEnergy) tags.push('⌖ energy');
 
         return { awrsStr, tags };
     }
@@ -7860,7 +7868,7 @@ function clearSearch() {
                 history[existingIdx] = snapshot;
             } else {
                 history.unshift(snapshot);
-                if (history.length > 101) history.pop();
+                if (history.length > 301) history.pop();
             }
             localStorage.setItem('trackerHistory', JSON.stringify(history));
         }

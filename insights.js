@@ -1,8 +1,9 @@
 // =========================================================
-// 📊 LIVE INSIGHTS MODULE (5 МОДУЛІВ НА РЕАЛЬНИХ ДАНИХ)
+// 📊 LIVE INSIGHTS MODULE (АНАЛІТИКА + НАВІГАЦІЯ ПО ДАТАХ)
 // =========================================================
 window.isInsightsOpen = false;
 let insightsRange = 'today';
+let insightsAnchorDate = null; // null = сьогодні (локальна північ)
 let showInsightsGuides = false;
 
 function escapeInsightsHtml(str) {
@@ -19,6 +20,34 @@ function normInsightsMod(m) {
 
 function cleanInsightsName(name) {
     return String(name || '').replace(/[⭑★]/g, '').trim();
+}
+
+function getInsightsDeltaTone(delta, scaleKey = '') {
+    if (delta === null || delta === undefined || isNaN(delta) || delta === 0) return 'eq';
+    const isSuds = String(scaleKey || '').toLowerCase() === 'suds';
+    const goodDelta = isSuds ? -delta : delta;
+    const abs = Math.abs(goodDelta);
+
+    if (goodDelta > 0) {
+        if (abs >= 3.5) return 'warm-3'; // бурштин / помаранчевий (прорив)
+        if (abs >= 2) return 'warm-2';   // сонячне золото (помітний зсув)
+        return 'warm-1';                 // салатовий (м’який плюс)
+    }
+
+    const negFamily = isSuds ? 'heat' : 'cool';
+    if (abs >= 3.5) return `${negFamily}-3`;
+    if (abs >= 2) return `${negFamily}-2`;
+    return `${negFamily}-1`;
+}
+
+function getInsightsValueTone(scaleKey, val) {
+    if (val === null || val === undefined || isNaN(val)) return 'eq';
+    const keyLow = String(scaleKey || '').toLowerCase();
+    const isBipolar = !['suds', 'arsl', 'vitl'].includes(keyLow);
+    if (typeof getScaleSemanticTone === 'function') {
+        return getScaleSemanticTone({ title: scaleKey, isBipolar }, Math.round(val));
+    }
+    return val > 0 ? 'warm-1' : (val < 0 ? 'cool-1' : 'eq');
 }
 
 function getStatCount(key, range) {
@@ -39,6 +68,100 @@ function getInsightsHistory() {
     }
 }
 
+function toLocalDateStr(d) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function getTodayMidnight() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function getEffectiveAnchorDate() {
+    const today = getTodayMidnight();
+    if (!insightsAnchorDate) return today;
+    const d = new Date(insightsAnchorDate.getFullYear(), insightsAnchorDate.getMonth(), insightsAnchorDate.getDate());
+    return d.getTime() > today.getTime() ? today : d;
+}
+
+function formatShortUkrDate(d) {
+    const months = ['січ', 'лют', 'бер', 'кві', 'тра', 'чер', 'лип', 'сер', 'вер', 'жов', 'лис', 'груд'];
+    return `${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+function getInsightsWindow() {
+    const today = getTodayMidnight();
+    const anchor = getEffectiveAnchorDate();
+    const isCurrentPeriod = anchor.getTime() === today.getTime();
+    const y = anchor.getFullYear();
+    const m = anchor.getMonth();
+    const day = anchor.getDate();
+
+    const anchorStart = anchor.getTime();
+    const winEnd = new Date(y, m, day + 1).getTime();
+
+    if (insightsRange === 'all') {
+        return {
+            winStart: null,
+            winEnd: null,
+            isCurrentPeriod: true,
+            anchor,
+            todayStr: toLocalDateStr(today),
+            anchorStr: toLocalDateStr(anchor),
+            navLabel: 'Весь час',
+            metaLabel: 'весь час',
+            digestTitle: 'Що трекнуто'
+        };
+    }
+
+    if (insightsRange === 'today') {
+        const diffDays = Math.round((today.getTime() - anchorStart) / (24 * 60 * 60 * 1000));
+        const shortD = formatShortUkrDate(anchor);
+        const navLabel = diffDays === 0
+            ? `Сьогодні, ${shortD}`
+            : (diffDays === 1 ? `Вчора, ${shortD}` : `${shortD} ${y !== today.getFullYear() ? y : ''}`.trim());
+        const metaLabel = diffDays === 0 ? 'сьогодні' : (diffDays === 1 ? 'вчора' : shortD);
+        const digestTitle = diffDays === 0
+            ? 'Сьогодні · Що трекнуто'
+            : (diffDays === 1 ? 'Вчора · Що трекнуто' : `${shortD} · Що трекнуто`);
+
+        return {
+            winStart: anchorStart,
+            winEnd,
+            isCurrentPeriod,
+            anchor,
+            todayStr: toLocalDateStr(today),
+            anchorStr: toLocalDateStr(anchor),
+            navLabel,
+            metaLabel,
+            digestTitle
+        };
+    }
+
+    const spanDays = insightsRange === 'week' ? 7 : 30;
+    const startD = new Date(y, m, day - (spanDays - 1));
+    const winStart = startD.getTime();
+    const sameMonth = startD.getMonth() === anchor.getMonth() && startD.getFullYear() === anchor.getFullYear();
+    const rangeTxt = sameMonth
+        ? `${startD.getDate()}–${formatShortUkrDate(anchor)}`
+        : `${formatShortUkrDate(startD)} – ${formatShortUkrDate(anchor)}`;
+
+    return {
+        winStart,
+        winEnd,
+        isCurrentPeriod,
+        anchor,
+        todayStr: toLocalDateStr(today),
+        anchorStr: toLocalDateStr(anchor),
+        navLabel: rangeTxt,
+        metaLabel: isCurrentPeriod ? `${spanDays} днів` : rangeTxt,
+        digestTitle: isCurrentPeriod ? `За ${spanDays} днів · Що трекнуто` : `${rangeTxt} · Що трекнуто`
+    };
+}
+
 function parseEntryTime(entry) {
     const t = String(entry.time || '').trim();
     let dateObj = null;
@@ -55,17 +178,23 @@ function parseEntryTime(entry) {
         }
     }
 
+    const hhmm = dateObj
+        ? `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`
+        : '';
+
     return {
         ts: dateObj ? dateObj.getTime() : null,
-        hour: dateObj ? dateObj.getHours() : null
+        hour: dateObj ? dateObj.getHours() : null,
+        hhmm
     };
 }
 
 function extractSessionData(entry) {
     const itemsObj = (entry && entry.items && typeof entry.items === 'object') ? entry.items : {};
-    const { ts, hour } = parseEntryTime(entry);
+    const { ts, hour, hhmm } = parseEntryTime(entry);
 
     const channels = new Set();
+    const channelCounts = { now: 0, body: 0, emotions: 0, thoughts: 0, doing: 0 };
     const itemNames = [];
     const practices = [];
     const factors = [];
@@ -89,19 +218,20 @@ function extractSessionData(entry) {
             const outVal = val.outTouched ? parseInt(String(val.outText ?? '').replace(/\s+/g, ''), 10) : null;
             if (!isNaN(inVal)) {
                 scales[name] = {
+                    rawCat,
                     inVal,
                     outVal: (outVal !== null && !isNaN(outVal)) ? outVal : null,
                     delta: (outVal !== null && !isNaN(outVal)) ? (outVal - inVal) : null
                 };
                 const valStr = (val.outTouched && val.outText !== undefined)
-    ? `${val.inText} → ${val.outText}`
-    : String(val.inText ?? '').trim();
-trackedLog.push({
-    cat: 'Scales',
-    label: rawCat,
-    dayLabel: valStr ? `${rawCat} ${valStr}` : rawCat,
-    count: 1
-});
+                    ? `${val.inText} → ${val.outText}`
+                    : String(val.inText ?? '').trim();
+                trackedLog.push({
+                    cat: 'Scales',
+                    label: rawCat,
+                    dayLabel: valStr ? `${rawCat} ${valStr}` : rawCat,
+                    count: 1
+                });
             }
             return;
         }
@@ -111,14 +241,14 @@ trackedLog.push({
             const name = rawCat.toLowerCase();
             const inVal = parseInt(String(val.text ?? '').replace(/\s+/g, ''), 10);
             if (!isNaN(inVal)) {
-                scales[name] = { inVal, outVal: null, delta: null };
+                scales[name] = { rawCat, inVal, outVal: null, delta: null };
                 const valStr = String(val.text ?? '').trim();
-trackedLog.push({
-    cat: 'Scales',
-    label: rawCat,
-    dayLabel: valStr ? `${rawCat} ${valStr}` : rawCat,
-    count: 1
-});
+                trackedLog.push({
+                    cat: 'Scales',
+                    label: rawCat,
+                    dayLabel: valStr ? `${rawCat} ${valStr}` : rawCat,
+                    count: 1
+                });
             }
             return;
         }
@@ -126,19 +256,21 @@ trackedLog.push({
         if (key.startsWith('quick_') && val.counts) {
             const rawCat = String(val.quickCat || key.replace('quick_', '')).trim();
             const cat = rawCat.toLowerCase();
-            channels.add(cat);
+            const normCat = cat === 'do' ? 'doing' : cat;
+            channels.add(normCat);
             Object.entries(val.counts).forEach(([rawSym, cnt]) => {
                 const c = Number(cnt) || 0;
                 if (c <= 0) return;
+                if (normCat in channelCounts) channelCounts[normCat] += c;
                 const sym = rawSym.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
                 trackedLog.push({ cat: rawCat, label: sym, count: c, isQuick: true });
-                if (cat === 'doing' || cat === 'do') {
+                if (normCat === 'doing') {
                     if (sym === '⊡') doingQuick.contain += c;
                     else if (sym === '↻' || sym === '✘') doingQuick.auto += c;
                     else if (sym === '•') doingQuick.fact += c;
                     else if (['+', '–', '→', '←', '~'].includes(sym)) doingQuick.impulse += c;
                 }
-                if (cat === 'needs') {
+                if (normCat === 'needs') {
                     if (sym === '✓') needsQuick.met += c;
                     else if (sym === '✘' || sym === '×') needsQuick.unmet += c;
                 }
@@ -149,21 +281,23 @@ trackedLog.push({
         if (key.startsWith('custom_') || key === 'energy_glyph_entry' || key === 'glyph_entry') return;
 
         const cat = String(val.category || '').toLowerCase();
+        const normCat = cat === 'do' ? 'doing' : cat;
         const name = String(val.name || '').trim();
         const mods = Array.isArray(val.mods) ? val.mods : [];
         const normMods = mods.map(normInsightsMod);
         if (!name) return;
 
-        channels.add(cat);
+        channels.add(normCat);
+        if (normCat in channelCounts) channelCounts[normCat] += 1;
         trackedLog.push({ cat: String(val.category || 'Інше').trim(), label: cleanInsightsName(name), count: 1 });
-        if (cat === 'practices' || cat === 'now') {
-            practices.push({ name, cat, mods: normMods });
+        if (normCat === 'practices' || normCat === 'now') {
+            practices.push({ name, cat: normCat, mods: normMods });
         } else {
-            itemNames.push({ name, cat, mods: normMods });
+            itemNames.push({ name, cat: normCat, mods: normMods });
         }
 
-        if (cat.includes('factor')) factors.push(name);
-        if (cat === 'emotions') {
+        if (normCat.includes('factor')) factors.push(name);
+        if (normCat === 'emotions') {
             emotions.push({
                 name: cleanInsightsName(name),
                 suppressed: normMods.includes('×'),
@@ -173,16 +307,16 @@ trackedLog.push({
                 expressed: normMods.includes('≈')
             });
         }
-        if (cat === 'thoughts') thoughts.push(cleanInsightsName(name));
-        if (cat === 'parts') parts.push(cleanInsightsName(name));
-        if (cat === 'needs') {
+        if (normCat === 'thoughts') thoughts.push(cleanInsightsName(name));
+        if (normCat === 'parts') parts.push(cleanInsightsName(name));
+        if (normCat === 'needs') {
             const cleanNeed = cleanInsightsName(name);
             const isMet = normMods.includes('✓');
             const isUnmet = normMods.includes('✘') || normMods.includes('×');
             needs.push({ name: cleanNeed, met: isMet, unmet: isUnmet });
             if (isUnmet) unmetNeeds.push(cleanNeed);
         }
-        if (cat === 'doing' || cat === 'do') {
+        if (normCat === 'doing') {
             if (normMods.includes('⊡')) doingQuick.contain += 1;
             if (normMods.includes('↻') || normMods.includes('✘')) doingQuick.auto += 1;
             if (normMods.includes('~')) doingQuick.impulse += 1;
@@ -201,9 +335,155 @@ trackedLog.push({
     const isStress = (awrsIn !== null && awrsIn <= -1) || (sudsIn !== null && sudsIn >= 5) || doingQuick.auto > 0;
 
     return {
-        ts, hour, channels, itemNames, practices, factors, emotions, thoughts,
+        sessionId: entry.sessionId || '',
+        ts, hour, hhmm, channels, channelCounts, itemNames, practices, factors, emotions, thoughts,
         parts, needs, unmetNeeds, needsQuick, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog
     };
+}
+
+function updateInsightsNavBar(win, earliestTs) {
+    const navBar = document.getElementById('insights-date-nav');
+    if (!navBar) return;
+
+    if (insightsRange === 'all') {
+        navBar.style.display = 'none';
+        return;
+    }
+
+    navBar.style.display = 'flex';
+    const prevBtn = document.getElementById('ins-nav-prev');
+    const nextBtn = document.getElementById('ins-nav-next');
+    const resetBtn = document.getElementById('ins-nav-reset');
+    const labelEl = document.getElementById('ins-nav-label');
+    const pickerEl = document.getElementById('ins-nav-picker');
+
+    if (labelEl) labelEl.textContent = win.navLabel;
+    if (pickerEl) {
+        pickerEl.max = win.todayStr;
+        pickerEl.value = win.anchorStr;
+    }
+    if (prevBtn) prevBtn.disabled = (earliestTs === null || win.winStart <= earliestTs);
+    if (nextBtn) nextBtn.disabled = win.isCurrentPeriod;
+    if (resetBtn) resetBtn.style.display = win.isCurrentPeriod ? 'none' : 'inline-flex';
+}
+
+function buildWeeklyScalesSummaryHtml(sessions) {
+    const scaleAgg = {};
+    sessions.forEach(s => {
+        Object.entries(s.scales || {}).forEach(([key, sc]) => {
+            if (!sc || typeof sc.inVal !== 'number') return;
+            if (!scaleAgg[key]) {
+                scaleAgg[key] = { label: sc.rawCat || key.toUpperCase(), inSum: 0, n: 0, deltaSum: 0, deltaN: 0 };
+            }
+            const a = scaleAgg[key];
+            a.inSum += sc.inVal;
+            a.n += 1;
+            if (typeof sc.delta === 'number') {
+                a.deltaSum += sc.delta;
+                a.deltaN += 1;
+            }
+        });
+    });
+
+    const entries = Object.values(scaleAgg).sort((a, b) => {
+        if (a.label.toLowerCase() === 'awrs') return -1;
+        if (b.label.toLowerCase() === 'awrs') return 1;
+        return b.n - a.n;
+    });
+    if (entries.length === 0) return '';
+
+    const chips = entries.map(a => {
+        const avgIn = a.inSum / a.n;
+        const inSign = avgIn > 0 ? '+' : '';
+        let deltaPart = '';
+        let tone = getInsightsValueTone(a.label, avgIn);
+        if (a.deltaN > 0) {
+            const avgD = a.deltaSum / a.deltaN;
+            const dSign = avgD > 0 ? '+' : '';
+            tone = getInsightsDeltaTone(avgD, a.label);
+            deltaPart = ` <span class="ins-scale-delta ins-tone tone-${tone}">Δ${dSign}${avgD.toFixed(1)}</span>`;
+        }
+        return `<span class="ins-chip ins-scale-chip ins-tone tone-${tone}" title="Замірів: ${a.n}">${escapeInsightsHtml(a.label)} <b>${inSign}${avgIn.toFixed(1)}</b>${deltaPart}</span>`;
+     }).join('');
+
+    return `
+        <div class="ins-chip-group">
+            <div class="ins-cat-head"><span class="ins-chip-label">Scales · середнє</span></div>
+            <div class="ins-chips-row">${chips}</div>
+        </div>`;
+}
+
+function buildDayTimelineHtml(sessions) {
+    if (!sessions || sessions.length === 0) return '';
+    const ordered = [...sessions].sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const canEdit = typeof openHistorySessionForEdit === 'function';
+
+    const rows = ordered.map(s => {
+        const scaleBadges = [];
+        const scOrder = ['awrs', ...Object.keys(s.scales || {}).filter(k => k !== 'awrs')];
+        scOrder.forEach(k => {
+            const sc = s.scales && s.scales[k];
+            if (!sc) return;
+            const inTxt = sc.inVal > 0 ? `+${sc.inVal}` : `${sc.inVal}`;
+            const valTxt = sc.outVal !== null
+                ? `${inTxt}→${sc.outVal > 0 ? `+${sc.outVal}` : sc.outVal}`
+                : inTxt;
+            const tone = sc.delta !== null
+                ? getInsightsDeltaTone(sc.delta, k)
+                : getInsightsValueTone(k, sc.inVal);
+            const cls = `ins-tone tone-${tone}`;
+            scaleBadges.push(`<span class="ins-tl-scale ${cls}">${escapeInsightsHtml(sc.rawCat || k.toUpperCase())} ${valTxt}</span>`);
+        });
+
+        const wordItems = [];
+        const seen = new Set();
+        (s.trackedLog || []).forEach(it => {
+            if (it.isQuick || it.cat === 'Scales') return;
+            if (!seen.has(it.label)) {
+                seen.add(it.label);
+                wordItems.push(it.label);
+            }
+        });
+
+        let previewHtml = '';
+        if (wordItems.length > 0) {
+            const shown = wordItems.slice(0, 4).map(escapeInsightsHtml).join(', ');
+            const more = wordItems.length > 4 ? ` <span class="ins-tl-more">+${wordItems.length - 4}</span>` : '';
+            previewHtml = `${shown}${more}`;
+        } else {
+            const quickOnly = (s.trackedLog || []).filter(it => it.isQuick).slice(0, 5);
+            if (quickOnly.length > 0) {
+                previewHtml = quickOnly.map(it => {
+                    const sym = typeof renderQuickSymbol === 'function'
+                        ? `<span class="ins-q-svg">${renderQuickSymbol(it.label)}</span>`
+                        : escapeInsightsHtml(it.label);
+                    return `${sym}${it.count > 1 ? `×${it.count}` : ''}`;
+                }).join(' ');
+            } else {
+                previewHtml = `<span class="ins-tl-more">шкали / тіло</span>`;
+            }
+        }
+
+        const editBtn = (canEdit && s.sessionId)
+            ? `<button type="button" class="ins-tl-edit" onclick="openSessionFromInsights('${escapeInsightsHtml(s.sessionId)}', event)" title="Редагувати сесію">✎</button>`
+            : '';
+
+        return `
+            <div class="ins-tl-row">
+                <span class="ins-tl-time">${s.hhmm || '--:--'}</span>
+                <div class="ins-tl-body">
+                    ${scaleBadges.length ? `<div class="ins-tl-scales">${scaleBadges.join('')}</div>` : ''}
+                    <div class="ins-tl-tags">${previewHtml}</div>
+                </div>
+                ${editBtn}
+            </div>`;
+    }).join('');
+
+    return `
+        <div class="ins-timeline">
+            <div class="ins-subhead" style="margin-top:0; margin-bottom:4px;">Хронологія дня</div>
+            ${rows}
+        </div>`;
 }
 
 function renderInsightsPanel() {
@@ -214,57 +494,60 @@ function renderInsightsPanel() {
 
     const history = getInsightsHistory();
     const allSessions = history.map(extractSessionData);
-    const nowD = new Date();
-    const startOfToday = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate()).getTime();
-    const cutoff7d = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    const cutoff30d = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const datedTs = allSessions.map(s => s.ts).filter(t => t !== null);
+    const earliestTs = datedTs.length > 0 ? Math.min(...datedTs) : null;
 
-    const sessions = insightsRange === 'today'
-        ? allSessions.filter(s => s.ts !== null && s.ts >= startOfToday)
-        : insightsRange === 'week'
-            ? allSessions.filter(s => s.ts !== null && s.ts >= cutoff7d)
-            : insightsRange === 'month'
-                ? allSessions.filter(s => s.ts === null || s.ts >= cutoff30d)
-                : allSessions;
+    const win = getInsightsWindow();
+    updateInsightsNavBar(win, earliestTs);
+
+    const sessions = insightsRange === 'all'
+        ? allSessions
+        : allSessions.filter(s => s.ts !== null && s.ts >= win.winStart && s.ts < win.winEnd);
+
     const totalStatKeys = Object.keys(trackerStats || {}).length;
+    const useServerStatsForAll = (insightsRange === 'all' && totalStatKeys > 0);
 
     const rangeLabels = { today: '1D', week: '7D', month: '30D', all: 'ALL' };
-    const periodNames = { today: 'сьогодні', week: '7 днів', month: '30 днів', all: 'весь час' };
     if (rangeBtn) rangeBtn.textContent = rangeLabels[insightsRange] || '30D';
-    if (metaEl) {
-        const periodLbl = periodNames[insightsRange] || '30 днів';
-        metaEl.textContent = `${sessions.length} сесій · ${periodLbl}`;
-    }
+    if (metaEl) metaEl.textContent = `${sessions.length} сесій · ${win.metaLabel}`;
 
     // ---------------------------------------------------------
     // МОДУЛЬ 0: ЗРІЗ «ЩО ТРЕКНУТО» (для 1D та 7D)
     // ---------------------------------------------------------
     let digestSectionHtml = '';
     if (insightsRange === 'today' || insightsRange === 'week') {
+        const isWeek = insightsRange === 'week';
         const byCat = {};
         let totalMarks = 0;
         let energyMarks = 0;
+        const activeChannelsSet = new Set();
 
         sessions.forEach(s => {
             (s.trackedLog || []).forEach(entry => {
+                totalMarks += entry.count;
+                activeChannelsSet.add(entry.cat.toLowerCase());
+                if (entry.cat === 'Scales') return; // Шкали виводимо окремо (хронологія в 1D, середні в 7D)
                 if (!byCat[entry.cat]) byCat[entry.cat] = {};
-                const lbl = (insightsRange === 'today' && entry.dayLabel) ? entry.dayLabel : entry.label;
+                const lbl = entry.label;
                 if (!byCat[entry.cat][lbl]) {
                     byCat[entry.cat][lbl] = { count: 0, isQuick: !!entry.isQuick };
                 }
                 byCat[entry.cat][lbl].count += entry.count;
-                totalMarks += entry.count;
             });
             if (s.energyZones) {
                 const hasE = ENERGY_ZONES.some(z => {
                     const st = s.energyZones[z];
                     return st && (st.glyphs || st.focus || (st.note && st.note.trim()));
                 });
-                if (hasE) { energyMarks++; totalMarks++; }
+                if (hasE) {
+                    energyMarks++;
+                    totalMarks++;
+                    activeChannelsSet.add('energy_pad');
+                }
             }
         });
 
-        const catOrder = ['now', 'body', 'emotions', 'thoughts', 'doing', 'scales', 'factors', 'practices', 'parts', 'needs', 'boundaries'];
+        const catOrder = ['now', 'body', 'emotions', 'thoughts', 'doing', 'factors', 'practices', 'parts', 'needs', 'boundaries', 'inbox'];
         const sortedCats = Object.keys(byCat).sort((a, b) => {
             const ia = catOrder.indexOf(a.toLowerCase());
             const ib = catOrder.indexOf(b.toLowerCase());
@@ -273,70 +556,114 @@ function renderInsightsPanel() {
 
         let digestInner = '';
         if (sessions.length === 0) {
-            digestInner = `<div class="ins-muted">${insightsRange === 'today' ? 'Сьогодні ще немає збережених записів.' : 'За останні 7 днів записів ще немає.'}</div>`;
+            digestInner = `<div class="ins-muted">За вибраний період (${escapeInsightsHtml(win.navLabel)}) збережених записів немає.</div>`;
         } else {
             const groupsHtml = sortedCats.map(cat => {
                 const entries = Object.entries(byCat[cat]).sort((a, b) => b[1].count - a[1].count);
-                const chips = entries.map(([lbl, info]) => {
-                    const content = (info.isQuick && typeof renderQuickSymbol === 'function')
-                        ? `<span class="ins-q-svg">${renderQuickSymbol(lbl)}</span>`
-                        : escapeInsightsHtml(lbl);
-                    return `<span class="ins-chip">${content}${info.count > 1 ? ` <b>×${info.count}</b>` : ''}</span>`;
-                }).join('');
+                const quickEntries = entries.filter(([, info]) => info.isQuick);
+                const cardEntries = entries.filter(([, info]) => !info.isQuick);
+
+                const quickInlineHtml = quickEntries.length > 0
+                    ? `<div class="ins-quick-inline">${quickEntries.map(([lbl, info]) => {
+                        const sym = typeof renderQuickSymbol === 'function'
+                            ? `<span class="ins-q-svg">${renderQuickSymbol(lbl)}</span>`
+                            : escapeInsightsHtml(lbl);
+                        return `<span class="ins-qi-item">${sym}${info.count > 1 ? `<b>×${info.count}</b>` : ''}</span>`;
+                    }).join('')}</div>`
+                    : '';
+
+                let cardsRowHtml = '';
+                if (cardEntries.length > 0) {
+                    if (isWeek) {
+                        const mainCards = cardEntries.filter(([, info]) => info.count >= 2);
+                        const tailCards = cardEntries.filter(([, info]) => info.count < 2);
+
+                        const mainHtml = mainCards.map(([lbl, info]) =>
+                            `<span class="ins-chip">${escapeInsightsHtml(lbl)} <b>×${info.count}</b></span>`
+                        ).join('');
+
+                        const tailHtml = tailCards.map(([lbl]) =>
+                            `<span class="ins-chip is-tail">${escapeInsightsHtml(lbl)}</span>`
+                        ).join('');
+
+                        const btnLbl = mainCards.length > 0
+                            ? `+ ще ${tailCards.length}`
+                            : `+ ${tailCards.length} од.`;
+                        const tailBtn = tailCards.length > 0
+                            ? `<button type="button" class="ins-chip ins-tail-btn" data-more="${btnLbl}" data-less="згорнути" onclick="toggleInsTail(this, event)">${btnLbl}</button>`
+                            : '';
+
+                        cardsRowHtml = `<div class="ins-chips-row">${mainHtml}${tailHtml}${tailBtn}</div>`;
+                    } else {
+                        const allCardsHtml = cardEntries.map(([lbl, info]) =>
+                            `<span class="ins-chip">${escapeInsightsHtml(lbl)}${info.count > 1 ? ` <b>×${info.count}</b>` : ''}</span>`
+                        ).join('');
+                        cardsRowHtml = `<div class="ins-chips-row">${allCardsHtml}</div>`;
+                    }
+                }
+
                 return `
                     <div class="ins-chip-group">
-                        <div class="ins-chip-label">${escapeInsightsHtml(cat)}</div>
-                        <div class="ins-chips-row">${chips}</div>
+                        <div class="ins-cat-head">
+                            <span class="ins-chip-label">${escapeInsightsHtml(cat)}</span>
+                            ${quickInlineHtml}
+                        </div>
+                        ${cardsRowHtml}
                     </div>`;
             }).join('');
 
+            const weeklyScalesHtml = isWeek ? buildWeeklyScalesSummaryHtml(sessions) : '';
+            const dayTimelineHtml = !isWeek ? buildDayTimelineHtml(sessions) : '';
+
             const energyChip = energyMarks > 0
-                ? `<div class="ins-chip-group"><div class="ins-chip-label">Energy Pad</div><div class="ins-chips-row"><span class="ins-chip">⚡︎ зріз тіла <b>×${energyMarks}</b></span></div></div>`
+                ? `<div class="ins-chip-group"><div class="ins-cat-head"><span class="ins-chip-label">Energy Pad</span><div class="ins-quick-inline"><span class="ins-qi-item">⌖ зріз тіла <b>×${energyMarks}</b></span></div></div></div>`
                 : '';
 
             digestInner = `
-                <div class="ins-kpi-row" style="margin-bottom:10px;">
+                <div class="ins-kpi-row" style="margin-bottom:8px;">
                     <div class="ins-kpi"><span class="ins-kpi-num">${sessions.length}</span><span class="ins-kpi-lbl">сесій</span></div>
                     <div class="ins-kpi"><span class="ins-kpi-num">${totalMarks}</span><span class="ins-kpi-lbl">позначок усього</span></div>
-                    <div class="ins-kpi"><span class="ins-kpi-num">${sortedCats.length + (energyMarks ? 1 : 0)}</span><span class="ins-kpi-lbl">активних каналів</span></div>
+                    <div class="ins-kpi"><span class="ins-kpi-num">${activeChannelsSet.size}</span><span class="ins-kpi-lbl">активних каналів</span></div>
                 </div>
-                <div class="ins-chips-wrap" style="margin-top:0; padding-top:0; border-top:none;">${groupsHtml}${energyChip}</div>`;
+                ${dayTimelineHtml}
+                ${dayTimelineHtml ? '<div class="ins-divider"></div>' : ''}
+                <div class="ins-chips-wrap" style="margin-top:0; padding-top:0; border-top:none;">${groupsHtml}${weeklyScalesHtml}${energyChip}</div>`;
         }
 
         digestSectionHtml = `
             <section class="ins-card">
-                <div class="ins-card-title">${insightsRange === 'today' ? 'Сьогодні · Що трекнуто' : 'За 7 днів · Що трекнуто'}</div>
+                <div class="ins-card-title">${escapeInsightsHtml(win.digestTitle)}${isWeek && sessions.length > 0 ? ' <span class="ins-title-hint">· повтори ≥ 2×</span>' : ''}</div>
                 ${digestInner}
             </section>`;
     }
 
     // ---------------------------------------------------------
-    // МОДУЛЬ 1: БАЛАНС 5 КАНАЛІВ, «М'ЯЗ ПАУЗИ» ТА РИТМ AWRS
+    // МОДУЛЬ 1: БАЛАНС 5 КАНАЛІВ, «М'ЯЗ ПАУЗИ» ТА РИТМ AWRS (IN → OUT)
     // ---------------------------------------------------------
     const coreChannels = ['now', 'body', 'emotions', 'thoughts', 'doing'];
     const chCounts = { now: 0, body: 0, emotions: 0, thoughts: 0, doing: 0 };
 
-    parsedBlocks.forEach(b => {
-        if (b.type !== 'category') return;
-        const cKey = String(b.title || '').toLowerCase();
-        if (!(cKey in chCounts)) return;
-        b.items.forEach(it => {
-            if (it.type === 'item' && it.name) chCounts[cKey] += getStatCount(it.name, insightsRange);
-        });
-        if (Array.isArray(b.quick)) {
-            b.quick.forEach(sym => {
-                chCounts[cKey] += getStatCount(`${b.title}:${sym}`, insightsRange);
+    if (useServerStatsForAll) {
+        parsedBlocks.forEach(b => {
+            if (b.type !== 'category') return;
+            const cKey = String(b.title || '').toLowerCase();
+            if (!(cKey in chCounts)) return;
+            b.items.forEach(it => {
+                if (it.type === 'item' && it.name) chCounts[cKey] += getStatCount(it.name, 'all');
             });
-        }
-    });
+            if (Array.isArray(b.quick)) {
+                b.quick.forEach(sym => {
+                    chCounts[cKey] += getStatCount(`${b.title}:${sym}`, 'all');
+                });
+            }
+        });
+    } else {
+        sessions.forEach(s => {
+            coreChannels.forEach(ch => { chCounts[ch] += (s.channelCounts[ch] || 0); });
+        });
+    }
 
     const totalCoreClicks = Object.values(chCounts).reduce((a, b) => a + b, 0);
-
-    const doingBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'doing');
-    const doingTitle = doingBlock ? doingBlock.title : 'doing';
-    const statContain = getStatCount(`${doingTitle}:⊡`, insightsRange);
-    const statAuto = getStatCount(`${doingTitle}:↻`, insightsRange) + getStatCount(`${doingTitle}:✘`, insightsRange);
-    const statImpulse = ['+', '–', '→', '←', '~'].reduce((s, sym) => s + getStatCount(`${doingTitle}:${sym}`, insightsRange), 0);
 
     let histContain = 0, histAuto = 0, histImpulse = 0;
     sessions.forEach(s => {
@@ -345,24 +672,39 @@ function renderInsightsPanel() {
         histImpulse += s.doingQuick.impulse;
     });
 
-    const totalContain = Math.max(statContain, histContain);
-    const totalAuto = Math.max(statAuto, histAuto);
-    const totalImpulse = Math.max(statImpulse, histImpulse);
+    let totalContain = histContain;
+    let totalAuto = histAuto;
+    let totalImpulse = histImpulse;
+
+    if (useServerStatsForAll) {
+        const doingBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'doing');
+        const doingTitle = doingBlock ? doingBlock.title : 'doing';
+        const statContain = getStatCount(`${doingTitle}:⊡`, 'all');
+        const statAuto = getStatCount(`${doingTitle}:↻`, 'all') + getStatCount(`${doingTitle}:✘`, 'all');
+        const statImpulse = ['+', '–', '→', '←', '~'].reduce((s, sym) => s + getStatCount(`${doingTitle}:${sym}`, 'all'), 0);
+        totalContain = Math.max(statContain, histContain);
+        totalAuto = Math.max(statAuto, histAuto);
+        totalImpulse = Math.max(statImpulse, histImpulse);
+    }
+
     const pauseDenom = totalContain + totalAuto;
     const pauseRatio = pauseDenom > 0 ? Math.round((totalContain / pauseDenom) * 100) : null;
 
     const timeBuckets = [
-        { label: 'Ранок', sum: 0, n: 0 },
-        { label: 'День', sum: 0, n: 0 },
-        { label: 'Вечір', sum: 0, n: 0 },
-        { label: 'Ніч', sum: 0, n: 0 }
+        { label: 'Ранок', inSum: 0, finalSum: 0, n: 0, outN: 0 },
+        { label: 'День', inSum: 0, finalSum: 0, n: 0, outN: 0 },
+        { label: 'Вечір', inSum: 0, finalSum: 0, n: 0, outN: 0 },
+        { label: 'Ніч', inSum: 0, finalSum: 0, n: 0, outN: 0 }
     ];
     sessions.forEach(s => {
         if (s.hour === null || !s.scales.awrs) return;
         const h = s.hour;
         const idx = (h >= 6 && h <= 11) ? 0 : (h >= 12 && h <= 17) ? 1 : (h >= 18 && h <= 22) ? 2 : 3;
-        timeBuckets[idx].sum += s.scales.awrs.inVal;
+        const sc = s.scales.awrs;
+        timeBuckets[idx].inSum += sc.inVal;
+        timeBuckets[idx].finalSum += (sc.outVal !== null ? sc.outVal : sc.inVal);
         timeBuckets[idx].n += 1;
+        if (sc.outVal !== null) timeBuckets[idx].outN += 1;
     });
     const hasAwrsRhythm = timeBuckets.some(b => b.n > 0);
 
@@ -394,25 +736,43 @@ function renderInsightsPanel() {
                     <span class="ins-kpi-lbl">помічено імпульсів</span>
                 </div>
             </div>`
-        : `<div class="ins-muted">Починай позначати <b>⊡</b> та <b>✘</b> у Doing – тут з’явиться індекс утримання паузи.</div>`;
+        : `<div class="ins-muted">Починай позначати <b>⊡</b> та <b>↻</b> у Doing – тут з’явиться індекс утримання паузи.</div>`;
 
     const rhythmHtml = hasAwrsRhythm
         ? `<div class="ins-rhythm-grid">${timeBuckets.map(b => {
             if (b.n === 0) {
                 return `<div class="ins-rhythm-row is-empty"><span class="ins-r-lbl">${b.label}</span><div class="ins-r-track"><span class="ins-r-zero"></span></div><span class="ins-r-val">·</span></div>`;
             }
-            const avg = b.sum / b.n;
-            const pct = Math.min(50, Math.abs(avg) / 5 * 50);
-            const left = avg >= 0 ? 50 : (50 - pct);
-            const sign = avg > 0 ? '+' : '';
+            const avgIn = b.inSum / b.n;
+            const avgOut = b.finalSum / b.n;
+            const inPos = Math.max(2, Math.min(98, 50 + (avgIn / 5) * 50));
+            const outPos = Math.max(2, Math.min(98, 50 + (avgOut / 5) * 50));
+            const pct = Math.min(50, Math.abs(avgIn) / 5 * 50);
+            const left = avgIn >= 0 ? 50 : (50 - pct);
+            const signIn = avgIn > 0 ? '+' : '';
+            const signOut = avgOut > 0 ? '+' : '';
+
+            let shiftVisual = '';
+            let valText = `${signIn}${avgIn.toFixed(1)}`;
+            if (b.outN > 0) {
+                valText = `${signIn}${avgIn.toFixed(1)}<span class="ins-r-arr">→</span><span class="${avgOut > avgIn ? 'is-pos' : avgOut < avgIn ? 'is-neg' : ''}">${signOut}${avgOut.toFixed(1)}</span>`;
+                if (Math.abs(avgOut - avgIn) >= 0.05) {
+                    const vLeft = Math.min(inPos, outPos);
+                    const vWidth = Math.max(2, Math.abs(outPos - inPos));
+                    const vCls = avgOut >= avgIn ? 'is-pos' : 'is-neg';
+                    shiftVisual = `<div class="ins-r-vector ${vCls}" style="left:${vLeft}%;width:${vWidth}%"></div><span class="ins-r-dot ${vCls}" style="left:${outPos}%"></span>`;
+                }
+            }
+
             return `
                 <div class="ins-rhythm-row">
                     <span class="ins-r-lbl">${b.label} <small>(${b.n})</small></span>
                     <div class="ins-r-track">
                         <span class="ins-r-zero"></span>
-                        <div class="ins-r-fill ${avg < 0 ? 'is-neg' : ''}" style="left:${left}%;width:${Math.max(4, pct)}%"></div>
+                        <div class="ins-r-fill ${avgIn < 0 ? 'is-neg' : ''} ${b.outN > 0 ? 'has-shift' : ''}" style="left:${left}%;width:${Math.max(4, pct)}%"></div>
+                        ${shiftVisual}
                     </div>
-                    <span class="ins-r-val">${sign}${avg.toFixed(1)}</span>
+                    <span class="ins-r-val">${valText}</span>
                 </div>`;
         }).join('')}</div>`
         : `<div class="ins-muted">Фіксуй шкалу <b>AWRS</b> у різний час доби, щоб побачити карту ясності та спадів.</div>`;
@@ -421,7 +781,7 @@ function renderInsightsPanel() {
     // ПОПЕРЕДНІЙ ПІДРАХУНОК 11 ЗОН ТІЛА (ДЛЯ БЛОКУ 2 І БЛОКУ 5)
     // ---------------------------------------------------------
     const zoneAgg = {};
-    ENERGY_ZONES.forEach(z => { zoneAgg[z] = { count: 0, focus: 0, glyphs: {} }; });
+    ENERGY_ZONES.forEach(z => { zoneAgg[z] = { count: 0, focus: 0, glyphs: {}, lastNote: '' }; });
     let energySessionsCount = 0;
 
     sessions.forEach(s => {
@@ -431,10 +791,12 @@ function renderInsightsPanel() {
             const st = s.energyZones[z];
             if (!st) return;
             const g = (st.glyphs || '').replace(/[\uFE0E\uFE0F]/g, '').trim();
-            if (g || st.focus || (st.note && st.note.trim())) {
+            const n = (st.note || '').trim();
+            if (g || st.focus || n) {
                 hasAnyInSession = true;
                 zoneAgg[z].count += 1;
                 if (st.focus) zoneAgg[z].focus += 1;
+                if (n) zoneAgg[z].lastNote = n;
                 Array.from(g).forEach(ch => {
                     zoneAgg[z].glyphs[ch] = (zoneAgg[z].glyphs[ch] || 0) + 1;
                 });
@@ -501,28 +863,49 @@ function renderInsightsPanel() {
     }
 
     const practicesBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'practices');
-    if (practicesBlock && totalStatKeys > 0) {
+    if (practicesBlock) {
         const excludeNames = new Set(['awrs', 'routine', 'mibo', 'arsl', 'flow', 'valn', 'ctrl', 'intn', 'suds', 'vitl']);
         const practiceSet = new Set(practicesBlock.items.filter(i => i.type === 'item').map(i => i.name.toLowerCase()));
-        const topTriggers = Object.keys(trackerStats)
-            .filter(k => !k.includes(':') && !excludeNames.has(k.toLowerCase()) && !practiceSet.has(k.toLowerCase()))
-            .map(k => ({ name: k, clean: k.toLowerCase().replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/u, '').trim(), count: getStatCount(k, insightsRange) }))
-            .filter(x => x.count >= 2 && x.clean.length > 2)
-            .sort((a, b) => b.count - a.count)
-            .slice(0, 10);
+        const usedPracticesEver = new Set();
+        allSessions.forEach(s => s.practices.forEach(p => usedPracticesEver.add(cleanInsightsName(p.name).toLowerCase())));
+
+        let topTriggers = [];
+        if (useServerStatsForAll) {
+            topTriggers = Object.keys(trackerStats)
+                .filter(k => !k.includes(':') && !excludeNames.has(k.toLowerCase()) && !practiceSet.has(k.toLowerCase()))
+                .map(k => ({ name: k, clean: k.toLowerCase().replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/u, '').trim(), count: getStatCount(k, 'all') }))
+                .filter(x => x.count >= 2 && x.clean.length > 2)
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 10);
+        } else {
+            const trigFreq = {};
+            sessions.forEach(s => {
+                s.itemNames.forEach(it => {
+                    const clean = cleanInsightsName(it.name).toLowerCase().replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/u, '').trim();
+                    if (!clean || clean.length <= 2 || excludeNames.has(clean) || practiceSet.has(clean)) return;
+                    trigFreq[clean] = (trigFreq[clean] || 0) + 1;
+                });
+            });
+            topTriggers = Object.entries(trigFreq)
+                .filter(([, c]) => c >= 2)
+                .map(([clean, count]) => ({ name: clean, clean, count }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 10);
+        }
 
         const unusedGolden = [];
         practicesBlock.items.forEach(p => {
             if (p.type !== 'item' || !p.name) return;
             const stars = (p.name.match(/[⭑★]/g) || []).length;
             if (stars < 2) return;
-            const used = getStatCount(p.name, 'all') + getStatCount(cleanInsightsName(p.name), 'all');
+            const cleanP = cleanInsightsName(p.name);
+            const used = getStatCount(p.name, 'all') + getStatCount(cleanP, 'all') + (usedPracticesEver.has(cleanP.toLowerCase()) ? 1 : 0);
             if (used > 0) return;
 
             const pTrigs = (p.triggers || []).map(t => t.toLowerCase().replace(/\*+$/, '').trim());
             const hits = topTriggers.filter(tt => pTrigs.includes(tt.clean));
             if (hits.length > 0) {
-                unusedGolden.push({ name: cleanInsightsName(p.name), hits: hits.map(h => h.clean), score: hits.length * 10 + stars });
+                unusedGolden.push({ name: cleanP, hits: hits.map(h => h.clean), score: hits.length * 10 + stars });
             }
         });
         unusedGolden.sort((a, b) => b.score - a.score);
@@ -614,10 +997,18 @@ function renderInsightsPanel() {
         : `<div class="ins-muted">Поки явних сліпих зон не виявлено (потрібно ~10–15 різноманітних сесій для глибшого сканування).</div>`;
 
     // ---------------------------------------------------------
-    // МОДУЛЬ 3: ФАКТОРИ → СТАН, МІЖКАНАЛЬНІ ЗВ'ЯЗКИ (LIFT) & ПЕРЕДВІСНИКИ
+    // МОДУЛЬ 3: ФАКТОРИ → СТАН, МІЖКАНАЛЬНІ ЗВ'ЯЗКИ (БЕЗ ДУБЛІВ) & ПЕРЕДВІСНИКИ
     // ---------------------------------------------------------
 
     // 3A. Фактори (тригери контексту) -> середній AWRS + найчастіший супутник
+    const factorNamesSet = new Set();
+    const factorsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title || '').toLowerCase().includes('factor'));
+    if (factorsBlock) {
+        factorsBlock.items.forEach(it => {
+            if (it.type === 'item' && it.name) factorNamesSet.add(cleanInsightsName(it.name).toLowerCase());
+        });
+    }
+
     const factorAgg = {};
     sessions.forEach(s => {
         const uniqFactors = [...new Set(s.factors.map(cleanInsightsName))];
@@ -625,13 +1016,14 @@ function renderInsightsPanel() {
 
         const companions = [...new Set(
             s.itemNames
-                .filter(it => ['emotions', 'doing', 'do', 'body', 'thoughts'].includes(it.cat))
+                .filter(it => ['emotions', 'doing', 'body', 'thoughts'].includes(it.cat))
                 .map(it => cleanInsightsName(it.name))
                 .filter(n => n.toLowerCase() !== 'routine')
         )];
 
         uniqFactors.forEach(f => {
             if (!f || f.toLowerCase() === 'routine') return;
+            factorNamesSet.add(f.toLowerCase());
             if (!factorAgg[f]) {
                 factorAgg[f] = { name: f, count: 0, stress: 0, awrsSum: 0, awrsN: 0, comp: {} };
             }
@@ -665,8 +1057,8 @@ function renderInsightsPanel() {
             let badgeHtml = '';
             if (f.awrsN > 0) {
                 const avg = f.awrsSum / f.awrsN;
-                const cls = avg <= -1 ? 'is-neg' : avg >= 1 ? 'is-pos' : '';
-                badgeHtml = `<span class="ins-delta-pill ${cls}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`;
+                const tone = getInsightsValueTone('AWRS', avg);
+                badgeHtml = `<span class="ins-delta-pill ins-tone tone-${tone}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`;
             } else {
                 badgeHtml = `<span class="ins-delta-pill ${stressPct >= 60 ? 'is-neg' : ''}">${stressPct}% спад</span>`;
             }
@@ -678,8 +1070,8 @@ function renderInsightsPanel() {
         }).join('')
         : '';
 
-    // 3B. Локальні міжканальні зв'язки (Lift по збережених сесіях)
-    const linkChannels = new Set(['body', 'emotions', 'thoughts', 'doing', 'do', 'factors']);
+    // 3B. Внутрішні міжканальні зв'язки (Lift; factors виключено, щоб не дублювати 3A)
+    const linkChannels = new Set(['body', 'emotions', 'thoughts', 'doing']);
     const itemFreq = {};
     const itemCatMap = {};
     const pairFreq = {};
@@ -688,12 +1080,11 @@ function renderInsightsPanel() {
     sessions.forEach(s => {
         const uniqMap = new Map();
         s.itemNames.forEach(it => {
-            const normCat = it.cat === 'do' ? 'doing' : (it.cat.includes('factor') ? 'factors' : it.cat);
-            if (!linkChannels.has(normCat)) return;
+            if (!linkChannels.has(it.cat)) return;
             const clean = cleanInsightsName(it.name);
             const key = clean.toLowerCase();
             if (!clean || key === 'routine' || key === 'awrs') return;
-            if (!uniqMap.has(key)) uniqMap.set(key, { key, label: clean, cat: normCat });
+            if (!uniqMap.has(key)) uniqMap.set(key, { key, label: clean, cat: it.cat });
         });
 
         const arr = Array.from(uniqMap.values());
@@ -704,7 +1095,7 @@ function renderInsightsPanel() {
 
         for (let i = 0; i < arr.length; i++) {
             for (let j = i + 1; j < arr.length; j++) {
-                if (arr[i].cat === arr[j].cat) continue; // Лише міжканальні зв'язки (емоція ↔ дія, тіло ↔ думка тощо)
+                if (arr[i].cat === arr[j].cat) continue;
                 const [first, second] = arr[i].key < arr[j].key ? [arr[i], arr[j]] : [arr[j], arr[i]];
                 const pKey = `${first.key}||${second.key}`;
                 if (!pairFreq[pKey]) {
@@ -726,8 +1117,7 @@ function renderInsightsPanel() {
                 const condPct = Math.round((p.count / Math.min(fa, fb)) * 100);
                 const infoA = itemCatMap[p.a];
                 const infoB = itemCatMap[p.b];
-                // Порядок відображення: factor -> emotion/body/thought -> doing
-                const rank = (c) => c === 'factors' ? 1 : c === 'body' ? 2 : c === 'emotions' ? 3 : c === 'thoughts' ? 4 : 5;
+                const rank = (c) => c === 'body' ? 1 : c === 'emotions' ? 2 : c === 'thoughts' ? 3 : 4;
                 const [left, right] = rank(infoA.cat) <= rank(infoB.cat) ? [infoA, infoB] : [infoB, infoA];
                 return {
                     a: left.label,
@@ -746,19 +1136,20 @@ function renderInsightsPanel() {
             .slice(0, 5);
     }
 
-    // Fallback на trackerStats.links (лише для 7D / 30D / ALL і без технічних quick-ключів)
-    if (localLinks.length === 0 && insightsRange !== 'today') {
+    if (localLinks.length === 0 && useServerStatsForAll) {
         const isQuickKey = (str) => {
             const s = String(str || '').trim();
             return s.includes(':') || /^(now|body|emotions|thoughts|doing|do)\s+[^\wа-яіїєґ]{1,3}$/i.test(s);
         };
         const seenPairs = new Set();
         Object.entries(trackerStats || {}).forEach(([k, st]) => {
-            const cnt = getStatCount(k, insightsRange);
-            if (cnt < 3 || isQuickKey(k) || k.toLowerCase() === 'routine' || k === 'AWRS' || !st || !Array.isArray(st.links)) return;
+            const kLow = cleanInsightsName(k).toLowerCase();
+            const cnt = getStatCount(k, 'all');
+            if (cnt < 3 || isQuickKey(k) || kLow === 'routine' || k === 'AWRS' || factorNamesSet.has(kLow) || !st || !Array.isArray(st.links)) return;
             st.links.forEach(l => {
-                if (!l || !l.name || isQuickKey(l.name) || l.name.toLowerCase() === 'routine' || l.name === 'AWRS') return;
-                const pairId = [k.toLowerCase(), l.name.toLowerCase()].sort().join('||');
+                const lLow = l && l.name ? cleanInsightsName(l.name).toLowerCase() : '';
+                if (!l || !l.name || isQuickKey(l.name) || lLow === 'routine' || l.name === 'AWRS' || factorNamesSet.has(lLow)) return;
+                const pairId = [kLow, lLow].sort().join('||');
                 if (seenPairs.has(pairId)) return;
                 seenPairs.add(pairId);
                 localLinks.push({ a: k, b: l.name, count: cnt, lift: 0, condPct: Number(l.percent) || 0 });
@@ -769,7 +1160,7 @@ function renderInsightsPanel() {
     }
 
     const linksHtml = localLinks.length > 0
-        ? `<div class="ins-subhead" ${factorsHtml ? '' : 'style="margin-top:0"'}>Міжканальні зв’язки</div>` +
+        ? `<div class="ins-subhead" ${factorsHtml ? '' : 'style="margin-top:0"'}>Внутрішні міжканальні зв’язки</div>` +
           localLinks.map(l => {
             const liftTitle = l.lift > 0 ? ` title="Lift ×${l.lift.toFixed(1)} понад фон"` : '';
             const metaVal = l.lift > 0 ? `${l.count}× · ${l.condPct}%` : `${l.condPct}%`;
@@ -779,7 +1170,7 @@ function renderInsightsPanel() {
                     <span class="ins-pair-val">${metaVal}</span>
                 </div>`;
         }).join('')
-        : `<div class="ins-muted">Щойно накопичиться ≥ 2–3 повторення міжканальних пар, тут з’являться сильні зв’язки.</div>`;
+        : `<div class="ins-muted">Щойно накопичиться ≥ 2–3 повторення внутрішніх міжканальних пар, тут з’являться сильні зв’язки.</div>`;
 
     // 3C. Часові передвісники (T-1 -> T0 протягом 0.5–8 годин перед спадом)
     const dated = sessions.filter(s => s.ts !== null).sort((a, b) => a.ts - b.ts);
@@ -811,7 +1202,7 @@ function renderInsightsPanel() {
         ? `<div class="ins-subhead">Передвісники спаду (за 0.5–8 год до напруги)</div>` +
           topPrecursors.map(([name, cnt]) => `
             <div class="ins-pair-row">
-                <span class="ins-pair-names">${escapeInsightsHtml(name)} <span class="ins-arrow">→</span> спад / ✘</span>
+                <span class="ins-pair-names">${escapeInsightsHtml(name)} <span class="ins-arrow">→</span> спад / ↻</span>
                 <span class="ins-pair-val">${cnt}/${stressTransitions}</span>
             </div>`).join('')
         : `<div class="ins-subhead">Передвісники спаду (T₋₁ → T₀)</div><div class="ins-muted">Знайдено переходів із часовими мітками: ${stressTransitions}. Потрібно хоча б 2 повтори сигналу перед напругою.</div>`;
@@ -849,11 +1240,13 @@ function renderInsightsPanel() {
             const badges = [];
             if (p.awrsN > 0) {
                 const avg = p.awrsSum / p.awrsN;
-                badges.push(`<span class="ins-delta-pill ${avg > 0 ? 'is-pos' : avg < 0 ? 'is-neg' : ''}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`);
+                const tone = getInsightsDeltaTone(avg, 'AWRS');
+                badges.push(`<span class="ins-delta-pill ins-tone tone-${tone}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`);
             }
             if (p.sudsN > 0) {
                 const avgS = p.sudsSum / p.sudsN;
-                badges.push(`<span class="ins-delta-pill ${avgS < 0 ? 'is-pos' : avgS > 0 ? 'is-neg' : ''}">${avgS > 0 ? '+' : ''}${avgS.toFixed(1)} SUDS</span>`);
+                const toneS = getInsightsDeltaTone(avgS, 'SUDS');
+                badges.push(`<span class="ins-delta-pill ins-tone tone-${toneS}">${avgS > 0 ? '+' : ''}${avgS.toFixed(1)} SUDS</span>`);
             }
             if (p.love > 0) badges.push(`♥${p.love}`);
             if (p.ok > 0) badges.push(`✓${p.ok}`);
@@ -867,19 +1260,35 @@ function renderInsightsPanel() {
         : `<div class="ins-muted">Відмічай практики (Now / Practices) і зсувай <b>OUT</b> на шкалі AWRS після виконання – тут збереться рейтинг їхньої реальної ефективності.</div>`;
 
     // ---------------------------------------------------------
-    // МОДУЛЬ 5: АТЛАС ТІЛА (11 ЗОН), ЕМОЦІЇ, ЧАСТИНИ ТА ПОТРЕБИ
+    // МОДУЛЬ 5: АТЛАС ТІЛА (11 ЗОН) ТА ЧАСТИНИ (IFS)
     // ---------------------------------------------------------
     const maxZoneCount = Math.max(1, ...ENERGY_ZONES.map(z => zoneAgg[z].count));
+    const isAtlasSnapshot = energySessionsCount > 0 && energySessionsCount < 3;
 
     const atlasHtml = energySessionsCount > 0
-        ? `<div class="ins-atlas">${ENERGY_ZONES.map(z => {
+        ? `<div class="ins-atlas ${isAtlasSnapshot ? 'is-snapshot' : ''}">${ENERGY_ZONES.map(z => {
             const za = zoneAgg[z];
             const pct = Math.round((za.count / maxZoneCount) * 100);
             const topGlyphs = Object.entries(za.glyphs)
                 .sort((a, b) => b[1] - a[1])
                 .slice(0, 3)
-                .map(([ch]) => toMonochromeGlyph(ch))
+                .map(([ch]) => typeof toMonochromeGlyph === 'function' ? toMonochromeGlyph(ch) : ch)
                 .join('');
+
+            if (isAtlasSnapshot) {
+                const noteTxt = (energySessionsCount === 1 && za.lastNote)
+                    ? `<span class="ins-a-note">${escapeInsightsHtml(za.lastNote)}</span>`
+                    : '';
+                return `
+                    <div class="ins-atlas-row is-snap-row ${za.count === 0 ? 'is-empty' : ''}">
+                        <span class="ins-a-zone">${z}</span>
+                        <span class="ins-a-focus">${za.focus > 0 ? `⌖${energySessionsCount > 1 ? za.focus : ''}` : ''}</span>
+                        <span class="ins-a-leader">${noteTxt}</span>
+                        <span class="ins-a-glyphs">${topGlyphs || '·'}</span>
+                        ${energySessionsCount > 1 ? `<span class="ins-a-cnt">${za.count > 0 ? `${za.count}/${energySessionsCount}` : ''}</span>` : ''}
+                    </div>`;
+            }
+
             return `
                 <div class="ins-atlas-row ${za.count === 0 ? 'is-empty' : ''}">
                     <span class="ins-a-zone">${z}</span>
@@ -889,16 +1298,30 @@ function renderInsightsPanel() {
                     <span class="ins-a-cnt">${za.count > 0 ? za.count : ''}</span>
                 </div>`;
         }).join('')}</div>`
-        : `<div class="ins-muted">Заповнюй <b>⚡︎ Energy Pad</b> – тут з’явиться 11-зонна теплова карта тіла й фокусів ⌖.</div>`;
+        : `<div class="ins-muted">Заповнюй <b>⌖ Energy Pad</b> – тут з’явиться 11-зонна теплова карта тіла й головні фокуси.</div>`;
 
-    const partsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'parts');
-    const topParts = partsBlock
-        ? partsBlock.items
-            .filter(i => i.type === 'item' && getStatCount(i.name, insightsRange) > 0)
-            .map(i => ({ name: cleanInsightsName(i.name), cnt: getStatCount(i.name, insightsRange) }))
+    let topParts = [];
+    if (useServerStatsForAll) {
+        const partsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'parts');
+        topParts = partsBlock
+            ? partsBlock.items
+                .filter(i => i.type === 'item' && getStatCount(i.name, 'all') > 0)
+                .map(i => ({ name: cleanInsightsName(i.name), cnt: getStatCount(i.name, 'all') }))
+                .sort((a, b) => b.cnt - a.cnt)
+                .slice(0, 5)
+            : [];
+    } else {
+        const partsFreq = {};
+        sessions.forEach(s => {
+            (s.parts || []).forEach(p => {
+                if (p) partsFreq[p] = (partsFreq[p] || 0) + 1;
+            });
+        });
+        topParts = Object.entries(partsFreq)
+            .map(([name, cnt]) => ({ name, cnt }))
             .sort((a, b) => b.cnt - a.cnt)
-            .slice(0, 5)
-        : [];
+            .slice(0, 5);
+    }
 
     const partsChipsHtml = topParts.length > 0
         ? `
@@ -932,7 +1355,6 @@ function renderInsightsPanel() {
         .sort((a, b) => b.cnt - a.cnt)
         .slice(0, 6);
 
-    // Мапа 8 макрокатегорій потреб із database.md
     const needGroupMap = new Map();
     const needsBlock = parsedBlocks.find(b => b.type === 'category' && String(b.title).toLowerCase() === 'needs');
     if (needsBlock) {
@@ -991,7 +1413,6 @@ function renderInsightsPanel() {
 
     const nvcBlocks = [];
 
-    // 1. Емоції та рух енергії
     if (topEmotions.length > 0) {
         const emoFlowTotal = emoOpenFlow + emoTightFlow;
         const emoFlowHint = emoFlowTotal >= 2
@@ -1012,7 +1433,6 @@ function renderInsightsPanel() {
             </div>`);
     }
 
-    // 2. Баланс потреб та 8 макрокатегорій
     const needsTotalSigned = metTotal + unmetTotal;
     if (needsTotalSigned > 0 || activeNeedGroups.length > 0 || topNeutralNeeds.length > 0) {
         let needsSection = '';
@@ -1067,7 +1487,6 @@ function renderInsightsPanel() {
         nvcBlocks.push(needsSection);
     }
 
-    // 3. Псевдопочуття (авто-блок, ховається при 0)
     if (fauxSessionsTotal > 0) {
         const topLenses = Object.entries(fauxLensAgg).sort((a, b) => b[1] - a[1]).slice(0, 2);
         const topFauxWords = Object.entries(fauxAgg).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -1113,7 +1532,7 @@ function renderInsightsPanel() {
                         <div class="ins-cc-track"><div class="ins-cc-fill" style="width:${pct}%"></div></div>
                     </div>`;
             }).join('')}</div>`
-            : `<div class="ins-muted">Ще замало кліків у 5 каналах за сьогодні.</div>`;
+            : `<div class="ins-muted">Ще замало кліків у 5 каналах за вибраний день.</div>`;
 
         const compactPauseHtml = pauseDenom > 0
             ? `<div class="ins-compact-pause">Пауза <b>${pauseRatio}%</b> <span>(⊡ ${totalContain} · ↻ ${totalAuto}${totalImpulse > 0 ? ` · імпульси ${totalImpulse}` : ''})</span></div>`
@@ -1124,9 +1543,9 @@ function renderInsightsPanel() {
                 <div class="ins-card-title">Баланс & Ритм AWRS</div>
                 ${compactChannelsHtml}
                 ${compactPauseHtml}
-                <div class="ins-subhead">Ритм AWRS за часом доби</div>
+                <div class="ins-subhead">Ритм AWRS (IN → OUT)</div>
                 ${rhythmHtml}
-                <div class="ins-guide">Показує розподіл уваги між 5 каналами за сьогодні та динаміку AWRS по періодах доби.</div>
+                <div class="ins-guide">Показує розподіл уваги між 5 каналами за обраний день та рух AWRS від початку до кінця сесії.</div>
             </section>
         `);
 
@@ -1135,7 +1554,7 @@ function renderInsightsPanel() {
                 <section class="ins-card">
                     <div class="ins-card-title">Атлас тіла (${energySessionsCount})</div>
                     ${atlasHtml}
-                    <div class="ins-guide">Карта тілесних патернів із Energy Pad за сьогодні (смужка – частота, ⌖ – фокус уваги).</div>
+                    <div class="ins-guide">Зріз тілесних патернів із Energy Pad за вибраний день (⌖ – фокус уваги).</div>
                 </section>
             `);
         }
@@ -1146,9 +1565,9 @@ function renderInsightsPanel() {
                 ${channelsHtml}
                 <div class="ins-divider"></div>
                 ${pauseHtml}
-                <div class="ins-subhead">Ритм AWRS за часом доби</div>
+                <div class="ins-subhead">Ритм AWRS за часом доби (IN → OUT)</div>
                 ${rhythmHtml}
-                <div class="ins-guide">Показує розподіл уваги між 5 каналами та частку втриманих пауз (⊡ проти ↻). Звертай увагу на години з найглибшим мінусом AWRS – це твої вікна вразливості до автопілоту.</div>
+                <div class="ins-guide">Показує розподіл уваги між 5 каналами та частку втриманих пауз (⊡ проти ↻). Смужка показує середній вхід AWRS, а крапка – фінал після практики.</div>
             </section>
         `);
 
@@ -1166,7 +1585,7 @@ function renderInsightsPanel() {
                 ${factorsHtml}
                 ${linksHtml}
                 ${precursorsHtml}
-                <div class="ins-guide">Відсіває випадковий шум і показує стабільні петлі: які фактори просаджують стан, які міжканальні пари тримаються разом (відсортовано за Lift) і які сигнали з’являються за 0.5–8 год до спаду.</div>
+                <div class="ins-guide">Відсіває випадковий шум і показує стабільні петлі: які фактори просаджують стан, які внутрішні міжканальні пари тримаються разом (відсортовано за Lift) і які сигнали з’являються за 0.5–8 год до спаду.</div>
             </section>
         `);
 
@@ -1183,7 +1602,7 @@ function renderInsightsPanel() {
                 <div class="ins-card-title">5. Атлас тіла${energySessionsCount ? ` (${energySessionsCount})` : ''} & Частини</div>
                 ${atlasHtml}
                 ${partsChipsHtml ? `<div class="ins-chips-wrap">${partsChipsHtml}</div>` : ''}
-                <div class="ins-guide">Карта тілесних патернів із Energy Pad (смужка – частота, ⌖ – фокус уваги) та найчастіші субособистості (IFS).</div>
+                <div class="ins-guide">Карта тілесних патернів із Energy Pad (при 3+ зрізах смужка показує частоту, ⌖ – фокус уваги) та найчастіші субособистості (IFS).</div>
             </section>
         `);
 
@@ -1197,6 +1616,52 @@ function renderInsightsPanel() {
     }
 
     body.innerHTML = cards.join('');
+}
+
+function toggleInsTail(btn, event) {
+    if (event) event.stopPropagation();
+    const row = btn && btn.closest('.ins-chips-row');
+    if (!row) return;
+    const isOpen = row.classList.toggle('tail-open');
+    btn.textContent = isOpen ? (btn.dataset.less || 'згорнути') : (btn.dataset.more || '+ ще');
+    if (typeof haptic === 'function') haptic();
+}
+
+function stepInsightsDate(dir, event) {
+    if (event) event.stopPropagation();
+    if (insightsRange === 'all') return;
+    const stepDays = insightsRange === 'today' ? 1 : (insightsRange === 'week' ? 7 : 30);
+    const cur = getEffectiveAnchorDate();
+    const next = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + dir * stepDays);
+    const today = getTodayMidnight();
+    insightsAnchorDate = next.getTime() >= today.getTime() ? null : next;
+    if (typeof haptic === 'function') haptic();
+    renderInsightsPanel();
+}
+
+function setInsightsDateFromPicker(val) {
+    if (!val) return;
+    const parts = String(val).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return;
+    const picked = new Date(parts[0], parts[1] - 1, parts[2]);
+    const today = getTodayMidnight();
+    insightsAnchorDate = picked.getTime() >= today.getTime() ? null : picked;
+    if (typeof haptic === 'function') haptic();
+    renderInsightsPanel();
+}
+
+function resetInsightsDate(event) {
+    if (event) event.stopPropagation();
+    insightsAnchorDate = null;
+    if (typeof haptic === 'function') haptic();
+    renderInsightsPanel();
+}
+
+function openSessionFromInsights(sessionId, event) {
+    if (event) event.stopPropagation();
+    if (!sessionId || typeof openHistorySessionForEdit !== 'function') return;
+    closeInsightsPanel(true);
+    openHistorySessionForEdit(sessionId, event);
 }
 
 function toggleInsightsRange(event) {
@@ -1253,15 +1718,16 @@ function toggleInsightsPanel(event) {
     if (!panel) return;
 
     if (!window.isInsightsOpen) {
-    if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
-    if (typeof closeClimatePad === 'function') closeClimatePad(false);
-    if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
-    if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
+        if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
+        if (typeof closeClimatePad === 'function') closeClimatePad(false);
+        if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
+        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
         const reportPanel = document.getElementById('report-panel');
         if (reportPanel && reportPanel.classList.contains('open')) reportPanel.classList.remove('open');
         if (fab) fab.classList.add('hidden');
 
         insightsRange = 'today';
+        insightsAnchorDate = null;
         renderInsightsPanel();
 
         window.isInsightsOpen = true;
@@ -1301,8 +1767,19 @@ function initInsightsPanel() {
                     <span id="insights-meta" class="insights-meta"></span>
                 </div>
                 <div class="insights-head-actions">
-                    <button type="button" id="insights-range-btn" class="insights-range-btn" onclick="toggleInsightsRange(event)">30D</button>
+                    <button type="button" id="insights-range-btn" class="insights-range-btn" onclick="toggleInsightsRange(event)">1D</button>
                     <button type="button" class="best-now-close-btn" onclick="closeInsightsPanel(true)" aria-label="Закрити">✕</button>
+                </div>
+            </div>
+            <div id="insights-date-nav" class="insights-date-nav">
+                <button type="button" id="ins-nav-prev" class="ins-nav-btn" onclick="stepInsightsDate(-1, event)" aria-label="Попередній період">‹</button>
+                <div class="ins-date-picker-wrap" title="Обрати дату">
+                    <span id="ins-nav-label" class="ins-nav-label">Сьогодні</span>
+                    <input type="date" id="ins-nav-picker" class="ins-date-native" aria-label="Обрати дату" onchange="setInsightsDateFromPicker(this.value)">
+                </div>
+                <div class="ins-nav-right">
+                    <button type="button" id="ins-nav-reset" class="ins-nav-reset" onclick="resetInsightsDate(event)" title="Повернутися на сьогодні" style="display:none;">↺</button>
+                    <button type="button" id="ins-nav-next" class="ins-nav-btn" onclick="stepInsightsDate(1, event)" aria-label="Наступний період">›</button>
                 </div>
             </div>
             <div id="insights-body" class="insights-body"></div>
@@ -1324,6 +1801,31 @@ function initInsightsPanel() {
         gBtn.onclick = toggleInsightsGuides;
         actionsEl.insertBefore(gBtn, actionsEl.firstChild);
     }
+
+    if (!document.getElementById('insights-date-nav')) {
+        const nav = document.createElement('div');
+        nav.id = 'insights-date-nav';
+        nav.className = 'insights-date-nav';
+        nav.innerHTML = `
+            <button type="button" id="ins-nav-prev" class="ins-nav-btn" onclick="stepInsightsDate(-1, event)" aria-label="Попередній період">‹</button>
+            <div class="ins-date-picker-wrap" title="Обрати дату">
+                <span id="ins-nav-label" class="ins-nav-label">Сьогодні</span>
+                <input type="date" id="ins-nav-picker" class="ins-date-native" aria-label="Обрати дату" onclick="if (this.showPicker) try { this.showPicker(); } catch(e) {}" onchange="setInsightsDateFromPicker(this.value)">
+            </div>
+            <div class="ins-nav-right">
+                <button type="button" id="ins-nav-reset" class="ins-nav-reset" onclick="resetInsightsDate(event)" title="Повернутися на сьогодні" style="display:none;">↺</button>
+                <button type="button" id="ins-nav-next" class="ins-nav-btn" onclick="stepInsightsDate(1, event)" aria-label="Наступний період">›</button>
+            </div>
+        `;
+        const bodyEl = document.getElementById('insights-body');
+        if (bodyEl && bodyEl.parentNode === panel) {
+            panel.insertBefore(nav, bodyEl);
+        } else {
+            panel.appendChild(nav);
+        }
+    }
+
+
     panel.dataset.bound = 'true';
 
     panel.addEventListener('click', (e) => e.stopPropagation());
@@ -1342,5 +1844,10 @@ function initInsightsPanel() {
 window.toggleInsightsPanel = toggleInsightsPanel;
 window.closeInsightsPanel = closeInsightsPanel;
 window.toggleInsightsRange = toggleInsightsRange;
+window.stepInsightsDate = stepInsightsDate;
+window.setInsightsDateFromPicker = setInsightsDateFromPicker;
+window.resetInsightsDate = resetInsightsDate;
+window.toggleInsTail = toggleInsTail;
+window.openSessionFromInsights = openSessionFromInsights;
 
 initInsightsPanel();
