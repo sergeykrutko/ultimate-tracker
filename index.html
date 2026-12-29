@@ -5972,6 +5972,7 @@ function getQuickTooltip(category, sym, customHints) {
             'doing:→': 'Потяг «до» – тягне наблизитися, отримати',
             'doing:←': 'Імпульс «від» – тягне уникнути, відкласти, втекти',
             'doing:⊡': 'Контейнер – помітив імпульс і втримав паузу',
+            'doing:≈': 'Прийняв і дав імпульсу проявитися без супротиву',
             'doing:×': 'Подавив / не дозволив – заблокував імпульс чи реакцію',
             'doing:↻': 'Механічна дія – автопілот, звична петля',
             'doing:•': 'Дія / рух як факт',
@@ -6089,9 +6090,9 @@ function getQuickTooltip(category, sym, customHints) {
         }
 
         const isCool =
-            (cat === 'emotions' && ['↑', '↓', '→', '←'].includes(s)) ||
+            (cat === 'emotions' && ['↓', '←'].includes(s)) ||
             (cat === 'thoughts' && ['💬', '🖼'].includes(s)) ||
-            ((cat === 'doing' || cat === 'do') && ['→', '←', '≈', '~'].includes(s));
+            ((cat === 'doing' || cat === 'do') && ['←', '~'].includes(s));
         if (isCool) {
             if (count >= 6) return 'cool-3';
             if (count >= 3) return 'cool-2';
