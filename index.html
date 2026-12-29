@@ -36,9 +36,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Onest:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=6">
-    <link rel="stylesheet" href="insights.css?v=1">
-    <link rel="stylesheet" href="climate.css?v=3">
+    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="insights.css?v=2">
+    <link rel="stylesheet" href="climate.css?v=4">
 </head>
 <body>
 
@@ -174,52 +174,6 @@
 
         <div id="report" class="report-area"></div>
     <div id="report-log-list" class="report-log-list" style="display:none;"></div>
-</div>
-
-
-
-
-<div id="glyph-pad-panel" class="glyph-pad-panel" aria-hidden="true">
-    <div id="glyph-preview" class="glyph-preview" data-placeholder="◌" aria-live="polite"></div>
-
-    <div class="glyph-grid" role="group" aria-label="Pre-verbal symbols">
-        <button type="button" class="glyph-key" data-glyph="□">□</button>
-        <button type="button" class="glyph-key" data-glyph="░">░</button>
-        <button type="button" class="glyph-key" data-glyph="▒">▒</button>
-        <button type="button" class="glyph-key" data-glyph="▓">▓</button>
-        <button type="button" class="glyph-key" data-glyph="█">█</button>
-
-        <button type="button" class="glyph-key" data-glyph="○">○</button>
-        <button type="button" class="glyph-key" data-glyph="◎">◎</button>
-        <button type="button" class="glyph-key" data-glyph="●">●</button>
-        <button type="button" class="glyph-key" data-glyph="|">|</button>
-        <button type="button" class="glyph-key" data-glyph="×">×</button>
-
-        <button type="button" class="glyph-key" data-glyph=".">.</button>
-        <button type="button" class="glyph-key" data-glyph=",">,</button>
-        <button type="button" class="glyph-key" data-glyph="–">–</button>
-        <button type="button" class="glyph-key" data-glyph="~">~</button>
-        <button type="button" class="glyph-key" data-glyph="^">^</button>
-
-        <button type="button" class="glyph-key" data-glyph="↑">↑</button>
-        <button type="button" class="glyph-key" data-glyph="↓">↓</button>
-        <button type="button" class="glyph-key" data-glyph="←">←</button>
-        <button type="button" class="glyph-key" data-glyph="→">→</button>
-        <button type="button" class="glyph-key" data-glyph="↻">↻</button>
-
-        <button type="button" class="glyph-key" data-glyph="✦">✦</button>
-        <button type="button" class="glyph-key" data-glyph="◌">◌</button>
-        <button type="button" class="glyph-key" data-glyph="↯">↯</button>
-        <button type="button" class="glyph-key" data-glyph="[">[</button>
-        <button type="button" class="glyph-key" data-glyph="]">]</button>
-    </div>
-
-    <div class="glyph-actions-row" role="group" aria-label="Controls">
-        <button type="button" class="glyph-key glyph-util-key" data-action="space">␣</button>
-        <button type="button" class="glyph-key glyph-util-key" data-action="newline">↵</button>
-        <button type="button" class="glyph-key glyph-util-key" data-action="backspace">⌫</button>
-        <button type="button" class="glyph-key glyph-util-key glyph-clear-key" data-action="clear">✕</button>
-    </div>
 </div>
 
 
@@ -668,7 +622,6 @@ function closeEnergyPad(restoreFab = true) {
     const toggleBtn = document.getElementById('energy-pad-toggle');
     const fab = document.getElementById('report-fab');
     const reportPanel = document.getElementById('report-panel');
-    const glyphPanel = document.getElementById('glyph-pad-panel');
     const bestNowSheet = document.getElementById('best-now-sheet');
     const noteInput = document.getElementById('energy-note-input');
 
@@ -690,7 +643,6 @@ function closeEnergyPad(restoreFab = true) {
     }
     const otherOpen =
         (reportPanel && reportPanel.classList.contains('open')) ||
-        (glyphPanel && glyphPanel.classList.contains('open')) ||
         (bestNowSheet && bestNowSheet.classList.contains('open'));
     if (restoreFab && fab && !otherOpen) {
         fab.classList.remove('hidden');
@@ -722,7 +674,6 @@ function toggleEnergyPad(event) {
         if (reportPanel && reportPanel.classList.contains('open')) {
             reportPanel.classList.remove('open');
         }
-        if (typeof closeGlyphPad === 'function') closeGlyphPad(false);
         if (fab) fab.classList.add('hidden');
 
         if (!ENERGY_ZONES.includes(activeEnergyZone)) activeEnergyZone = 'chest';
@@ -949,7 +900,6 @@ function closeBestNowSheet(restoreFab = true) {
     const fab = document.getElementById('report-fab');
     const reportPanel = document.getElementById('report-panel');
     const energyPanel = document.getElementById('energy-pad-panel');
-    const glyphPanel = document.getElementById('glyph-pad-panel');
     const assistBtn = document.getElementById('inline-assist-btn');
 
     window.isBestNowSheetOpen = false;
@@ -966,8 +916,8 @@ function closeBestNowSheet(restoreFab = true) {
 
     const otherOpen =
         (reportPanel && reportPanel.classList.contains('open')) ||
-        (energyPanel && energyPanel.classList.contains('open')) ||
-        (glyphPanel && glyphPanel.classList.contains('open'));
+        (energyPanel && energyPanel.classList.contains('open'));
+
     if (restoreFab && fab && !otherOpen) {
         fab.classList.remove('hidden');
     }
@@ -992,7 +942,6 @@ function toggleBestNowSheet(event) {
         if (reportPanel && reportPanel.classList.contains('open')) reportPanel.classList.remove('open');
 if (typeof closeClimatePad === 'function') closeClimatePad(false);
 if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
-if (typeof closeGlyphPad === 'function') closeGlyphPad(false);
         if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
         if (fab) fab.classList.add('hidden');
 
@@ -1055,161 +1004,7 @@ function initBestNowSheet() {
 
 
 
-// =========================================================
-// ◌ PRE-VERBAL GLYPH PAD (ДОВЕРБАЛЬНИЙ ВВІД СТАНУ)
-// =========================================================
 let glyphText = localStorage.getItem('trackerGlyph_v7') || '';
-
-function escapeHtmlForReport(str) {
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-}
-
-function updateGlyphUI() {
-    const preview = document.getElementById('glyph-preview');
-    const toggleBtn = document.getElementById('glyph-pad-toggle');
-    const hasContent = glyphText.trim().length > 0;
-
-    if (preview) {
-        preview.textContent = glyphText;
-        preview.scrollTop = preview.scrollHeight;
-    }
-    if (toggleBtn) {
-        toggleBtn.classList.toggle('has-content', hasContent);
-    }
-}
-
-function closeGlyphPad(restoreFab = true) {
-    const panel = document.getElementById('glyph-pad-panel');
-    const toggleBtn = document.getElementById('glyph-pad-toggle');
-    const fab = document.getElementById('report-fab');
-    const reportPanel = document.getElementById('report-panel');
-
-    if (panel) {
-        panel.classList.remove('open');
-        panel.setAttribute('aria-hidden', 'true');
-    }
-    if (toggleBtn) {
-        toggleBtn.classList.remove('is-open');
-        toggleBtn.setAttribute('aria-expanded', 'false');
-    }
-    if (restoreFab && fab && !(reportPanel && reportPanel.classList.contains('open'))) {
-        fab.classList.remove('hidden');
-    }
-}
-
-function toggleGlyphPad(event) {
-
-if (typeof closeEnergyPad === 'function') closeEnergyPad(false);
-
-    if (event) event.stopPropagation();
-    const panel = document.getElementById('glyph-pad-panel');
-    const toggleBtn = document.getElementById('glyph-pad-toggle');
-    const reportPanel = document.getElementById('report-panel');
-    const fab = document.getElementById('report-fab');
-    if (!panel) return;
-
-    const isOpening = !panel.classList.contains('open');
-
-    if (isOpening) {
-        if (typeof closeBestNowSheet === 'function') closeBestNowSheet(false);
-        // Ховаємо системну клавіатуру пошуку та панель звіту, якщо відкриті
-        const searchEl = document.getElementById('search-input');
-        if (searchEl && document.activeElement === searchEl) searchEl.blur();
-
-        if (reportPanel && reportPanel.classList.contains('open')) {
-            reportPanel.classList.remove('open');
-        }
-        if (fab) fab.classList.add('hidden');
-
-        panel.classList.add('open');
-        panel.setAttribute('aria-hidden', 'false');
-        if (toggleBtn) {
-            toggleBtn.classList.add('is-open');
-            toggleBtn.setAttribute('aria-expanded', 'true');
-        }
-        updateGlyphUI();
-        if (navigator.vibrate) navigator.vibrate(8);
-    } else {
-        closeGlyphPad(true);
-    }
-}
-
-function applyGlyphInput(btn) {
-    if (!btn) return;
-    const glyph = btn.dataset.glyph;
-    const action = btn.dataset.action;
-
-    if (glyph !== undefined) {
-        glyphText += glyph;
-    } else if (action === 'space') {
-        glyphText += ' ';
-    } else if (action === 'newline') {
-        glyphText += '\n';
-    } else if (action === 'backspace') {
-        const chars = Array.from(glyphText);
-        chars.pop();
-        glyphText = chars.join('');
-    } else if (action === 'clear') {
-        if (!glyphText) return;
-        glyphText = '';
-    }
-
-    // Миттєвий візуальний відгук навіть при дуже швидких повторних тапах
-    btn.classList.remove('is-pressed');
-    void btn.offsetWidth;
-    btn.classList.add('is-pressed');
-    clearTimeout(btn._pressTimer);
-    btn._pressTimer = setTimeout(() => btn.classList.remove('is-pressed'), 110);
-
-    if (navigator.vibrate) navigator.vibrate(8);
-
-    localStorage.setItem('trackerGlyph_v7', glyphText);
-    isEdited = true;
-    updateGlyphUI();
-    updateReport();
-}
-
-function initGlyphPad() {
-    const panel = document.getElementById('glyph-pad-panel');
-    if (!panel || panel.dataset.bound === 'true') return;
-    panel.dataset.bound = 'true';
-
-    // Введення на pointerdown для нульової затримки при ритмічному вистукуванні
-    panel.addEventListener('pointerdown', (e) => {
-        const btn = e.target.closest('.glyph-key');
-        if (!btn) return;
-        e.preventDefault();
-        e.stopPropagation();
-        applyGlyphInput(btn);
-    });
-
-    // Підтримка клавіатури на десктопі
-    panel.addEventListener('keydown', (e) => {
-        const btn = e.target.closest('.glyph-key');
-        if (!btn) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            applyGlyphInput(btn);
-        }
-    });
-
-    // Блокуємо контекстне меню при довгому натисканні на кнопках панелі
-    panel.addEventListener('contextmenu', (e) => {
-        if (e.target.closest('.glyph-key')) e.preventDefault();
-    });
-
-    // Закриття клавішею Escape на десктопі
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && panel.classList.contains('open')) {
-            closeGlyphPad(true);
-        }
-    });
-
-    updateGlyphUI();
-}
 
 
 
@@ -1221,12 +1016,6 @@ document.addEventListener('click', (e) => {
     const wasEnergyOpen = !!(energyPanel && energyPanel.classList.contains('open'));
     if (wasEnergyOpen && !e.target.closest('#energy-pad-panel') && !e.target.closest('#energy-pad-toggle')) {
         closeEnergyPad(true);
-    }
-
-    const glyphPanel = document.getElementById('glyph-pad-panel');
-    const wasGlyphOpen = !!(glyphPanel && glyphPanel.classList.contains('open'));
-    if (wasGlyphOpen && !e.target.closest('#glyph-pad-panel') && !e.target.closest('#glyph-pad-toggle')) {
-        closeGlyphPad(true);
     }
 
     const headerMoreMenu = document.getElementById('header-more-menu');
@@ -1293,8 +1082,6 @@ const bestNowSheet = document.getElementById('best-now-sheet');
                                 !e.target.closest('.report-panel') &&
                                 !e.target.closest('.quick-undo-toast') &&
                                 !e.target.closest('.scroll-top-btn') &&
-                             !e.target.closest('#glyph-pad-panel') &&
-                             !e.target.closest('#glyph-pad-toggle') &&
                              !e.target.closest('#energy-pad-panel') &&
                              !e.target.closest('#energy-pad-toggle') &&
                              !e.target.closest('#best-now-sheet') &&
@@ -1309,7 +1096,7 @@ const bestNowSheet = document.getElementById('best-now-sheet');
 
     if (isClickOnEmptySpace) {
         const justClosedPopup = Date.now() - (window._closedPopupAt || 0) < 400;
-        if (!hasOpenMenus && !justClosedPopup && !wasGlyphOpen && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen && !wasQuickPopOpen) {
+        if (!hasOpenMenus && !justClosedPopup && !wasEnergyOpen && !wasHeaderMenuOpen && !wasBestNowSheetOpen && !wasQuickPopOpen) {
             const searchInput = document.getElementById('search-input');
             if (searchInput) {
                 const hasText = searchInput.value.trim() !== '';
@@ -1333,17 +1120,6 @@ const bestNowSheet = document.getElementById('best-now-sheet');
     if (needsRender) saveAndRender();
 });
 
-
-// 🟢 ФУНКЦІЯ ОТРИМАННЯ ПОТОЧНОЇ ДАТИ ТА ЧАСУ
-function getFormattedDateTime() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}`; // Формат для datetime-local
-}
 
 
 
@@ -1385,11 +1161,14 @@ function syncStatsBackground() {
     fetch(GOOGLE_SCRIPT_URL + '?action=getStats')
     .then(res => res.json())
     .then(data => {
-        if (data && !data.error) {
+                if (data && !data.error) {
             trackerStats = data;
             localStorage.setItem('trackerStats_v7', JSON.stringify(trackerStats));
-            saveAndRender(); // Тихо оновлюємо цифри, коли прийшли свіжі дані
+            if (statsMode !== 'off' && !window._isDraggingScale) {
+                saveAndRender();
+            }
         }
+
     })
     .catch(err => console.error("Помилка статистики:", err));
     processOfflineQueue(); // Перевіряємо, чи немає завислих звітів при відкритті
@@ -1473,17 +1252,82 @@ function getFullLogDateTimeForSheets() {
 
 
 // 🟢 НОВА ФУНКЦІЯ: Тихе завантаження з хмари
-function syncHistoryBackground() {
-    fetch(GOOGLE_SCRIPT_URL + '?action=getHistory')
+function sortHistoryNewestFirst(list) {
+    return (Array.isArray(list) ? list : []).slice().sort((a, b) => {
+        const ta = String(a && a.time || '');
+        const tb = String(b && b.time || '');
+        return tb.localeCompare(ta);
+    });
+}
+
+function getPendingCloudSyncs() {
+    try {
+        const raw = JSON.parse(localStorage.getItem('trackerPendingSyncs_v7') || '{}');
+        const now = Date.now();
+        const fresh = {};
+        Object.entries(raw).forEach(([sid, ts]) => {
+            if (now - Number(ts) < 120000) fresh[sid] = ts; // 2 хв захисту, поки сервер дописує
+        });
+        return fresh;
+    } catch (e) { return {}; }
+}
+
+function markSessionPendingSync(sessionId) {
+    if (!sessionId) return;
+    const map = getPendingCloudSyncs();
+    map[String(sessionId).trim()] = Date.now();
+    localStorage.setItem('trackerPendingSyncs_v7', JSON.stringify(map));
+}
+
+function clearSessionPendingSync(sessionId) {
+    if (!sessionId) return;
+    const map = getPendingCloudSyncs();
+    delete map[String(sessionId).trim()];
+    localStorage.setItem('trackerPendingSyncs_v7', JSON.stringify(map));
+}
+
+let lastHistorySyncAt = 0;
+
+function syncHistoryBackground(force = false) {
+    if (!force && Date.now() - lastHistorySyncAt < 45000) return;
+    lastHistorySyncAt = Date.now();
+
+    fetch(GOOGLE_SCRIPT_URL + '?action=getHistory&t=' + Date.now(), { cache: 'no-store' })
     .then(res => res.json())
-    .then(data => {
-        if (data && data.length > 0) {
-            localStorage.setItem('trackerHistory', JSON.stringify(data));
-            console.log("Історію тихо оновлено з бази! Записів: " + data.length);
-        }
+    .then(cloudData => {
+        if (!Array.isArray(cloudData) || cloudData.length === 0) return;
+
+        const localHistory = JSON.parse(localStorage.getItem('trackerHistory') || '[]');
+        const pendingMap = getPendingCloudSyncs();
+        const offlineQueue = JSON.parse(localStorage.getItem('trackerOfflineQueue') || '[]');
+        const protectedIds = new Set([
+            ...Object.keys(pendingMap),
+            ...offlineQueue.map(q => String(q.sessionId || '').trim()).filter(Boolean)
+        ]);
+
+        const mergedById = new Map();
+        cloudData.forEach(entry => {
+            const sid = String(entry && entry.sessionId || '').trim();
+            if (sid) mergedById.set(sid, entry);
+        });
+
+        // Свіжі локальні правки (ще в польоті або в офлайн-черзі) мають пріоритет над старою копією із сервера
+        localHistory.forEach(entry => {
+            const sid = String(entry && entry.sessionId || '').trim();
+            if (sid && protectedIds.has(sid)) {
+                mergedById.set(sid, entry);
+            }
+        });
+
+        const merged = sortHistoryNewestFirst(Array.from(mergedById.values())).slice(0, 301);
+        localStorage.setItem('trackerHistory', JSON.stringify(merged));
+
+        if (typeof isReportLogViewOpen !== 'undefined' && isReportLogViewOpen) renderReportLogList();
+        if (window.isInsightsOpen && typeof renderInsightsPanel === 'function') renderInsightsPanel();
     })
     .catch(err => console.error("Помилка фонової синхронізації:", err));
 }
+
 
 
 
@@ -1498,13 +1342,6 @@ function syncHistoryBackground() {
 let isShortcutEnabled = true;
 
 
-    function toggleShortcut(event) {
-        if(event) event.stopPropagation();
-        isShortcutEnabled = !isShortcutEnabled;
-        localStorage.setItem('trackerShortcut', isShortcutEnabled);
-        const btn = document.getElementById('shortcut-toggle');
-        if(isShortcutEnabled) btn.classList.add('active-toggle'); else btn.classList.remove('active-toggle');
-    }
 
     let isSmartSortEnabled = true;
     let starFilterLevel = 0; // 0: вимкнено, 1: ⭑, 2: ⭑⭑, 3: ⭑⭑⭑
@@ -1547,7 +1384,6 @@ let isShortcutEnabled = true;
     const iconEl = btn ? btn.querySelector('.my-state-icon') : null;
 
     if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
-    if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
     if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
     if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
 
@@ -1647,7 +1483,6 @@ let isShortcutEnabled = true;
         const isOpening = !menu.classList.contains('open');
         if (isOpening) {
             if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
-            if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
             if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
             menu.classList.add('open');
             if (btn) {
@@ -1995,21 +1830,13 @@ let isShortcutEnabled = true;
             parsedBlocks = parseDatabase(fallbackDB);
         }
 
-        // 🟢 МАГІЯ: Впорскуємо тимчасові картки в базу перед малюванням екрану!
+                // 🟢 МАГІЯ: Впорскуємо тимчасові картки в базу перед малюванням екрану!
         injectCustomCardsToParsedBlocks();
 
-        // 🎯 ГОЛОВНИЙ ФІКС: Якщо трекер чистий (немає обраних карток і довербальних символів), ЗАВЖДИ беремо ПОТОЧНИЙ час
-        if (Object.keys(selectedItems).length === 0 && !(typeof glyphText === 'string' && glyphText.trim()) && !hasEnergyGlyphs()) {
-            savedTime = getFormattedTime();
-            logDateOffset = 0;
-        } else if (!savedTime || savedTime.includes('T')) {
-            savedTime = getFormattedTime();
-        }
-
-
-                initGlyphPad();
         initEnergyPad();
+
         initBestNowSheet();
+
 
         renderApp();
         updateEditBannerUI();
@@ -2547,30 +2374,104 @@ function buildSyncLinksHtml(statKey) {
     }
 
     // Активація стартового значення (0) коротким тапом без хибних спрацювань при скролі
-    function attachZeroTapActivation(sliderEl, isActiveFn, activateFn) {
-        if (!sliderEl) return;
-        let sx = 0, sy = 0, moved = false, startVal = '', wasActive = false;
+        // Плавний свайп і миттєвий тап по будь-якій точці треку (без конфлікту з вертикальним скролом)
+    function attachSmoothScaleDrag(trackWrap, sliderEl, scaleItems, onLiveIdx, onCommit) {
+        if (!trackWrap || !sliderEl) return;
+        const maxIdx = Math.max(0, scaleItems.length - 1);
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let isDragging = false;
+        let isCanceled = false;
+        let lastIdx = -1;
 
-        sliderEl.addEventListener('pointerdown', (e) => {
-            sx = e.clientX;
-            sy = e.clientY;
-            moved = false;
-            startVal = sliderEl.value;
-            wasActive = isActiveFn();
-        }, { passive: true });
+        const clientXToIdx = (clientX) => {
+            const rect = trackWrap.getBoundingClientRect();
+            if (!rect.width || maxIdx === 0) return 0;
+            const pad = 8;
+            const ratio = (clientX - (rect.left + pad)) / Math.max(1, rect.width - pad * 2);
+            return Math.max(0, Math.min(maxIdx, Math.round(Math.max(0, Math.min(1, ratio)) * maxIdx)));
+        };
 
-        sliderEl.addEventListener('pointermove', (e) => {
-            if (!moved && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) {
-                moved = true;
+        const applyAt = (clientX, withHaptic = true) => {
+            const idx = clientXToIdx(clientX);
+            if (idx !== lastIdx) {
+                lastIdx = idx;
+                sliderEl.value = String(idx);
+                onLiveIdx(idx);
+                if (withHaptic && typeof haptic === 'function') haptic();
             }
-        }, { passive: true });
+        };
 
-        sliderEl.addEventListener('pointerup', () => {
-            if (!moved && !wasActive && sliderEl.value === startVal) {
-                activateFn(parseInt(sliderEl.value, 10));
+        trackWrap.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            e.stopPropagation();
+            pointerId = e.pointerId;
+            startX = e.clientX;
+            startY = e.clientY;
+            isCanceled = false;
+            lastIdx = -1;
+
+            if (e.pointerType === 'mouse') {
+                isDragging = true;
+                window._isDraggingScale = true;
+                trackWrap.classList.add('is-dragging');
+                try { trackWrap.setPointerCapture(pointerId); } catch (err) {}
+                applyAt(e.clientX, false);
+            } else {
+                isDragging = false;
             }
         });
+
+        trackWrap.addEventListener('pointermove', (e) => {
+            if (pointerId === null || e.pointerId !== pointerId || isCanceled) return;
+            const dx = Math.abs(e.clientX - startX);
+            const dy = Math.abs(e.clientY - startY);
+
+            if (!isDragging) {
+                if (dy > 8 && dy > dx * 1.15) {
+                    isCanceled = true;
+                    pointerId = null;
+                    return;
+                }
+                if (dx > 5 && dx >= dy) {
+                    isDragging = true;
+                    window._isDraggingScale = true;
+                    trackWrap.classList.add('is-dragging');
+                    try { trackWrap.setPointerCapture(pointerId); } catch (err) {}
+                } else {
+                    return;
+                }
+            }
+            applyAt(e.clientX, true);
+        });
+
+        trackWrap.addEventListener('touchmove', (e) => {
+            if (isDragging) e.preventDefault();
+        }, { passive: false });
+
+        const finish = (e, commit) => {
+            if (pointerId === null || e.pointerId !== pointerId) return;
+            const wasDragging = isDragging;
+            const wasCanceled = isCanceled;
+            try { if (wasDragging) trackWrap.releasePointerCapture(pointerId); } catch (err) {}
+            pointerId = null;
+            isDragging = false;
+            isCanceled = false;
+            window._isDraggingScale = false;
+            trackWrap.classList.remove('is-dragging');
+
+            if (wasCanceled || !commit) return;
+            if (!wasDragging) {
+                applyAt(e.clientX, true);
+            }
+            onCommit();
+        };
+
+        trackWrap.addEventListener('pointerup', (e) => finish(e, true));
+        trackWrap.addEventListener('pointercancel', (e) => finish(e, false));
     }
+
 
     // ==========================================
     // УНІВЕРСАЛЬНА ШКАЛА (ОДИНАРНА)
@@ -2794,15 +2695,14 @@ function buildSyncLinksHtml(statKey) {
         sliderEl.oninput = () => updateScaleSlider(title, sliderEl.value, sliderEl);
         sliderEl.onchange = () => saveAndRender();
 
-        attachZeroTapActivation(
+                attachSmoothScaleDrag(
+            trackWrap,
             sliderEl,
-            () => selectedItems[stateId] !== undefined,
-            (val) => {
-                updateScaleSlider(title, val, sliderEl);
-                if (typeof haptic === 'function') haptic();
-                saveAndRender();
-            }
+            scaleItems,
+            (idx) => updateScaleSlider(title, idx, sliderEl),
+            () => saveAndRender()
         );
+
 
         trackWrap.appendChild(sliderEl);
         inlineRow.appendChild(minEl);
@@ -3103,17 +3003,15 @@ function buildSyncLinksHtml(statKey) {
             sliderEl.oninput = () => updateDeltaSlider(title, type, sliderEl.value, sliderEl);
             sliderEl.onchange = () => saveAndRender();
 
-            attachZeroTapActivation(
+                        attachSmoothScaleDrag(
+                trackWrap,
                 sliderEl,
-                () => type === 'IN'
-                    ? selectedItems[stateId] !== undefined
-                    : !!(selectedItems[stateId] && selectedItems[stateId].outTouched),
-                (val) => {
-                    if (type === 'OUT') markOutTouched(title, val);
-                    else updateDeltaSlider(title, 'IN', val, sliderEl);
-                    if (typeof haptic === 'function') haptic();
-                    saveAndRender();
-                }
+                scaleItems,
+                (idx) => {
+                    if (type === 'OUT') updateDeltaSlider(title, 'OUT', idx, sliderEl);
+                    else updateDeltaSlider(title, 'IN', idx, sliderEl);
+                },
+                () => saveAndRender()
             );
 
             trackWrap.appendChild(sliderEl);
@@ -3190,41 +3088,6 @@ function buildSyncLinksHtml(statKey) {
             }
         }
 
-        updateReport();
-    }
-
-    function markOutTouched(category, outIdxOverride = null) {
-        const items = findScaleItems(category);
-        if (!items.length) return;
-        const stateId = `deltaCat_${category}`;
-        const originIdx = getScaleOriginIdx(items);
-        const safeOutIdx = Number.isFinite(outIdxOverride)
-            ? Math.max(0, Math.min(items.length - 1, outIdxOverride))
-            : (selectedItems[stateId] ? selectedItems[stateId].outIdx : originIdx);
-
-        if (!selectedItems[stateId]) {
-            selectedItems[stateId] = {
-                category, inIdx: originIdx, outIdx: safeOutIdx,
-                inText: formatScaleNum(items[originIdx].number, items),
-                outText: formatScaleNum(items[safeOutIdx].number, items),
-                note: "",
-                outTouched: true,
-                lastActive: 'OUT'
-            };
-        } else {
-            selectedItems[stateId].outIdx = safeOutIdx;
-            selectedItems[stateId].outText = formatScaleNum(items[safeOutIdx].number, items);
-            selectedItems[stateId].outTouched = true;
-            selectedItems[stateId].lastActive = 'OUT';
-        }
-
-        const valSpan = document.getElementById(`float-val-${stateId}`);
-        if (valSpan) {
-            valSpan.innerHTML = formatScaleHeaderHtml(items, selectedItems[stateId], true);
-            valSpan.style.display = 'flex';
-        }
-
-        saveData();
         updateReport();
     }
 
@@ -4493,9 +4356,10 @@ if ((catLower === 'emotions' || catLower === 'needs' || catLower === 'doing') &&
                     const count = quickCounts[sym] || 0;
                     const qBtn = document.createElement('button');
                     qBtn.type = 'button';
-                    qBtn.className = `quick-tap-btn ${count > 0 ? 'active' : ''}`;
+                                        const qTone = getQuickSemanticTone(category, sym, count);
+                    qBtn.className = `quick-tap-btn ${count > 0 ? 'active' : ''} ${qTone ? 'tone-' + qTone : ''}`;
                     qBtn.dataset.quickSym = sym;
-                    qBtn.dataset.heat = getQuickHeatLevel(count);
+
                     qBtn.dataset.tooltip = getQuickTooltip(category, sym, blockData.quickHints);
                     qBtn.innerHTML = count > 1
                         ? `<span class="qt-sym">${renderQuickSymbol(sym)}</span><sup class="qt-cnt">${count}</sup>`
@@ -6210,13 +6074,45 @@ function getQuickTooltip(category, sym, customHints) {
         return count;
     }
 
-    function getQuickHeatLevel(count) {
-        if (count >= 10) return '4';
-        if (count >= 6) return '3';
-        if (count >= 3) return '2';
-        if (count >= 1) return '1';
-        return '0';
+        function getQuickSemanticTone(category, sym, count) {
+        if (!count || count <= 0) return '';
+        const cat = String(category || '').toLowerCase().trim();
+        const s = String(sym || '').replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+
+        const isHeat =
+            ((cat === 'body' || cat === 'emotions') && (s === '–' || s === '⚡')) ||
+            ((cat === 'doing' || cat === 'do' || cat === 'needs' || cat === 'boundaries') && ['×', '✕', '✘', '↻'].includes(s));
+        if (isHeat) {
+            if (count >= 6) return 'heat-3';
+            if (count >= 3) return 'heat-2';
+            return 'heat-1';
+        }
+
+        const isCool =
+            (cat === 'emotions' && ['↑', '↓', '→', '←'].includes(s)) ||
+            (cat === 'thoughts' && ['💬', '🖼'].includes(s)) ||
+            ((cat === 'doing' || cat === 'do') && ['→', '←', '≈', '~'].includes(s));
+        if (isCool) {
+            if (count >= 6) return 'cool-3';
+            if (count >= 3) return 'cool-2';
+            return 'cool-1';
+        }
+
+        // Ресурс, присутність, опора та факт (•): зелений → салатовий → золото → бурштин
+        if (count >= 10) return 'warm-3';
+        if (count >= 6) return 'warm-2';
+        if (count >= 3) return 'warm-1';
+        return 'eq';
     }
+
+    function applyQuickToneClass(el, tone) {
+        if (!el) return;
+        Array.from(el.classList).forEach(cls => {
+            if (cls.startsWith('tone-')) el.classList.remove(cls);
+        });
+        if (tone) el.classList.add(`tone-${tone}`);
+    }
+
 
     function syncQuickUI(category, sym) {
         const block = document.getElementById(`cat-${category.replace(/\s+/g, '-')}`);
@@ -6225,7 +6121,7 @@ function getQuickTooltip(category, sym, customHints) {
             const qBtn = Array.from(block.querySelectorAll('.quick-tap-btn')).find(b => b.dataset.quickSym === sym);
             if (qBtn) {
                 qBtn.classList.toggle('active', count > 0);
-                qBtn.dataset.heat = getQuickHeatLevel(count);
+                applyQuickToneClass(qBtn, getQuickSemanticTone(category, sym, count));
                 let cntEl = qBtn.querySelector('.qt-cnt');
                 if (count > 1) {
                     if (!cntEl) {
@@ -6368,12 +6264,13 @@ function getQuickTooltip(category, sym, customHints) {
         const resetBtn = quickCounterPopEl.querySelector('.qcp-reset');
         const inputEl = quickCounterPopEl.querySelector('.qcp-input');
 
-        const syncPopVisual = (val) => {
+                const syncPopVisual = (val) => {
             inputEl.value = String(val);
-            quickCounterPopEl.dataset.heat = getQuickHeatLevel(val);
+            applyQuickToneClass(quickCounterPopEl, getQuickSemanticTone(category, sym, val));
             decBtn.disabled = val <= 0;
             resetBtn.disabled = val <= 0;
         };
+
 
         syncPopVisual(currCount);
 
@@ -6401,14 +6298,15 @@ function getQuickTooltip(category, sym, customHints) {
         inputEl.onfocus = () => {
             setTimeout(() => { try { inputEl.select(); } catch (e) {} }, 20);
         };
-        inputEl.oninput = () => {
+                inputEl.oninput = () => {
             if (inputEl.value === '') return;
             const clean = Math.max(0, Math.min(99, parseInt(inputEl.value, 10) || 0));
             setQuickCount(category, sym, clean);
-            quickCounterPopEl.dataset.heat = getQuickHeatLevel(clean);
+            applyQuickToneClass(quickCounterPopEl, getQuickSemanticTone(category, sym, clean));
             decBtn.disabled = clean <= 0;
             resetBtn.disabled = clean <= 0;
         };
+
         inputEl.onblur = () => {
             const val = inputEl.value === ''
                 ? ((selectedItems[`quick_${category}`]?.counts?.[sym]) || 0)
@@ -6440,11 +6338,6 @@ function getQuickTooltip(category, sym, customHints) {
         quickCounterPopEl.style.top = `${Math.round(top)}px`;
     }
 
-    function toggleItem(id, category, name, parent) {
-        if (selectedItems[id]) delete selectedItems[id]; 
-        else selectedItems[id] = { category, name, parent: parent || null, scale: null, mods: [] };
-        saveAndRender();
-    }
 
     function setScale(id, category, name, scaleNum, parent) {
         if (!selectedItems[id]) selectedItems[id] = { category, name, parent: parent || null, scale: scaleNum, mods: [] };
@@ -6737,7 +6630,8 @@ function updateReport() {
         if (hasGlyph) {
             const finalGlyph = glyphText.replace(/\n+$/, '');
             const sep = finalGlyph.includes('\n') ? '\n' : ' ';
-            displayText += `<strong>soma</strong>${sep}${escapeHtmlForReport(finalGlyph)}\n`;
+                        displayText += `<strong>soma</strong>${sep}${escapeEnergyHtml(finalGlyph)}\n`;
+
             copyText += `**soma**${sep}${finalGlyph}\n`;
             totalCount++;
         }
@@ -6846,17 +6740,13 @@ function filterItems() {
         window.teleportedButtons = [];
     }
     let oldHub = document.getElementById('quick-access-hub');
-
-    document.getElementById('my-state-banner')?.remove();
-    document.getElementById('my-state-energy-card')?.remove();
-    document.getElementById('my-state-empty')?.remove();
-
     if (oldHub) oldHub.remove();
 
     document.getElementById('my-state-banner')?.remove();
     document.getElementById('my-state-energy-card')?.remove();
     document.getElementById('my-state-empty')?.remove();
     document.getElementById('my-state-suggestions')?.remove();
+
 
     let emptyStateElBottom = document.getElementById('search-empty-state-bottom');
     if (emptyStateElBottom) emptyStateElBottom.style.display = 'none';
@@ -7308,7 +7198,6 @@ function openSearchDashboard(focusInput = true) {
     if (typeof closeClimatePad === 'function') closeClimatePad(true);
     if (typeof closeInsightsPanel === 'function') closeInsightsPanel(true);
     if (typeof closeEnergyPad === 'function') closeEnergyPad(true);
-    if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
     if (typeof closeBestNowSheet === 'function') closeBestNowSheet(true);
     if (typeof closeHeaderMoreMenu === 'function') closeHeaderMoreMenu();
 
@@ -7770,7 +7659,7 @@ function clearSearch() {
         if (panel) panel.classList.remove('open');
         if (fab) fab.classList.remove('hidden');
 
-        updateGlyphUI();
+
         updateEnergyPadUI(true);
         saveAndRender();
         updateEditBannerUI();
@@ -7797,7 +7686,7 @@ function clearSearch() {
             const timeInput = document.getElementById('log-time');
             if (timeInput) timeInput.value = logTimeValue;
             updateDateDisplay();
-            updateGlyphUI();
+
             updateEnergyPadUI(true);
             saveData();
             renderApp();
@@ -7831,11 +7720,11 @@ function clearSearch() {
         const fab = document.getElementById('report-fab');
         const isOpen = panel.classList.toggle('open');
 
-        if (isOpen) {
+                if (isOpen) {
             setReportLogView(false);
-            closeGlyphPad(false);
             fab.classList.add('hidden');
-        } else {
+        }
+ else {
             setReportLogView(false);
             fab.classList.remove('hidden');
         }
@@ -7862,15 +7751,19 @@ function clearSearch() {
                 dateOffset: logDateOffset
             };
 
-            const existingIdx = history.findIndex(h => h && h.sessionId === currentSessionId);
+                        const cleanSid = String(currentSessionId || '').trim();
+            const existingIdx = history.findIndex(h => h && String(h.sessionId || '').trim() === cleanSid);
             if (existingIdx > -1) {
-                // Оновлюємо на своєму місці, не ламаючи хронологію дня
                 history[existingIdx] = snapshot;
             } else {
                 history.unshift(snapshot);
-                if (history.length > 301) history.pop();
             }
+            history = sortHistoryNewestFirst(history).slice(0, 301);
             localStorage.setItem('trackerHistory', JSON.stringify(history));
+
+            if (typeof isReportLogViewOpen !== 'undefined' && isReportLogViewOpen) renderReportLogList();
+            if (window.isInsightsOpen && typeof renderInsightsPanel === 'function') renderInsightsPanel();
+
         }
 
         // Якщо завершили збереження відредагованої сесії й була заморожена чернетка – повертаємо її
@@ -7889,8 +7782,6 @@ function clearSearch() {
         if (typeof glyphText !== 'undefined') {
             glyphText = '';
             localStorage.removeItem('trackerGlyph_v7');
-            if (typeof updateGlyphUI === 'function') updateGlyphUI();
-            if (typeof closeGlyphPad === 'function') closeGlyphPad(true);
         }
 
         energyGlyphs = createEmptyEnergyGlyphs();
@@ -7946,26 +7837,7 @@ function clearSearch() {
     }
 
 
-    function copyReport(e) {
-        if(e) e.stopPropagation();
-        const reportEl = document.getElementById('report');
-        const textToCopy = reportEl.dataset.copyText;
-        if (!textToCopy) return;
-        
-        navigator.clipboard.writeText(textToCopy).then(() => {
-            const btn = document.querySelector('.copy-btn-panel');
-            if(btn) {
-                const orig = btn.innerText;
-                btn.innerText = "✅"; btn.style.backgroundColor = "#34c759"; btn.style.color = "white"; btn.style.borderColor = "#34c759";
-                setTimeout(() => { btn.innerText = orig; btn.style.backgroundColor = ""; btn.style.color = ""; btn.style.borderColor = "";}, 1500);
-            }
-            const miniBtn = document.querySelector('.copy-btn-mini');
-            if(miniBtn) {
-                miniBtn.innerText = "✅";
-                setTimeout(() => { miniBtn.innerText = "📋"; }, 1500);
-            }
-        });
-    }
+
 
 
 
@@ -8206,6 +8078,8 @@ function prepareRawDataForCloud() {
     }, 1000);
 
     // 2. Тиха відправка у фоні
+    markSessionPendingSync(sentSessionId);
+
     fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
         body: formData,
@@ -8214,8 +8088,10 @@ function prepareRawDataForCloud() {
     .then(res => res.text())
     .then(text => {
         if (text.startsWith("Error")) throw new Error(text);
+        clearSessionPendingSync(sentSessionId);
         syncStatsBackground(); // Тихо оновлюємо цифри на кнопках
     })
+
     .catch(() => {
         saveToOfflineQueue({
             report: reportText,
@@ -8260,6 +8136,8 @@ function prepareRawDataForCloud() {
         formData.append('sessionId', sentSessionId);
         formData.append('logTime', sentLogTime);
 
+        markSessionPendingSync(sentSessionId);
+
         fetch(GOOGLE_SCRIPT_URL, {
             method: 'POST',
             body: formData,
@@ -8268,6 +8146,7 @@ function prepareRawDataForCloud() {
         .then(res => res.text())
         .then(text => {
             if (text.startsWith("Error")) throw new Error(text);
+            clearSessionPendingSync(sentSessionId);
             syncStatsBackground();
         })
         .catch(() => {
@@ -8276,8 +8155,16 @@ function prepareRawDataForCloud() {
 
         const wasEditing = !!editingSessionMeta;
         const hadDraft = !!stashedDraft;
-        if (isShortcutEnabled && !wasEditing) {
 
+        btn.innerHTML = "✅";
+        btn.style.color = "#34c759";
+        isEdited = true;
+        clearData(true);
+        if (wasEditing) {
+            showQuickUndoToast(hadDraft ? "✓ Оновлено · скопійовано · чернетку повернуто" : "✓ Оновлено і скопійовано");
+        }
+
+        if (isShortcutEnabled && !wasEditing) {
             const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             const isMac = /Mac/i.test(navigator.platform) && !isIOS;
 
@@ -8287,17 +8174,12 @@ function prepareRawDataForCloud() {
 
             if (targetShortcut) {
                 const shortcutName = encodeURIComponent(targetShortcut);
-                window.location.href = `shortcuts://run-shortcut?name=${shortcutName}`;
+                setTimeout(() => {
+                    window.location.href = `shortcuts://run-shortcut?name=${shortcutName}`;
+                }, 120);
             }
         }
 
-        btn.innerHTML = "✅";
-        btn.style.color = "#34c759";
-                isEdited = true;
-        clearData(true);
-        if (wasEditing) {
-            showQuickUndoToast(hadDraft ? "✓ Оновлено · скопійовано · чернетку повернуто" : "✓ Оновлено і скопійовано");
-        }
 
 
         setTimeout(() => {
@@ -8310,7 +8192,9 @@ function prepareRawDataForCloud() {
 
     // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону + свіжа пара Best Now)
     function wakeUpTime() {
+        syncHistoryBackground(false);
         if (Object.keys(selectedItems).length === 0 && !(typeof glyphText === 'string' && glyphText.trim()) && !hasEnergyGlyphs() && !isEdited) {
+
             if (typeof syncAutoTime === 'function') {
                 syncAutoTime();
             } else {
@@ -8352,7 +8236,7 @@ window.addEventListener("pageshow", wakeUpTime);
         }
         const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
         const inOverlayOrControl = targetEl && targetEl.closest(
-            '#insights-panel, #insights-backdrop, #climate-pad-panel, #climate-pad-backdrop, #energy-pad-panel, #energy-pad-backdrop, #glyph-pad-panel, #best-now-sheet, #best-now-backdrop, #report-panel, #quick-counter-pop, .option-info.open, .scale-info-block.open, input, textarea, .global-scale-widget'
+            '#insights-panel, #insights-backdrop, #climate-pad-panel, #climate-pad-backdrop, #energy-pad-panel, #energy-pad-backdrop, #best-now-sheet, #best-now-backdrop, #report-panel, #quick-counter-pop, .option-info.open, .scale-info-block.open, input, textarea, .global-scale-widget'
         );
         pullStartX = e.touches[0].clientX;
         pullStartY = e.touches[0].clientY;
@@ -8542,8 +8426,8 @@ document.addEventListener('pointerup', (e) => {
 </script>
 
 
-<script src="insights.js?v=2"></script>
-<script src="climate.js?v=2"></script>
+<script src="insights.js?v=3"></script>
+<script src="climate.js?v=3"></script>
 
 
 </body>

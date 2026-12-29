@@ -2529,213 +2529,6 @@ body .grid-unified > div[style*="grid-column: 1 / -1"] {
 }
 
 
-/* =========================================================
-   15. PRE-VERBAL GLYPH PAD (ТАКТИЛЬНА ПАНЕЛЬ СИМВОЛІВ)
-   ========================================================= */
-
-/* Кнопка-перемикач ◌ у верхній панелі */
-.glyph-toggle-btn {
-    position: relative;
-    font-size: 19px;
-    line-height: 1;
-    border: 1px solid transparent;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-.glyph-toggle-btn.is-open {
-    background: var(--accent-light);
-    color: var(--accent);
-    border-color: rgba(72, 94, 80, 0.25);
-}
-[data-theme="dark"] .glyph-toggle-btn.is-open {
-    border-color: rgba(163, 191, 168, 0.35);
-}
-
-/* Індикація заповненого довербального поля */
-.glyph-toggle-btn.has-content {
-    color: var(--accent);
-    border-color: rgba(72, 94, 80, 0.35);
-    background: var(--accent-light);
-}
-[data-theme="dark"] .glyph-toggle-btn.has-content {
-    border-color: rgba(163, 191, 168, 0.42);
-    background: rgba(163, 191, 168, 0.16);
-}
-.glyph-toggle-btn.has-content::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-}
-
-/* Компактний bottom sheet поверх екрана */
-.glyph-pad-panel {
-    position: fixed;
-    bottom: max(16px, env(safe-area-inset-bottom));
-    left: 50%;
-    width: calc(100% - 24px);
-    max-width: 400px;
-    padding: 12px;
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16), 0 4px 12px rgba(0, 0, 0, 0.06);
-    z-index: 105;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transform: translate(-50%, 140%);
-    opacity: 0;
-    pointer-events: none;
-    transition: transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s ease;
-}
-[data-theme="dark"] .glyph-pad-panel {
-    border-color: rgba(163, 191, 168, 0.24);
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
-}
-.glyph-pad-panel.open {
-    transform: translate(-50%, 0);
-    opacity: 1;
-    pointer-events: auto;
-}
-
-/* Поле попереднього перегляду (моноширинне, мін. 2 рядки) */
-.glyph-preview {
-    width: 100%;
-    min-height: 58px;
-    max-height: 118px;
-    padding: 8px 12px;
-    background: var(--bg-color);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
-    font-size: 18px;
-    line-height: 1.35;
-    letter-spacing: 1px;
-    color: var(--text-main);
-    white-space: pre-wrap;
-    word-break: break-all;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    user-select: text;
-    -webkit-user-select: text;
-}
-.glyph-preview:empty::before {
-    content: attr(data-placeholder);
-    color: var(--text-desc);
-    opacity: 0.45;
-}
-
-/* Сітка 4×5 основних символів */
-.glyph-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-}
-
-/* Нижній службовий ряд із 4 кнопок */
-.glyph-actions-row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-}
-
-/* Кнопки символів та керування (високий контраст + тактильна ергономіка) */
-.glyph-key {
-    height: 44px;
-    min-height: 44px;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg-color);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--text-main);
-    cursor: pointer;
-    outline: none;
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: transform 0.08s ease, background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
-}
-
-[data-theme="dark"] .glyph-key {
-    background: rgba(255, 255, 255, 0.055);
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #EEF2EF;
-}
-
-/* Службові кнопки */
-.glyph-util-key {
-    height: 44px;
-    min-height: 44px;
-    font-size: 17px;
-    background: rgba(72, 94, 80, 0.055);
-    border-color: rgba(72, 94, 80, 0.14);
-    color: var(--accent);
-}
-[data-theme="dark"] .glyph-util-key {
-    background: rgba(163, 191, 168, 0.08);
-    border-color: rgba(163, 191, 168, 0.18);
-    color: var(--accent);
-}
-
-/* Миттєвий відгук при натисканні */
-.glyph-key:active,
-.glyph-key.is-pressed {
-    transform: scale(0.92);
-    background: var(--accent-light);
-    border-color: var(--accent);
-    color: var(--accent);
-}
-[data-theme="dark"] .glyph-key:active,
-[data-theme="dark"] .glyph-key.is-pressed {
-    background: rgba(163, 191, 168, 0.24);
-    border-color: var(--accent);
-    color: #D8ECDB;
-}
-
-.glyph-clear-key:active,
-.glyph-clear-key.is-pressed {
-    background: rgba(220, 76, 62, 0.12);
-    border-color: rgba(220, 76, 62, 0.45);
-    color: #c94032;
-}
-[data-theme="dark"] .glyph-clear-key:active,
-[data-theme="dark"] .glyph-clear-key.is-pressed {
-    background: rgba(255, 99, 88, 0.18);
-    border-color: rgba(255, 99, 88, 0.45);
-    color: #ff8a80;
-}
-
-/* Відображення довербального блоку у вікні попереднього перегляду звіту
-.report-glyph-block {
-    display: inline-block;
-    margin: 4px 0 6px;
-    padding: 6px 10px;
-    background: var(--bg-color);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-family: 'SF Mono', ui-monospace, 'Cascadia Mono', 'Menlo', 'Consolas', monospace;
-    font-size: 14px;
-    line-height: 1.35;
-    letter-spacing: 0.5px;
-    color: var(--text-main);
-}  */
-
-
-
 
 /* =========================================================
    16. VERTICAL ENERGY GLYPH PAD (11 ЗОН + 5×4 + NOTE + ⌖)
@@ -6175,61 +5968,47 @@ body:has(#report-fab.hidden) .floating-search-btn {
     border-color: var(--accent);
 }
 
-/* Теплова шкала quick-кнопок: 1–2 базовий акцент, 3–5 охра, 6–9 теракота, 10+ цегла */
-.quick-tap-btn.active[data-heat="2"] {
-    background: rgba(212, 146, 62, 0.14);
-    border-color: rgba(196, 128, 44, 0.52);
-    color: #a1651e;
+/* Семантичні кольори quick-кнопок і капсули через палітру climate.css */
+.quick-tap-btn.active[class*="tone-"] {
+    background: var(--cl-soft);
+    border-color: var(--cl-c);
+    color: var(--cl-c);
 }
-.quick-tap-btn.active[data-heat="2"] .qt-cnt {
-    background: #b87424;
+.quick-tap-btn.active[class*="tone-"] .qt-cnt {
+    background: var(--cl-c);
+    color: #fff;
 }
-[data-theme="dark"] .quick-tap-btn.active[data-heat="2"] {
-    background: rgba(226, 184, 120, 0.15);
-    border-color: rgba(226, 184, 120, 0.48);
-    color: #e2b878;
+[data-theme="dark"] .quick-tap-btn.active[class*="tone-"] .qt-cnt {
+    color: #0E100F;
 }
-[data-theme="dark"] .quick-tap-btn.active[data-heat="2"] .qt-cnt {
-    background: #e2b878;
+[data-theme="dark"] .quick-tap-btn.active.tone-cool-2,
+[data-theme="dark"] .quick-counter-pop.tone-cool-2 {
+    --cl-c: #6BA0D6;
 }
-
-.quick-tap-btn.active[data-heat="3"] {
-    background: rgba(212, 106, 52, 0.16);
-    border-color: rgba(196, 92, 40, 0.58);
-    color: #b55220;
+[data-theme="dark"] .quick-tap-btn.active.tone-cool-3,
+[data-theme="dark"] .quick-counter-pop.tone-cool-3 {
+    --cl-c: #7CB4F0;
 }
-.quick-tap-btn.active[data-heat="3"] .qt-cnt {
-    background: #c45c26;
-}
-[data-theme="dark"] .quick-tap-btn.active[data-heat="3"] {
-    background: rgba(232, 146, 100, 0.18);
-    border-color: rgba(232, 146, 100, 0.54);
-    color: #e89264;
-}
-[data-theme="dark"] .quick-tap-btn.active[data-heat="3"] .qt-cnt {
-    background: #e89264;
+.quick-counter-pop[class*="tone-"] {
+    border-color: var(--cl-c);
 }
 
-.quick-tap-btn.active[data-heat="4"] {
-    background: rgba(194, 66, 52, 0.18);
-    border-color: rgba(178, 54, 42, 0.66);
-    color: #a63226;
+/* Зручний свайп шкал із першого дотику (жести перехоплює вся зона .scale-track-wrap) */
+.scale-track-wrap {
+    height: 26px;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
 }
-.quick-tap-btn.active[data-heat="4"] .qt-cnt {
-    background: #b83b2e;
+.scale-track-wrap.is-dragging {
+    touch-action: none;
 }
-[data-theme="dark"] .quick-tap-btn.active[data-heat="4"] {
-    background: rgba(235, 120, 108, 0.21);
-    border-color: rgba(235, 120, 108, 0.6);
-    color: #eb786c;
-}
-[data-theme="dark"] .quick-tap-btn.active[data-heat="4"] .qt-cnt {
-    background: #eb786c;
+.global-scale-widget .global-slider {
+    pointer-events: none;
 }
 
-.quick-counter-pop[data-heat="2"] { border-color: rgba(196, 128, 44, 0.5); }
-.quick-counter-pop[data-heat="3"] { border-color: rgba(196, 92, 40, 0.58); }
-.quick-counter-pop[data-heat="4"] { border-color: rgba(178, 54, 42, 0.65); }
 
 /* =========================================================
    ПІДСВІТКА БАТЬКІВСЬКОЇ КАРТКИ З АКТИВНИМИ ДОЧІРНІМИ

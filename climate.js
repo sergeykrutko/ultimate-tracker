@@ -640,16 +640,6 @@ function renderCrystalSVG(scales) {
 // =========================================================
 // ✦ ЖИВИЙ РЯДОК BEST NOW УНИЗУ ПУЛЬТА
 // =========================================================
-function getClimateActiveScaleValues() {
-    const map = {};
-    getAllClimateScales(true).forEach(sc => {
-        const st = getClimateScaleState(sc);
-        if (!st.active) return;
-        const idx = (sc.isDelta && st.outTouched && climateDeltaLayer === 'OUT') ? st.outIdx : st.inIdx;
-        if (sc.items[idx]) map[sc.title.toUpperCase()] = sc.items[idx].number;
-    });
-    return map;
-}
 
 function getClimateBestNowCandidates() {
     if (typeof parsedBlocks === 'undefined' || !Array.isArray(parsedBlocks)) return { items: [], hasDynamicState: false };
@@ -1213,8 +1203,6 @@ function bindClimateCanvasOnce(canvasWrap) {
         const isInverted = climateViewMode === 'crystal' && s.sc.title.toUpperCase() === 'SUDS';
         const finalRatio = isInverted ? (1 - ratio) : ratio;
         return Math.round(finalRatio * maxIdx);
-
-        return Math.round(ratio * maxIdx);
     };
 
     canvasWrap.addEventListener('pointerdown', (e) => {
