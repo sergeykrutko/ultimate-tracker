@@ -1061,3 +1061,94 @@ body.insights-scroll-lock {
 [data-theme="dark"] .ins-tone.tone-cool-3 {
     --cl-c: #7CB4F0;
 }
+
+
+/* =========================================================
+   АКОРДИ ОДНОЧАСНОЇ ПРИСУТНОСТІ (NOW CHORDS) В INSIGHTS
+   ========================================================= */
+
+.ins-chip.is-chord {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #CC771E;
+    background: rgba(232, 144, 42, 0.06);
+    border-color: rgba(214, 124, 28, 0.42);
+}
+[data-theme="dark"] .ins-chip.is-chord {
+    color: #E8AE5A;
+    background: rgba(240, 174, 84, 0.08);
+    border-color: rgba(240, 174, 84, 0.38);
+}
+.ins-chip.is-chord .ins-q-svg svg {
+    width: 12px;
+    height: 12px;
+}
+.ins-chip.is-chord b {
+    margin-left: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+}
+
+.ins-chord-plus {
+    color: var(--text-main);
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.55;
+    margin: 0 2px;
+}
+
+
+.ins-chord-mark {
+    color: #CC771E;
+    font-weight: 800;
+}
+[data-theme="dark"] .ins-chord-mark {
+    color: #E8AE5A;
+}
+
+.ins-tl-chord {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    vertical-align: middle;
+    color: #CC771E;
+    font-weight: 700;
+}
+[data-theme="dark"] .ins-tl-chord {
+    color: #E8AE5A;
+}
+.ins-tl-chord .ins-q-svg svg {
+    width: 11.5px;
+    height: 11.5px;
+}
+
+.ins-chord-summary {
+    margin-top: 2px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--bg-color);
+    border: 1px solid rgba(214, 124, 28, 0.25);
+}
+[data-theme="dark"] .ins-chord-summary {
+    border-color: rgba(240, 174, 84, 0.22);
+}
+.ins-cs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+}
+.ins-cs-title {
+    font-weight: 700;
+    color: var(--text-main);
+}
+.ins-cs-stats {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: var(--text-desc);
+}
+.ins-cs-stats b {
+    color: var(--text-main);
+}

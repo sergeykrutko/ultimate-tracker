@@ -1081,6 +1081,8 @@ const bestNowSheet = document.getElementById('best-now-sheet');
                                 !e.target.closest('.report-fab') &&
                                 !e.target.closest('.report-panel') &&
                                 !e.target.closest('.quick-undo-toast') &&
+                                !e.target.closest('#now-chord-toast') &&
+
                                 !e.target.closest('.scroll-top-btn') &&
                              !e.target.closest('#energy-pad-panel') &&
                              !e.target.closest('#energy-pad-toggle') &&
@@ -3527,10 +3529,12 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '', me
             startY = e.clientY;
             cancel();
             timer = setTimeout(() => {
-                onLongPress();
                 didLongPress = true;
+                window._lastLongPressAt = Date.now();
+                onLongPress();
             }, delay);
         }, { passive: true });
+
 
         el.addEventListener('pointermove', (e) => {
             if (!timer) return;
@@ -3539,12 +3543,16 @@ function buildRecChip(category, blockData, itemName, variant, extraHtml = '', me
             }
         }, { passive: true });
 
-        const onEnd = () => {
+        const onEnd = (e) => {
             cancel();
             if (didLongPress) {
-                setTimeout(() => { didLongPress = false; }, 400);
+                window._lastLongPressAt = Date.now();
+                if (!e || e.type === 'pointerup') {
+                    setTimeout(() => { didLongPress = false; }, 450);
+                }
             }
         };
+
 
         el.addEventListener('pointerup', onEnd, { passive: true });
         el.addEventListener('pointercancel', onEnd, { passive: true });
@@ -6155,6 +6163,29 @@ function getQuickTooltip(category, sym, customHints) {
         const key = `quick_${category}`;
         const nextCount = Math.max(0, Math.min(99, parseInt(rawCount, 10) || 0));
 
+        if (selectedItems[key] && Array.isArray(selectedItems[key].chords) && selectedItems[key].chords.length > 0) {
+            let usedInChords = selectedItems[key].chords.filter(ch => ch.split('+').includes(sym)).length;
+            while (usedInChords > nextCount) {
+                const idx = selectedItems[key].chords.map(ch => ch.split('+').includes(sym)).lastIndexOf(true);
+                if (idx === -1) break;
+                const remaining = selectedItems[key].chords[idx].split('+').filter(s => s !== sym);
+                if (remaining.length >= 2) {
+                    selectedItems[key].chords[idx] = remaining.join('+');
+                } else {
+                    selectedItems[key].chords.splice(idx, 1);
+                }
+                usedInChords--;
+            }
+            if (selectedItems[key].chords.length === 0) delete selectedItems[key].chords;
+        }
+
+        if (nowChordBuffer.category === category && nextCount === 0) {
+            nowChordBuffer.syms = nowChordBuffer.syms.filter(s => s !== sym);
+            if (nowChordBuffer.syms.length < 2) hideNowChordToast();
+            else showNowChordToast();
+        }
+
+
         if (nextCount === 0) {
             if (selectedItems[key] && selectedItems[key].counts) {
                 delete selectedItems[key].counts[sym];
@@ -6172,17 +6203,215 @@ function getQuickTooltip(category, sym, customHints) {
 
     function tapQuickBtn(category, sym, event) {
         if (event) event.stopPropagation();
-        if (Date.now() - lastQuickResetAt < 400) return;
+        if (quickCounterPopEl && quickCounterPopEl.classList.contains('open')) return;
+        if (Date.now() - Math.max(lastQuickResetAt, window._lastLongPressAt || 0) < 450) return;
         const curr = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;
         if (typeof haptic === 'function') haptic();
         setQuickCount(category, sym, curr + 1);
+        trackNowChordTap(category, sym);
     }
+
+
+    // =========================================================
+    // ⊕ АКОРДИ ОДНОЧАСНОЇ ПРИСУТНОСТІ В NOW (ТОСТ-АКОРД)
+    // =========================================================
+    let nowChordBuffer = { category: null, syms: [], timer: null };
+    let nowChordToastTimer = null;
+
+    function normalizeQuickSym(s) {
+        return String(s || '').replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+    }
+
+    function orderNowChordSyms(category, syms) {
+        const block = parsedBlocks.find(b => b.type === 'category' && b.title === category);
+        const order = (block && Array.isArray(block.quick)) ? block.quick : [];
+        return syms.slice().sort((a, b) => {
+            const ia = order.indexOf(a);
+            const ib = order.indexOf(b);
+            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+        });
+    }
+
+    function hideNowChordToast() {
+        clearTimeout(nowChordToastTimer);
+        nowChordToastTimer = null;
+        const toast = document.getElementById('now-chord-toast');
+        if (toast) toast.classList.remove('visible', 'is-confirmed');
+    }
+
+    function clearNowChordBuffer(hideToast = true) {
+        clearTimeout(nowChordBuffer.timer);
+        nowChordBuffer.timer = null;
+        nowChordBuffer.category = null;
+        nowChordBuffer.syms = [];
+        if (hideToast) hideNowChordToast();
+    }
+
+    function getOrCreateNowChordToast() {
+        let toast = document.getElementById('now-chord-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'now-chord-toast';
+            toast.className = 'now-chord-toast';
+            toast.onclick = (e) => e.stopPropagation();
+            document.body.appendChild(toast);
+        }
+        return toast;
+    }
+
+    function renderChordSymsHtml(syms) {
+        return syms
+            .map(s => `<span class="nct-sym">${renderQuickSymbol(s)}</span>`)
+            .join('<span class="nct-plus">+</span>');
+    }
+
+    function showNowChordToast() {
+        if (!nowChordBuffer.category || nowChordBuffer.syms.length < 2) return;
+        const panel = document.getElementById('report-panel');
+        if (panel && panel.classList.contains('open')) return;
+
+        // Прибираємо сусідній undo-тост, щоб не накладалися
+        document.getElementById('quick-undo-toast')?.classList.remove('visible');
+
+        const ordered = orderNowChordSyms(nowChordBuffer.category, nowChordBuffer.syms);
+        const toast = getOrCreateNowChordToast();
+        toast.classList.remove('is-confirmed');
+                toast.innerHTML = `
+            <button type="button" class="nct-main-btn">
+                <span class="nct-syms">${renderChordSymsHtml(ordered)}</span>
+                <span class="nct-label">одночасно</span>
+            </button>
+            <button type="button" class="nct-close" aria-label="Сховати">✕</button>
+        `;
+
+
+        toast.querySelector('.nct-main-btn').onclick = (e) => {
+            e.stopPropagation();
+            commitNowChord();
+        };
+        toast.querySelector('.nct-close').onclick = (e) => {
+            e.stopPropagation();
+            clearNowChordBuffer(true);
+        };
+
+        clearTimeout(nowChordToastTimer);
+        requestAnimationFrame(() => toast.classList.add('visible'));
+        nowChordToastTimer = setTimeout(() => clearNowChordBuffer(true), 4500);
+    }
+
+    function commitNowChord() {
+        if (!nowChordBuffer.category || nowChordBuffer.syms.length < 2) return;
+        const category = nowChordBuffer.category;
+        const ordered = orderNowChordSyms(category, nowChordBuffer.syms);
+        const chordKey = ordered.join('+');
+        const key = `quick_${category}`;
+
+        if (!selectedItems[key]) selectedItems[key] = { quickCat: category, counts: {} };
+        if (!Array.isArray(selectedItems[key].chords)) selectedItems[key].chords = [];
+        selectedItems[key].chords.push(chordKey);
+
+        isEdited = true;
+        if (typeof haptic === 'function') haptic();
+        saveData();
+        updateReport();
+        if (typeof isMyStateMode !== 'undefined' && isMyStateMode) filterItems();
+
+        // Очищаємо буфер, але лишаємо коротке підтвердження з можливістю скасувати
+        clearNowChordBuffer(false);
+        const toast = getOrCreateNowChordToast();
+        toast.classList.add('is-confirmed');
+                toast.innerHTML = `
+            <span class="nct-confirm-text"><span class="nct-check">✓</span><span class="nct-paren">(</span>${renderChordSymsHtml(ordered)}<span class="nct-paren">)</span></span>
+            <button type="button" class="nct-undo">↺ Скасувати</button>
+        `;
+
+        toast.querySelector('.nct-undo').onclick = (e) => {
+            e.stopPropagation();
+            undoLastNowChord(category, chordKey);
+        };
+
+        clearTimeout(nowChordToastTimer);
+        requestAnimationFrame(() => toast.classList.add('visible'));
+        nowChordToastTimer = setTimeout(hideNowChordToast, 3200);
+    }
+
+    function undoLastNowChord(category, chordKey) {
+        const key = `quick_${category}`;
+        const obj = selectedItems[key];
+        if (obj && Array.isArray(obj.chords)) {
+            const idx = obj.chords.lastIndexOf(chordKey);
+            if (idx > -1) obj.chords.splice(idx, 1);
+            if (obj.chords.length === 0) delete obj.chords;
+            saveData();
+            updateReport();
+            if (typeof isMyStateMode !== 'undefined' && isMyStateMode) filterItems();
+        }
+        if (typeof haptic === 'function') haptic();
+        hideNowChordToast();
+    }
+
+    function trackNowChordTap(category, sym) {
+        if (String(category || '').toLowerCase().trim() !== 'now') return;
+        if (normalizeQuickSym(sym) === '•') return;
+
+        if (nowChordBuffer.category !== category) {
+            nowChordBuffer.category = category;
+            nowChordBuffer.syms = [];
+        }
+        if (!nowChordBuffer.syms.includes(sym)) {
+            nowChordBuffer.syms.push(sym);
+        }
+
+        clearTimeout(nowChordBuffer.timer);
+        nowChordBuffer.timer = setTimeout(() => clearNowChordBuffer(true), 4500);
+
+        if (nowChordBuffer.syms.length >= 2) {
+            showNowChordToast();
+        }
+    }
+
 
     function resetQuickBtn(category, sym) {
         lastQuickResetAt = Date.now();
         if (typeof haptic === 'function') haptic();
         setQuickCount(category, sym, 0);
     }
+
+        function adjustQuickChordCount(category, chordKey, delta) {
+        const key = `quick_${category}`;
+        const syms = [...new Set(String(chordKey || '').split('+').filter(Boolean))];
+        if (syms.length < 2) return;
+
+        if (delta > 0) {
+            if (!selectedItems[key]) selectedItems[key] = { quickCat: category, counts: {} };
+            const obj = selectedItems[key];
+            if (!obj.counts) obj.counts = {};
+            if (syms.some(s => (obj.counts[s] || 0) >= 99)) return;
+
+            if (!Array.isArray(obj.chords)) obj.chords = [];
+            obj.chords.push(chordKey);
+            syms.forEach(s => {
+                obj.counts[s] = (obj.counts[s] || 0) + 1;
+            });
+            isEdited = true;
+            syms.forEach(s => syncQuickUI(category, s));
+        } else if (delta < 0) {
+            const obj = selectedItems[key];
+            if (!obj || !Array.isArray(obj.chords)) return;
+            const idx = obj.chords.lastIndexOf(chordKey);
+            if (idx === -1) return;
+
+            obj.chords.splice(idx, 1);
+            if (obj.chords.length === 0) delete obj.chords;
+
+            syms.forEach(s => {
+                const curr = (selectedItems[key] && selectedItems[key].counts && selectedItems[key].counts[s]) || 0;
+                setQuickCount(category, s, Math.max(0, curr - 1));
+            });
+        }
+    }
+
+
 
     let quickCounterPopEl = null;
 
@@ -6205,14 +6434,18 @@ function getQuickTooltip(category, sym, customHints) {
             quickCounterPopEl.className = 'quick-counter-pop';
             quickCounterPopEl.setAttribute('aria-hidden', 'true');
             quickCounterPopEl.innerHTML = `
-                <button type="button" class="qcp-btn qcp-reset" aria-label="Обнулити" title="Обнулити до 0">0</button>
-                <span class="qcp-sep" aria-hidden="true"></span>
-                <button type="button" class="qcp-btn qcp-dec" aria-label="Зменшити">−</button>
-                <input type="number" class="qcp-input" inputmode="numeric" pattern="[0-9]*" min="0" max="99" aria-label="Кількість">
-                <button type="button" class="qcp-btn qcp-inc" aria-label="Збільшити">+</button>
-                <span class="qcp-sep" aria-hidden="true"></span>
-                <button type="button" class="qcp-btn qcp-close" aria-label="Закрити" title="Закрити">✕</button>
+                <div class="qcp-controls">
+                    <button type="button" class="qcp-btn qcp-reset" aria-label="Обнулити" title="Обнулити до 0">0</button>
+                    <span class="qcp-sep" aria-hidden="true"></span>
+                    <button type="button" class="qcp-btn qcp-dec" aria-label="Зменшити">−</button>
+                    <input type="number" class="qcp-input" inputmode="numeric" pattern="[0-9]*" min="0" max="99" aria-label="Кількість">
+                    <button type="button" class="qcp-btn qcp-inc" aria-label="Збільшити">+</button>
+                    <span class="qcp-sep" aria-hidden="true"></span>
+                    <button type="button" class="qcp-btn qcp-close" aria-label="Закрити" title="Закрити">✕</button>
+                </div>
+                <div class="qcp-chords" hidden></div>
             `;
+
 
             quickCounterPopEl.addEventListener('click', (e) => e.stopPropagation());
             document.body.appendChild(quickCounterPopEl);
@@ -6265,34 +6498,118 @@ function getQuickTooltip(category, sym, customHints) {
 
         }
 
-        const currCount = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;
+                const currCount = (selectedItems[`quick_${category}`] && selectedItems[`quick_${category}`].counts && selectedItems[`quick_${category}`].counts[sym]) || 0;
         const decBtn = quickCounterPopEl.querySelector('.qcp-dec');
         const incBtn = quickCounterPopEl.querySelector('.qcp-inc');
         const resetBtn = quickCounterPopEl.querySelector('.qcp-reset');
+        const closeBtn = quickCounterPopEl.querySelector('.qcp-close');
         const inputEl = quickCounterPopEl.querySelector('.qcp-input');
-                const closeBtn = quickCounterPopEl.querySelector('.qcp-close');
+        const chordsWrap = quickCounterPopEl.querySelector('.qcp-chords');
+
+                const positionPopover = (isInitial = false) => {
+            const popW = quickCounterPopEl.offsetWidth;
+            const popH = quickCounterPopEl.offsetHeight;
+            if (!isInitial && quickCounterPopEl._lastPopH === popH) return;
+            quickCounterPopEl._lastPopH = popH;
+
+            const btnRect = anchorBtn.getBoundingClientRect();
+            const rowRect = (anchorBtn.closest('.category-header') || anchorBtn).getBoundingClientRect();
+            const pad = 10;
+
+            if (isInitial) {
+                const left = Math.max(pad, Math.min(window.innerWidth - popW - pad, btnRect.left + btnRect.width / 2 - popW / 2));
+                quickCounterPopEl.style.left = `${Math.round(left)}px`;
+            }
+
+            const headerEl = document.querySelector('.header-container');
+            const minTop = (headerEl ? headerEl.getBoundingClientRect().bottom : 54) + 6;
+            let top = rowRect.top - popH - 6;
+            if (top < minTop) top = rowRect.bottom + 6;
+
+            quickCounterPopEl.style.top = `${Math.round(top)}px`;
+        };
+
+
+
+        const renderPopChords = () => {
+            if (!chordsWrap) return;
+            const rawChords = (selectedItems[`quick_${category}`] && Array.isArray(selectedItems[`quick_${category}`].chords))
+                ? selectedItems[`quick_${category}`].chords.filter(ch => ch.split('+').includes(sym))
+                : [];
+
+            if (rawChords.length === 0) {
+                chordsWrap.innerHTML = '';
+                chordsWrap.hidden = true;
+                quickCounterPopEl.classList.remove('has-chords');
+                return;
+            }
+
+            const countsByChord = {};
+            const order = [];
+            rawChords.forEach(ch => {
+                if (!countsByChord[ch]) {
+                    countsByChord[ch] = 0;
+                    order.push(ch);
+                }
+                countsByChord[ch]++;
+            });
+
+            chordsWrap.innerHTML = '';
+            order.forEach(ch => {
+                const row = document.createElement('div');
+                row.className = 'qcp-chord-row';
+                row.innerHTML = `
+                    <span class="qcp-chord-syms"><span class="nct-paren">(</span>${renderChordSymsHtml(ch.split('+'))}<span class="nct-paren">)</span></span>
+                    <div class="qcp-chord-stepper">
+                        <button type="button" class="qcp-chord-step qcp-chord-dec" aria-label="Зменшити акорд на 1">−</button>
+                        <span class="qcp-chord-cnt">${countsByChord[ch]}</span>
+                        <button type="button" class="qcp-chord-step qcp-chord-inc" aria-label="Збільшити акорд на 1">+</button>
+                    </div>
+                `;
+                row.querySelector('.qcp-chord-dec').onclick = (e) => {
+                    e.stopPropagation();
+                    if (typeof haptic === 'function') haptic();
+                    adjustQuickChordCount(category, ch, -1);
+                    const nextVal = (selectedItems[`quick_${category}`]?.counts?.[sym]) || 0;
+                    syncPopVisual(nextVal);
+                    positionPopover();
+                };
+                row.querySelector('.qcp-chord-inc').onclick = (e) => {
+                    e.stopPropagation();
+                    if (typeof haptic === 'function') haptic();
+                    adjustQuickChordCount(category, ch, 1);
+                    const nextVal = (selectedItems[`quick_${category}`]?.counts?.[sym]) || 0;
+                    syncPopVisual(nextVal);
+                    positionPopover();
+                };
+                chordsWrap.appendChild(row);
+            });
+
+
+            chordsWrap.hidden = false;
+            quickCounterPopEl.classList.add('has-chords');
+        };
+
+        const syncPopVisual = (val) => {
+            inputEl.value = String(val);
+            applyQuickToneClass(quickCounterPopEl, getQuickSemanticTone(category, sym, val));
+            decBtn.disabled = val <= 0;
+            resetBtn.disabled = val <= 0;
+            renderPopChords();
+        };
+
         closeBtn.onclick = (e) => {
             e.stopPropagation();
             if (typeof haptic === 'function') haptic();
             closeQuickCounterPopover();
         };
 
-
-                const syncPopVisual = (val) => {
-            inputEl.value = String(val);
-            applyQuickToneClass(quickCounterPopEl, getQuickSemanticTone(category, sym, val));
-            decBtn.disabled = val <= 0;
-            resetBtn.disabled = val <= 0;
-        };
-
-
-        syncPopVisual(currCount);
-
         decBtn.onclick = (e) => {
             e.stopPropagation();
             const now = (selectedItems[`quick_${category}`]?.counts?.[sym]) || 0;
             if (typeof haptic === 'function') haptic();
             syncPopVisual(setQuickCount(category, sym, now - 1));
+            positionPopover();
         };
 
         incBtn.onclick = (e) => {
@@ -6300,6 +6617,7 @@ function getQuickTooltip(category, sym, customHints) {
             const now = (selectedItems[`quick_${category}`]?.counts?.[sym]) || 0;
             if (typeof haptic === 'function') haptic();
             syncPopVisual(setQuickCount(category, sym, now + 1));
+            positionPopover();
         };
 
         resetBtn.onclick = (e) => {
@@ -6312,20 +6630,22 @@ function getQuickTooltip(category, sym, customHints) {
         inputEl.onfocus = () => {
             setTimeout(() => { try { inputEl.select(); } catch (e) {} }, 20);
         };
-                inputEl.oninput = () => {
+        inputEl.oninput = () => {
             if (inputEl.value === '') return;
             const clean = Math.max(0, Math.min(99, parseInt(inputEl.value, 10) || 0));
             setQuickCount(category, sym, clean);
             applyQuickToneClass(quickCounterPopEl, getQuickSemanticTone(category, sym, clean));
             decBtn.disabled = clean <= 0;
             resetBtn.disabled = clean <= 0;
+            renderPopChords();
+            positionPopover();
         };
-
         inputEl.onblur = () => {
             const val = inputEl.value === ''
                 ? ((selectedItems[`quick_${category}`]?.counts?.[sym]) || 0)
                 : setQuickCount(category, sym, inputEl.value);
             syncPopVisual(val);
+            positionPopover();
         };
         inputEl.onkeydown = (e) => {
             if (e.key === 'Enter') {
@@ -6335,18 +6655,12 @@ function getQuickTooltip(category, sym, customHints) {
             }
         };
 
+        syncPopVisual(currCount);
         quickCounterPopEl.classList.add('open');
         quickCounterPopEl.setAttribute('aria-hidden', 'false');
+        positionPopover(true);
 
-        // Позиціонуємо капсулу прямо над кнопкою (або під нею, якщо біля шапки)
-        const rect = anchorBtn.getBoundingClientRect();
-        const popRect = quickCounterPopEl.getBoundingClientRect();
-        const pad = 10;
-        const left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, rect.left + rect.width / 2 - popRect.width / 2));
-        const headerEl = document.querySelector('.header-container');
-        const minTop = (headerEl ? headerEl.getBoundingClientRect().bottom : 54) + 6;
-        let top = rect.top - popRect.height - 8;
-        if (top < minTop) top = rect.bottom + 8;
+
 
         quickCounterPopEl.style.left = `${Math.round(left)}px`;
         quickCounterPopEl.style.top = `${Math.round(top)}px`;
@@ -6608,14 +6922,46 @@ function updateReport() {
                     const orderedSyms = (block.quick && block.quick.length)
                         ? block.quick.filter(s => quickObj.counts[s] > 0)
                         : Object.keys(quickObj.counts).filter(s => quickObj.counts[s] > 0);
+
+                    const chordCounts = {};
+                    const chordOrder = [];
+                    const usedByChords = {};
+                    if (Array.isArray(quickObj.chords)) {
+                        quickObj.chords.forEach(ch => {
+                            const cleanCh = String(ch || '').trim();
+                            if (!cleanCh) return;
+                            if (!chordCounts[cleanCh]) {
+                                chordCounts[cleanCh] = 0;
+                                chordOrder.push(cleanCh);
+                            }
+                            chordCounts[cleanCh]++;
+                            cleanCh.split('+').forEach(s => {
+                                usedByChords[s] = (usedByChords[s] || 0) + 1;
+                            });
+                        });
+                    }
+
+                    const chordTokens = chordOrder.map(ch =>
+                        chordCounts[ch] > 1 ? `(${ch})${toSuperscript(chordCounts[ch])}` : `(${ch})`
+                    );
+
+                    const soloTokens = [];
+                    orderedSyms.forEach(s => {
+                        const rem = (quickObj.counts[s] || 0) - (usedByChords[s] || 0);
+                        if (rem > 0) {
+                            soloTokens.push(rem > 1 ? `${s}${toSuperscript(rem)}` : s);
+                        }
+                    });
+
+                    const allQuickTokens = [...chordTokens, ...soloTokens];
+                    if (allQuickTokens.length > 0) {
+                        catParts.unshift(allQuickTokens.join(' '));
+                    }
                     if (orderedSyms.length > 0) {
-                        const quickStr = orderedSyms
-                            .map(s => quickObj.counts[s] > 1 ? `${s}${toSuperscript(quickObj.counts[s])}` : s)
-                            .join(' ');
-                        catParts.unshift(quickStr);
-                        totalCount += orderedSyms.reduce((sum, s) => sum + quickObj.counts[s], 0);
+                        totalCount += orderedSyms.reduce((sum, s) => sum + (quickObj.counts[s] || 0), 0);
                     }
                 }
+
 
                 if (catParts.length > 0) {
                     othersResult.push({ cat: category, text: catParts.join(" | ") });
@@ -7487,10 +7833,16 @@ function clearSearch() {
                 return;
             }
             if (k.startsWith('quick_') && v.counts) {
-                const syms = Object.keys(v.counts).filter(s => v.counts[s] > 0);
-                if (syms.length > 0) tags.push(`${v.quickCat || k.replace('quick_', '')} ${syms.join('')}`);
+                const chords = Array.isArray(v.chords) ? v.chords : [];
+                const used = {};
+                chords.forEach(ch => ch.split('+').forEach(s => { used[s] = (used[s] || 0) + 1; }));
+                const uniqueChords = [...new Set(chords)].map(ch => `(${ch})`);
+                const soloSyms = Object.keys(v.counts).filter(s => (v.counts[s] || 0) - (used[s] || 0) > 0);
+                const parts = [...uniqueChords, soloSyms.join('')].filter(Boolean);
+                if (parts.length > 0) tags.push(`${v.quickCat || k.replace('quick_', '')} ${parts.join(' ')}`);
                 return;
             }
+
             if (k.startsWith('custom_') && Array.isArray(v)) {
                 v.forEach(c => tags.push(String(c)));
                 return;
@@ -7792,6 +8144,8 @@ function clearSearch() {
         }
 
         selectedItems = {};
+                clearNowChordBuffer(true);
+
 
         if (typeof glyphText !== 'undefined') {
             glyphText = '';

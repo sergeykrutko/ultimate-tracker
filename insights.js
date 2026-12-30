@@ -22,6 +22,15 @@ function cleanInsightsName(name) {
     return String(name || '').replace(/[⭑★]/g, '').trim();
 }
 
+function renderInsightsChordHtml(syms) {
+    return (Array.isArray(syms) ? syms : [])
+        .map(s => typeof renderQuickSymbol === 'function'
+            ? `<span class="ins-q-svg">${renderQuickSymbol(s)}</span>`
+            : escapeInsightsHtml(s))
+        .join('<span class="ins-chord-plus">+</span>');
+}
+
+
 function getInsightsDeltaTone(delta, scaleKey = '') {
     if (delta === null || delta === undefined || isNaN(delta) || delta === 0) return 'eq';
     const isSuds = String(scaleKey || '').toLowerCase() === 'suds';
@@ -207,6 +216,8 @@ function extractSessionData(entry) {
     const doingQuick = { impulse: 0, contain: 0, auto: 0, fact: 0 };
     const scales = {};
     const trackedLog = [];
+        const nowChords = [];
+
 
     Object.entries(itemsObj).forEach(([key, val]) => {
         if (!val || typeof val !== 'object') return;
@@ -275,8 +286,20 @@ function extractSessionData(entry) {
                     else if (sym === '✘' || sym === '×') needsQuick.unmet += c;
                 }
             });
+            if (normCat === 'now' && Array.isArray(val.chords)) {
+                val.chords.forEach(rawCh => {
+                    const parts = String(rawCh || '')
+                        .split('+')
+                        .map(s => s.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim())
+                        .filter(Boolean);
+                    if (parts.length >= 2) {
+                        nowChords.push({ key: parts.join('+'), syms: parts, width: parts.length });
+                    }
+                });
+            }
             return;
         }
+
 
         if (key.startsWith('custom_') || key === 'energy_glyph_entry' || key === 'glyph_entry') return;
 
@@ -337,8 +360,9 @@ function extractSessionData(entry) {
     return {
         sessionId: entry.sessionId || '',
         ts, hour, hhmm, channels, channelCounts, itemNames, practices, factors, emotions, thoughts,
-        parts, needs, unmetNeeds, needsQuick, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog
+        parts, needs, unmetNeeds, needsQuick, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog, nowChords
     };
+
 }
 
 function updateInsightsNavBar(win, earliestTs) {
@@ -445,12 +469,24 @@ function buildDayTimelineHtml(sessions) {
             }
         });
 
+        const sessChordMap = {};
+        (s.nowChords || []).forEach(c => {
+            if (!sessChordMap[c.key]) sessChordMap[c.key] = { syms: c.syms, count: 0 };
+            sessChordMap[c.key].count += 1;
+        });
+        const sessChordsHtml = Object.values(sessChordMap).map(c =>
+            `<span class="ins-tl-chord">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? `×${c.count}` : ''}</span>`
+        ).join(' ');
+
         let previewHtml = '';
         if (wordItems.length > 0) {
             const shown = wordItems.slice(0, 4).map(escapeInsightsHtml).join(', ');
             const more = wordItems.length > 4 ? ` <span class="ins-tl-more">+${wordItems.length - 4}</span>` : '';
-            previewHtml = `${shown}${more}`;
+            previewHtml = sessChordsHtml ? `${sessChordsHtml} · ${shown}${more}` : `${shown}${more}`;
+        } else if (sessChordsHtml) {
+            previewHtml = sessChordsHtml;
         } else {
+
             const quickOnly = (s.trackedLog || []).filter(it => it.isQuick).slice(0, 5);
             if (quickOnly.length > 0) {
                 previewHtml = quickOnly.map(it => {
@@ -510,6 +546,22 @@ function renderInsightsPanel() {
     const rangeLabels = { today: '1D', week: '7D', month: '30D', all: 'ALL' };
     if (rangeBtn) rangeBtn.textContent = rangeLabels[insightsRange] || '30D';
     if (metaEl) metaEl.textContent = `${sessions.length} сесій · ${win.metaLabel}`;
+
+        const nowChordsAgg = {};
+    let totalChords = 0;
+    let chords2 = 0;
+    let chords3Plus = 0;
+    sessions.forEach(s => {
+        (s.nowChords || []).forEach(c => {
+            totalChords += 1;
+            if (c.width >= 3) chords3Plus += 1;
+            else chords2 += 1;
+            if (!nowChordsAgg[c.key]) nowChordsAgg[c.key] = { syms: c.syms, count: 0, width: c.width };
+            nowChordsAgg[c.key].count += 1;
+        });
+    });
+    const sortedNowChords = Object.values(nowChordsAgg).sort((a, b) => (b.count - a.count) || (b.width - a.width));
+
 
     // ---------------------------------------------------------
     // МОДУЛЬ 0: ЗРІЗ «ЩО ТРЕКНУТО» (для 1D та 7D)
@@ -572,8 +624,14 @@ function renderInsightsPanel() {
                     }).join('')}</div>`
                     : '';
 
+                const chordChipsHtml = (cat.toLowerCase() === 'now' && sortedNowChords.length > 0)
+                    ? sortedNowChords.map(c =>
+                        `<span class="ins-chip is-chord">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? ` <b>×${c.count}</b>` : ''}</span>`
+                    ).join('')
+                    : '';
+
                 let cardsRowHtml = '';
-                if (cardEntries.length > 0) {
+                if (cardEntries.length > 0 || chordChipsHtml) {
                     if (isWeek) {
                         const mainCards = cardEntries.filter(([, info]) => info.count >= 2);
                         const tailCards = cardEntries.filter(([, info]) => info.count < 2);
@@ -593,14 +651,15 @@ function renderInsightsPanel() {
                             ? `<button type="button" class="ins-chip ins-tail-btn" data-more="${btnLbl}" data-less="згорнути" onclick="toggleInsTail(this, event)">${btnLbl}</button>`
                             : '';
 
-                        cardsRowHtml = `<div class="ins-chips-row">${mainHtml}${tailHtml}${tailBtn}</div>`;
+                        cardsRowHtml = `<div class="ins-chips-row">${chordChipsHtml}${mainHtml}${tailHtml}${tailBtn}</div>`;
                     } else {
                         const allCardsHtml = cardEntries.map(([lbl, info]) =>
                             `<span class="ins-chip">${escapeInsightsHtml(lbl)}${info.count > 1 ? ` <b>×${info.count}</b>` : ''}</span>`
                         ).join('');
-                        cardsRowHtml = `<div class="ins-chips-row">${allCardsHtml}</div>`;
+                        cardsRowHtml = `<div class="ins-chips-row">${chordChipsHtml}${allCardsHtml}</div>`;
                     }
                 }
+
 
                 return `
                     <div class="ins-chip-group">
@@ -1235,29 +1294,73 @@ function renderInsightsPanel() {
         return bScore - aScore;
     });
 
-    const pracHtml = pracList.length > 0
-        ? pracList.slice(0, 6).map(p => {
-            const badges = [];
-            if (p.awrsN > 0) {
-                const avg = p.awrsSum / p.awrsN;
-                const tone = getInsightsDeltaTone(avg, 'AWRS');
-                badges.push(`<span class="ins-delta-pill ins-tone tone-${tone}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`);
-            }
-            if (p.sudsN > 0) {
-                const avgS = p.sudsSum / p.sudsN;
-                const toneS = getInsightsDeltaTone(avgS, 'SUDS');
-                badges.push(`<span class="ins-delta-pill ins-tone tone-${toneS}">${avgS > 0 ? '+' : ''}${avgS.toFixed(1)} SUDS</span>`);
-            }
-            if (p.love > 0) badges.push(`♥${p.love}`);
-            if (p.ok > 0) badges.push(`✓${p.ok}`);
-            if (p.bad > 0) badges.push(`✘${p.bad}`);
-            return `
-                <div class="ins-pair-row">
-                    <span class="ins-pair-names">${escapeInsightsHtml(p.name)} <small class="ins-count-muted">×${p.runs}</small></span>
-                    <span class="ins-prac-badges">${badges.length ? badges.join(' ') : 'без дельти'}</span>
-                </div>`;
-        }).join('')
+    const chordRoiAll = { runs: 0, awrsSum: 0, awrsN: 0, sudsSum: 0, sudsN: 0 };
+    const chordRoi2 = { runs: 0, awrsSum: 0, awrsN: 0, sudsSum: 0, sudsN: 0 };
+    const chordRoi3 = { runs: 0, awrsSum: 0, awrsN: 0, sudsSum: 0, sudsN: 0 };
+    sessions.forEach(s => {
+        if (!s.nowChords || s.nowChords.length === 0) return;
+        const maxW = Math.max(...s.nowChords.map(c => c.width));
+        const awrsDelta = s.scales.awrs ? s.scales.awrs.delta : null;
+        const sudsDelta = s.scales.suds ? s.scales.suds.delta : null;
+        const addRoi = (bucket) => {
+            bucket.runs += 1;
+            if (awrsDelta !== null) { bucket.awrsSum += awrsDelta; bucket.awrsN += 1; }
+            if (sudsDelta !== null) { bucket.sudsSum += sudsDelta; bucket.sudsN += 1; }
+        };
+        addRoi(chordRoiAll);
+        addRoi(maxW >= 3 ? chordRoi3 : chordRoi2);
+    });
+
+    const formatChordRoiRow = (title, bucket) => {
+        const badges = [];
+        if (bucket.awrsN > 0) {
+            const avg = bucket.awrsSum / bucket.awrsN;
+            badges.push(`<span class="ins-delta-pill ins-tone tone-${getInsightsDeltaTone(avg, 'AWRS')}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`);
+        }
+        if (bucket.sudsN > 0) {
+            const avgS = bucket.sudsSum / bucket.sudsN;
+            badges.push(`<span class="ins-delta-pill ins-tone tone-${getInsightsDeltaTone(avgS, 'SUDS')}">${avgS > 0 ? '+' : ''}${avgS.toFixed(1)} SUDS</span>`);
+        }
+        return `
+            <div class="ins-pair-row is-chord-roi">
+                <span class="ins-pair-names"><span class="ins-chord-mark">⊕</span> ${title} <small class="ins-count-muted">×${bucket.runs}</small></span>
+                <span class="ins-prac-badges">${badges.length ? badges.join(' ') : 'без дельти'}</span>
+            </div>`;
+    };
+
+    let chordRoiHtml = '';
+    if (chordRoiAll.runs > 0) {
+        chordRoiHtml = (chordRoi2.runs > 0 && chordRoi3.runs > 0)
+            ? formatChordRoiRow('Панорама Now (3+ кан.)', chordRoi3) + formatChordRoiRow('Акорд Now (2 кан.)', chordRoi2)
+            : formatChordRoiRow('Одночасна присутність (Now)', chordRoiAll);
+    }
+
+    const pracRowsHtml = pracList.slice(0, 6).map(p => {
+        const badges = [];
+        if (p.awrsN > 0) {
+            const avg = p.awrsSum / p.awrsN;
+            const tone = getInsightsDeltaTone(avg, 'AWRS');
+            badges.push(`<span class="ins-delta-pill ins-tone tone-${tone}">${avg > 0 ? '+' : ''}${avg.toFixed(1)} AWRS</span>`);
+        }
+        if (p.sudsN > 0) {
+            const avgS = p.sudsSum / p.sudsN;
+            const toneS = getInsightsDeltaTone(avgS, 'SUDS');
+            badges.push(`<span class="ins-delta-pill ins-tone tone-${toneS}">${avgS > 0 ? '+' : ''}${avgS.toFixed(1)} SUDS</span>`);
+        }
+        if (p.love > 0) badges.push(`♥${p.love}`);
+        if (p.ok > 0) badges.push(`✓${p.ok}`);
+        if (p.bad > 0) badges.push(`✘${p.bad}`);
+        return `
+            <div class="ins-pair-row">
+                <span class="ins-pair-names">${escapeInsightsHtml(p.name)} <small class="ins-count-muted">×${p.runs}</small></span>
+                <span class="ins-prac-badges">${badges.length ? badges.join(' ') : 'без дельти'}</span>
+            </div>`;
+    }).join('');
+
+    const pracHtml = (pracRowsHtml || chordRoiHtml)
+        ? `${pracRowsHtml}${pracRowsHtml && chordRoiHtml ? '<div class="ins-divider"></div>' : ''}${chordRoiHtml}`
         : `<div class="ins-muted">Відмічай практики (Now / Practices) і зсувай <b>OUT</b> на шкалі AWRS після виконання – тут збереться рейтинг їхньої реальної ефективності.</div>`;
+
 
     // ---------------------------------------------------------
     // МОДУЛЬ 5: АТЛАС ТІЛА (11 ЗОН) ТА ЧАСТИНИ (IFS)
@@ -1538,16 +1641,22 @@ function renderInsightsPanel() {
             ? `<div class="ins-compact-pause">Пауза <b>${pauseRatio}%</b> <span>(⊡ ${totalContain} · ↻ ${totalAuto}${totalImpulse > 0 ? ` · імпульси ${totalImpulse}` : ''})</span></div>`
             : '';
 
+        const compactChordsHtml = totalChords > 0
+            ? `<div class="ins-compact-pause"><span class="ins-chord-mark">⊕</span> Акорди <b>${totalChords}</b> <span>(2 кан. ${chords2}${chords3Plus > 0 ? ` · 3+ кан. ${chords3Plus}` : ''})</span></div>`
+            : '';
+
         cards.push(`
             <section class="ins-card">
                 <div class="ins-card-title">Баланс & Ритм AWRS</div>
                 ${compactChannelsHtml}
                 ${compactPauseHtml}
+                ${compactChordsHtml}
                 <div class="ins-subhead">Ритм AWRS (IN → OUT)</div>
                 ${rhythmHtml}
-                <div class="ins-guide">Показує розподіл уваги між 5 каналами за обраний день та рух AWRS від початку до кінця сесії.</div>
+                <div class="ins-guide">Показує розподіл уваги між 5 каналами за обраний день, ширину одночасної присутності (⊕) та рух AWRS.</div>
             </section>
         `);
+
 
         if (energySessionsCount > 0) {
             cards.push(`
@@ -1559,17 +1668,36 @@ function renderInsightsPanel() {
             `);
         }
     } else {
+        let chordsModule1Html = '';
+        if (totalChords > 0) {
+            const topChordsPreview = (!digestSectionHtml && sortedNowChords.length > 0)
+                ? `<div class="ins-chips-row" style="margin-top:6px;">${sortedNowChords.slice(0, 4).map(c =>
+                    `<span class="ins-chip is-chord">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? ` <b>×${c.count}</b>` : ''}</span>`
+                ).join('')}</div>`
+                : '';
+            chordsModule1Html = `
+                <div class="ins-chord-summary">
+                    <div class="ins-cs-row">
+                        <span class="ins-cs-title"><span class="ins-chord-mark">⊕</span> Ширина присутності</span>
+                        <span class="ins-cs-stats"><b>${totalChords}</b> · 2 кан. <b>${chords2}</b> · 3+ кан. <b>${chords3Plus}</b></span>
+                    </div>
+                    ${topChordsPreview}
+                </div>`;
+        }
+
         cards.push(`
             <section class="ins-card">
                 <div class="ins-card-title">1. Баланс центрів & М’яз паузи</div>
                 ${channelsHtml}
                 <div class="ins-divider"></div>
                 ${pauseHtml}
+                ${chordsModule1Html}
                 <div class="ins-subhead">Ритм AWRS за часом доби (IN → OUT)</div>
                 ${rhythmHtml}
-                <div class="ins-guide">Показує розподіл уваги між 5 каналами та частку втриманих пауз (⊡ проти ↻). Смужка показує середній вхід AWRS, а крапка – фінал після практики.</div>
+                <div class="ins-guide">Показує розподіл уваги між 5 каналами, частку втриманих пауз (⊡ проти ↻) та ширину одночасної присутності (⊕ 2 vs 3+ канали). Смужка – середній вхід AWRS, крапка – фінал після практики.</div>
             </section>
         `);
+
 
         cards.push(`
             <section class="ins-card">
