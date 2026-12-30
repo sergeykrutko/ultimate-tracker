@@ -6075,36 +6075,38 @@ function getQuickTooltip(category, sym, customHints) {
         return count;
     }
 
-        function getQuickSemanticTone(category, sym, count) {
+            // Опційний акцент приглушеної теракоти для автопілоту/дефіциту (Doing ↻/×, Needs ✘, Body ⚡)
+    const QUICK_FRICTION_ACCENT = false;
+
+    function getQuickSemanticTone(category, sym, count) {
         if (!count || count <= 0) return '';
         const cat = String(category || '').toLowerCase().trim();
         const s = String(sym || '').replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
+        const level = count >= 6 ? 3 : (count >= 3 ? 2 : 1);
 
-        const isHeat =
-            ((cat === 'body' || cat === 'emotions') && (s === '–' || s === '⚡')) ||
+        // 1. Опційний шар тертя й дефіциту (вмикається через QUICK_FRICTION_ACCENT = true)
+        const isFriction =
+            (cat === 'body' && s === '⚡') ||
             ((cat === 'doing' || cat === 'do' || cat === 'needs' || cat === 'boundaries') && ['×', '✕', '✘', '↻'].includes(s));
-        if (isHeat) {
-            if (count >= 6) return 'heat-3';
-            if (count >= 3) return 'heat-2';
-            return 'heat-1';
+        if (QUICK_FRICTION_ACCENT && isFriction) {
+            return `fric-${level}`;
         }
 
-        const isCool =
-            (cat === 'emotions' && ['↓', '←'].includes(s)) ||
-            (cat === 'thoughts' && ['💬', '🖼'].includes(s)) ||
-            ((cat === 'doing' || cat === 'do') && ['←', '~'].includes(s));
-        if (isCool) {
-            if (count >= 6) return 'cool-3';
-            if (count >= 3) return 'cool-2';
-            return 'cool-1';
+        // 2. Акти присутності, опори й приємного ресурсу (золото → бурштин → мандарин)
+        const isWitness =
+            cat === 'now' ||
+            ((cat === 'body' || cat === 'emotions') && s === '+') ||
+            (cat === 'thoughts' && s === '○') ||
+            ((cat === 'doing' || cat === 'do') && ['✓', '⊡', '≈'].includes(s)) ||
+            ((cat === 'needs' || cat === 'boundaries') && s === '✓');
+        if (isWitness) {
+            return `wit-${level}`;
         }
 
-        // Ресурс, присутність, опора та факт (•): зелений → салатовий → золото → бурштин
-        if (count >= 10) return 'warm-3';
-        if (count >= 6) return 'warm-2';
-        if (count >= 3) return 'warm-1';
-        return 'eq';
+        // 3. Сирий матеріал спостереження (спокійна хвоя з ростом глибини)
+        return `mat-${level}`;
     }
+
 
     function applyQuickToneClass(el, tone) {
         if (!el) return;
@@ -6203,11 +6205,15 @@ function getQuickTooltip(category, sym, customHints) {
             quickCounterPopEl.className = 'quick-counter-pop';
             quickCounterPopEl.setAttribute('aria-hidden', 'true');
             quickCounterPopEl.innerHTML = `
+                <button type="button" class="qcp-btn qcp-reset" aria-label="Обнулити" title="Обнулити до 0">0</button>
+                <span class="qcp-sep" aria-hidden="true"></span>
                 <button type="button" class="qcp-btn qcp-dec" aria-label="Зменшити">−</button>
                 <input type="number" class="qcp-input" inputmode="numeric" pattern="[0-9]*" min="0" max="99" aria-label="Кількість">
                 <button type="button" class="qcp-btn qcp-inc" aria-label="Збільшити">+</button>
-                <button type="button" class="qcp-btn qcp-reset" aria-label="Скинути" title="Скинути">✕</button>
+                <span class="qcp-sep" aria-hidden="true"></span>
+                <button type="button" class="qcp-btn qcp-close" aria-label="Закрити" title="Закрити">✕</button>
             `;
+
             quickCounterPopEl.addEventListener('click', (e) => e.stopPropagation());
             document.body.appendChild(quickCounterPopEl);
 
@@ -6264,6 +6270,13 @@ function getQuickTooltip(category, sym, customHints) {
         const incBtn = quickCounterPopEl.querySelector('.qcp-inc');
         const resetBtn = quickCounterPopEl.querySelector('.qcp-reset');
         const inputEl = quickCounterPopEl.querySelector('.qcp-input');
+                const closeBtn = quickCounterPopEl.querySelector('.qcp-close');
+        closeBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (typeof haptic === 'function') haptic();
+            closeQuickCounterPopover();
+        };
+
 
                 const syncPopVisual = (val) => {
             inputEl.value = String(val);

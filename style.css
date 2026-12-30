@@ -358,108 +358,117 @@ em {
     font-family: monospace;
 }
 
-/* Кольорове кодування лівої грані категорій */
-[id*="metrics" i] .category-header,
-[id*="climate" i] .category-header {
-    border-left: 4px solid #cde3e6;
+/* Кольорове кодування лівої грані категорій (Жива природна палітра) */
+
+/* 1. Присутність (Now) – сонячний бурштин */
+[id*="now" i] .category-header {
+    border-left-color: #E08624;
 }
-[data-theme="dark"] [id*="metrics" i] .category-header,
-[data-theme="dark"] [id*="climate" i] .category-header {
-    border-left: 4px solid #decea4;
+[data-theme="dark"] [id*="now" i] .category-header {
+    border-left-color: #F5A642;
 }
 
-[id*="scalse" i] .category-header,
-[id*="scales" i] .category-header {
-    border-left: 4px solid #C2A670;
-}
-[data-theme="dark"] [id*="scalse" i] .category-header,
-[data-theme="dark"] [id*="scales" i] .category-header {
-    border-left: 4px solid #D6BE8D;
-}
-
-[id*="factors" i] .category-header {
-    border-left: 4px solid #909692;
-}
-[data-theme="dark"] [id*="factors" i] .category-header {
-    border-left: 4px solid #d0d009;
-}
-
-[id*="tasks" i] .category-header {
-    border-left-color: #909692;
-}
-
-[id*="food" i] .category-header {
-    border-left: 4px solid #f0c827;
-}
-[data-theme="dark"] [id*="food" i] .category-header {
-    border-left: 4px solid #d0d009;
-}
-
-[id*="Doing" i] .category-header {
-    border-left: 4px solid #5a9cb8;
-}
-[data-theme="dark"] [id*="Doing" i] .category-header {
-    border-left: 4px solid #7cb0c9;
-}
-
+/* 2. Чотири центри спостереження (Body / Emotions / Thoughts / Doing) */
 [id*="body" i] .category-header,
 [id*="intake" i] .category-header {
-    border-left-color: #4A6FA5;
+    border-left-color: #3B74B8;
 }
 [data-theme="dark"] [id*="body" i] .category-header,
 [data-theme="dark"] [id*="intake" i] .category-header {
-    border-left-color: #6B8EBF;
+    border-left-color: #649EE0;
 }
 
-[id*="affects" i] .category-header,
-[id*="needs" i] .category-header,
-[id*="urges" i] .category-header,
-[id*="boundaries" i] .category-header {
-    border-left: 4px solid #e54709;
-}
-[data-theme="dark"] [id*="affects" i] .category-header,
-[data-theme="dark"] [id*="needs" i] .category-header,
-[data-theme="dark"] [id*="urges" i] .category-header,
-[data-theme="dark"] [id*="boundaries" i] .category-header {
-    border-left: 4px solid #c45b43;
-}
-
-[id*="mind" i] .category-header,
 [id*="emotions" i] .category-header,
+[id*="affects" i] .category-header,
 [id*="triggers" i] .category-header {
-    border-left-color: #e62630;
+    border-left-color: #D9534F;
 }
-[data-theme="dark"] [id*="mind" i] .category-header,
 [data-theme="dark"] [id*="emotions" i] .category-header,
+[data-theme="dark"] [id*="affects" i] .category-header,
 [data-theme="dark"] [id*="triggers" i] .category-header {
-    border-left-color: #9d242a;
+    border-left-color: #EB736E;
 }
 
 [id*="thoughts" i] .category-header,
-[id*="now" i] .category-header {
-    border-left: 4px solid #8c76c3;
+[id*="mind" i] .category-header {
+    border-left-color: #7868C8;
 }
 [data-theme="dark"] [id*="thoughts" i] .category-header,
-[data-theme="dark"] [id*="now" i] .category-header {
-    border-left: 4px solid #8e7cc3;
+[data-theme="dark"] [id*="mind" i] .category-header {
+    border-left-color: #9E90E6;
 }
 
+[id*="doing" i] .category-header,
 [id*="actions" i] .category-header {
-    border-left: 4px solid #d92b9f;
+    border-left-color: #269199;
 }
+[data-theme="dark"] [id*="doing" i] .category-header,
 [data-theme="dark"] [id*="actions" i] .category-header {
-    border-left: 4px solid #a62079;
+    border-left-color: #4AB8C0;
+}
+
+/* 3. Потреби, Межі та Частини */
+[id*="needs" i] .category-header,
+[id*="urges" i] .category-header {
+    border-left-color: #D96B38;
+}
+[data-theme="dark"] [id*="needs" i] .category-header,
+[data-theme="dark"] [id*="urges" i] .category-header {
+    border-left-color: #ED8858;
+}
+
+[id*="boundaries" i] .category-header {
+    border-left-color: #4D5FA8;
+}
+[data-theme="dark"] [id*="boundaries" i] .category-header {
+    border-left-color: #7689D6;
 }
 
 [id*="parts" i] .category-header {
-    border-left: 4px solid #95085f;
+    border-left-color: #9E5490;
+}
+[data-theme="dark"] [id*="parts" i] .category-header {
+    border-left-color: #C47AB6;
 }
 
+/* 4. Клімат, Шкали та Контекст */
+[id*="metrics" i] .category-header,
+[id*="climate" i] .category-header,
+[id*="scalse" i] .category-header,
+[id*="scales" i] .category-header {
+    border-left-color: #3C96C9;
+}
+[data-theme="dark"] [id*="metrics" i] .category-header,
+[data-theme="dark"] [id*="climate" i] .category-header,
+[data-theme="dark"] [id*="scalse" i] .category-header,
+[data-theme="dark"] [id*="scales" i] .category-header {
+    border-left-color: #5DB5E6;
+}
+
+[id*="factors" i] .category-header,
+[id*="tasks" i] .category-header,
+[id*="food" i] .category-header {
+    border-left-color: #7D8890;
+}
+[data-theme="dark"] [id*="factors" i] .category-header,
+[data-theme="dark"] [id*="tasks" i] .category-header,
+[data-theme="dark"] [id*="food" i] .category-header {
+    border-left-color: #8C99A1;
+}
+
+/* 5. Практики та ресурс – живий смарагд */
 [id*="practices" i] .category-header,
 [id*="self" i] .category-header,
 [id*="copings" i] .category-header {
-    border-left-color: var(--accent);
+    border-left-color: #2F855A;
 }
+[data-theme="dark"] [id*="practices" i] .category-header,
+[data-theme="dark"] [id*="self" i] .category-header,
+[data-theme="dark"] [id*="copings" i] .category-header {
+    border-left-color: #52B788;
+}
+
+
 
 
 /* =========================================================
@@ -5968,30 +5977,69 @@ body:has(#report-fab.hidden) .floating-search-btn {
     border-color: var(--accent);
 }
 
-/* Семантичні кольори quick-кнопок і капсули через палітру climate.css */
+/* =========================================================
+   QUICK-TAPS: ВАРІАНТ 3 («СВІДОК І МАТЕРІАЛ» – ЖИВА ПАЛІТРА)
+   ========================================================= */
+
+/* Свідок / Ресурс (повітряний абрикос → прозорий помаранч → легкий мандарин) */
+.tone-wit-1 { --qt-c: #CC771E; --qt-bg: rgba(232, 144, 42, 0.045); --qt-bd: rgba(214, 124, 28, 0.42); --qt-glow: none; }
+.tone-wit-2 { --qt-c: #CF6015; --qt-bg: rgba(232, 118, 30, 0.10);  --qt-bd: rgba(214, 100, 20, 0.62); --qt-glow: none; }
+.tone-wit-3 { --qt-c: #BF480A; --qt-bg: rgba(224, 96, 18, 0.16);   --qt-bd: #CC500E;                  --qt-glow: inset 0 0 0 0.5px rgba(204, 80, 14, 0.28); }
+
+
+/* Матеріал – «Чистий контур» (без важкої заливки) */
+.tone-mat-1 { --qt-c: #6E6A65; --qt-bg: transparent;                --qt-bd: rgba(110, 106, 101, 0.34); --qt-glow: none; }
+.tone-mat-2 { --qt-c: #4F4B46; --qt-bg: rgba(110, 106, 101, 0.05);  --qt-bd: rgba(79, 75, 70, 0.56);    --qt-glow: none; }
+.tone-mat-3 { --qt-c: #36332F; --qt-bg: rgba(110, 106, 101, 0.09);  --qt-bd: #4F4B46;                   --qt-glow: inset 0 0 0 0.5px rgba(54, 51, 47, 0.35); }
+
+
+/* Матеріал – «Повітряний небесний сланець»
+.tone-mat-1 { --qt-c: #5B7D99; --qt-bg: rgba(91, 125, 153, 0.06); --qt-bd: rgba(91, 125, 153, 0.36); --qt-glow: none; }
+.tone-mat-2 { --qt-c: #4A7396; --qt-bg: rgba(74, 115, 150, 0.12); --qt-bd: rgba(74, 115, 150, 0.56); --qt-glow: none; }
+.tone-mat-3 { --qt-c: #3D698F; --qt-bg: rgba(61, 105, 143, 0.17); --qt-bd: #4E7CA3;            */        --qt-glow: none; }
+
+/* Опційний шар тертя/дефіциту (чиста коралова теракота) */
+.tone-fric-1 { --qt-c: #C45645; --qt-bg: rgba(196, 86, 69, 0.12); --qt-bd: rgba(196, 86, 69, 0.48); }
+.tone-fric-2 { --qt-c: #CC4331; --qt-bg: rgba(204, 67, 49, 0.20); --qt-bd: rgba(204, 67, 49, 0.74); }
+.tone-fric-3 { --qt-c: #B82E1E; --qt-bg: rgba(184, 46, 30, 0.28); --qt-bd: #C43323; --qt-glow: 0 0 0 1.5px rgba(196, 51, 35, 0.22); }
+
+/* Темна тема */
+[data-theme="dark"] .tone-wit-1 { --qt-c: #E8AE5A; --qt-bg: rgba(240, 174, 84, 0.06); --qt-bd: rgba(240, 174, 84, 0.40); --qt-glow: none; }
+[data-theme="dark"] .tone-wit-2 { --qt-c: #F29944; --qt-bg: rgba(248, 150, 56, 0.12); --qt-bd: rgba(248, 150, 56, 0.60); --qt-glow: none; }
+[data-theme="dark"] .tone-wit-3 { --qt-c: #FA8332; --qt-bg: rgba(255, 130, 38, 0.19); --qt-bd: #FA8D3E;                  --qt-glow: inset 0 0 0 0.5px rgba(250, 141, 62, 0.30); }
+
+
+[data-theme="dark"] .tone-mat-1 { --qt-c: #9EA39F; --qt-bg: transparent;                --qt-bd: rgba(158, 163, 159, 0.32); --qt-glow: none; }
+[data-theme="dark"] .tone-mat-2 { --qt-c: #C2C7C3; --qt-bg: rgba(255, 255, 255, 0.045); --qt-bd: rgba(194, 199, 195, 0.54); --qt-glow: none; }
+[data-theme="dark"] .tone-mat-3 { --qt-c: #E2E6E3; --qt-bg: rgba(255, 255, 255, 0.09);  --qt-bd: #C2C7C3;                   --qt-glow: inset 0 0 0 0.5px rgba(226, 230, 227, 0.35); }
+
+/*
+[data-theme="dark"] .tone-mat-1 { --qt-c: #8CB0CC; --qt-bg: rgba(140, 176, 204, 0.10); --qt-bd: rgba(140, 176, 204, 0.38); --qt-glow: none; }
+[data-theme="dark"] .tone-mat-2 { --qt-c: #7EAED4; --qt-bg: rgba(126, 174, 212, 0.16); --qt-bd: rgba(126, 174, 212, 0.60); --qt-glow: none; }
+[data-theme="dark"] .tone-mat-3 { --qt-c: #73B0E0; --qt-bg: rgba(115, 176, 224, 0.22); --qt-bd: #8ABCE6;                   --qt-glow: none; } */
+
+[data-theme="dark"] .tone-fric-1 { --qt-c: #E37E6D; --qt-bg: rgba(227, 126, 109, 0.15); --qt-bd: rgba(227, 126, 109, 0.50); }
+[data-theme="dark"] .tone-fric-2 { --qt-c: #F06954; --qt-bg: rgba(240, 105, 84, 0.23);  --qt-bd: rgba(240, 105, 84, 0.74); }
+[data-theme="dark"] .tone-fric-3 { --qt-c: #FF5540; --qt-bg: rgba(255, 85, 64, 0.31);   --qt-bd: #FF6A57; --qt-glow: 0 0 0 1.5px rgba(255, 85, 64, 0.26); }
+
 .quick-tap-btn.active[class*="tone-"] {
-    background: var(--cl-soft);
-    border-color: var(--cl-c);
-    color: var(--cl-c);
+    background: var(--qt-bg);
+    border-color: var(--qt-bd);
+    color: var(--qt-c);
+    box-shadow: var(--qt-glow, none);
 }
 .quick-tap-btn.active[class*="tone-"] .qt-cnt {
-    background: var(--cl-c);
+    background: var(--qt-c);
     color: #fff;
 }
 [data-theme="dark"] .quick-tap-btn.active[class*="tone-"] .qt-cnt {
     color: #0E100F;
 }
-[data-theme="dark"] .quick-tap-btn.active.tone-cool-2,
-[data-theme="dark"] .quick-counter-pop.tone-cool-2 {
-    --cl-c: #6BA0D6;
-}
-[data-theme="dark"] .quick-tap-btn.active.tone-cool-3,
-[data-theme="dark"] .quick-counter-pop.tone-cool-3 {
-    --cl-c: #7CB4F0;
-}
 .quick-counter-pop[class*="tone-"] {
-    border-color: var(--cl-c);
+    border-color: var(--qt-bd);
 }
+
+
 
 /* Зручний свайп шкал із першого дотику (жести перехоплює вся зона .scale-track-wrap) */
 .scale-track-wrap {
@@ -6083,4 +6131,61 @@ body:has(#report-fab.hidden) .floating-search-btn {
 /* При ввімкненій статистиці не прибираємо цифру, щоб картка не стискалася */
 [data-layout="cloud"] #app-container .grid-unified:not(.icon-only-grid) .option-btn.active:has(.active-meta-badge) .option-name .stats-badge {
     display: inline-flex;
+}
+
+
+
+/* Бейдж модифікаторів на верхній грані чіпів рекомендацій (як у Хмарці) */
+.rec-box {
+    padding-top: 12px;
+}
+.rec-box-cloud {
+    row-gap: 10px;
+}
+.rec-chip .active-meta-badge {
+    position: absolute;
+    top: -7px;
+    right: 8px;
+    margin: 0;
+    height: 15px;
+    padding: 0 5px;
+    font-size: 9.5px;
+    border-radius: 999px;
+    z-index: 3;
+    pointer-events: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+[data-theme="dark"] .rec-chip .active-meta-badge {
+    background: #1B201C;
+    border-color: rgba(163, 191, 168, 0.42);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+
+.qcp-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border);
+    opacity: 0.75;
+    margin: 0 1px;
+    flex-shrink: 0;
+}
+.qcp-reset {
+    margin-left: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 800;
+}
+.qcp-close {
+    font-size: 12px;
+    background: transparent;
+    color: var(--text-desc);
+}
+[data-theme="dark"] .qcp-close {
+    background: transparent;
+}
+.qcp-close:hover,
+.qcp-close:active {
+    background: var(--bg-color);
+    color: var(--text-main);
 }

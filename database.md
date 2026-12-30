@@ -574,20 +574,20 @@
 ### Adaptive Moves
 
 - **clean-stop** – {{вчасно вийти з гонки чи дофамінової петлі й перемкнутися на реальне відновлення}} [doom-scrolling, screens, sleep-procrastination, frenzy-doing] 
-- **conscious-pause** – {{свідоме відкладення емоції до доречного моменту}}
+- **conscious-pause** – {{свідоме відкладення емоції до доречного моменту}} [RAGE, Anger, Irritation, Flooding, Impatience, hurry-up!, acting-out, venting, conflict, difficult-talk]
 - **face-it** – {{піти в неприємну задачу, дзвінок чи розмову маленьким кроком замість втечі й відкладання}} [avoidance, postpone, withdrawal]
-- **find-support** – {{здорове звернення по допомогу або ко-регуляцію}}
-- **humor** – {{здорове зняття напруги без знецінення}}
+- **find-support** – {{здорове звернення по допомогу або ко-регуляцію}} [Loneliness, Overwhelm, Helplessness, Despair, Burnout, Grief, withdrawal, help-reject, be-strong!, Abandoned-Child]
+- **humor** – {{здорове зняття напруги без знецінення}} [Embarrassment, Wounded-pride, Irritation, Impatience, self-right, it's-not-perfect, High-Achiever, Perfectionist]
 - **leave-imperfect** – {{свідома експозиція: зупинити перевірку, докручування чи дотискання й залишити «неідеально», витримавши дискомфорт }}  [checking, tinkering, re-doing, rumination, resource-waste] 
-- let-go – {{коротке відпускання тілесного чи ментального стискання на видиху}}
-- **mentalizing** – external-considering (Зовнішнє врахування) {{тверезе врахування реального стану, контексту й обмежень іншого, щоб зменшити тертя в контакті без догоджання, здачі кордонів і очікування вдячності}}
-- **proactive-action** – {{конструктивне планування, передбачення, крок на випередження - planning, anticipation, proactive-cope}}
+- **let-go** – {{коротке відпускання тілесного чи ментального стискання на видиху}} [wire, pressure, knot, jaw, shoulders, Pressured, Frustration, should, just-right]
+- **mentalizing** – external-considering (Зовнішнє врахування) {{тверезе врахування реального стану, контексту й обмежень іншого, щоб зменшити тертя в контакті без догоджання, здачі кордонів і очікування вдячності}} [Irritation, Resentment, Contempt, hostility-biased, thought-guessing, expect-mindreading, expect-fairness, blame-others, scorekeeping, conflict]
+- **proactive-action** – {{конструктивне планування, передбачення, крок на випередження - planning, anticipation, proactive-cope}} [Anxiety, Dread, Anticipation, Overwhelm, deadline, unstructured-time, plan-changes, postpone, mental-rehearsal]
 - **receive** – {{прийняв тепло, допомогу, комплімент, відпочинок чи хорошу подію відкрито – без броні, знецінення й почуття боргу}} [help-reject, Foreboding-Joy, not-enough]
-- **repair** – {{повернутися в контакт і прояснити напругу після конфлікту чи замовкання}}
-- **speak-up** – {{спокійне, пряме озвучення позиції, межі, прохання чи «ні» без замовкання, виправдань і вибуху}}
+- **repair** – {{повернутися в контакт і прояснити напругу після конфлікту чи замовкання}} [Disconnection, Guilt, Regret, Resentment, conflict, get-mute, withdrawal, passive-aggression, venting, acting-out]
+- **speak-up** – {{спокійне, пряме озвучення позиції, межі, прохання чи «ні» без замовкання, виправдань і вибуху}} [Resentment, Anger, Frustration, Smallness, avoid-conflict, get-mute, fawning, passive-aggression, masking, difficult-talk, i-must-please]
 - **stay-with-it** – {{чисте утримання: залишився з дискомфортом чи імпульсом у тілі, не втік, не аналізував і не намагався полагодити}} [avoidance, rumination, tinkering, acting-out]
-- **sublimation** – {{перенаправлення заряду в творчість чи реальну справу}}
-- **take-responsibility** – {{свідомо взяти відповідальність на себе за подію або стан}}
+- **sublimation** – {{перенаправлення заряду в творчість чи реальну справу}} [SEEK, LUST, RAGE, Boredom, Restlessness, restless, understimulated, creative-itch, acting-out]
+- **take-responsibility** – {{свідомо взяти відповідальність на себе за подію або стан}} [Guilt, Regret, blame-others, they-made-me, no-choice, victim-voice, scorekeeping, self-sabotage]
 
 
 
