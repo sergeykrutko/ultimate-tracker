@@ -362,10 +362,10 @@ em {
 
 /* 1. Присутність (Now) – сонячний бурштин */
 [id*="now" i] .category-header {
-    border-left-color: #E08624;
+    border-left-color: #3D7A5A;
 }
 [data-theme="dark"] [id*="now" i] .category-header {
-    border-left-color: #F5A642;
+    border-left-color: #63B087;
 }
 
 /* 2. Чотири центри спостереження (Body / Emotions / Thoughts / Doing) */
@@ -4248,8 +4248,8 @@ body.best-now-scroll-lock {
 
 .quick-tap-btn .qt-cnt {
     position: absolute;
-    top: -3px;
-    right: -2px;
+    top: -4px;
+    right: -3px;
     min-width: 13px;
     height: 13px;
     padding: 0 3px;
@@ -4259,7 +4259,7 @@ body.best-now-scroll-lock {
     border-radius: 999px;
     background: var(--accent);
     color: #fff;
-    font-size: 8.5px;
+    font-size: 9px;
     font-weight: 800;
     line-height: 1;
     pointer-events: none;
@@ -6540,7 +6540,7 @@ body:has(#report-fab.hidden) .floating-search-btn {
     color: var(--qcb-c, var(--text-desc));
     letter-spacing: 0.2px;
 }
-.qcb-now        { --qcb-c: #D47A1E; }
+.qcb-now        { --qcb-c: #3D7A5A; }
 .qcb-body       { --qcb-c: #3B74B8; }
 .qcb-emotions   { --qcb-c: #D9534F; }
 .qcb-thoughts   { --qcb-c: #7868C8; }
@@ -6548,7 +6548,7 @@ body:has(#report-fab.hidden) .floating-search-btn {
 .qcb-needs      { --qcb-c: #D96B38; }
 .qcb-boundaries { --qcb-c: #4D5FA8; }
 
-[data-theme="dark"] .qcb-now        { --qcb-c: #F5A642; }
+[data-theme="dark"] .qcb-now        { --qcb-c: #63B087; }
 [data-theme="dark"] .qcb-body       { --qcb-c: #649EE0; }
 [data-theme="dark"] .qcb-emotions   { --qcb-c: #EB736E; }
 [data-theme="dark"] .qcb-thoughts   { --qcb-c: #9E90E6; }
@@ -6650,4 +6650,53 @@ body:has(#report-fab.hidden) .floating-search-btn {
         width: 14px;
         height: 14px;
     }
+}
+
+
+/* Метадані під назвою для quick-категорій (1 рядок навіть зі статистикою) */
+.cat-meta-sub {
+    display: contents;
+}
+.category-header.has-quick-taps {
+    flex-wrap: nowrap;
+    min-height: 46px;
+}
+.category-header.has-quick-taps .category-header-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    min-width: 0;
+    line-height: 1.1;
+}
+.category-header.has-quick-taps .cat-meta-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1;
+}
+.category-header.has-quick-taps .cat-meta-sub:has(.cat-analytic-wrap, .category-badge.has-items, .cat-sug-mini) {
+    margin-top: 2px;
+}
+.category-header.has-quick-taps .cat-analytic-text {
+    font-size: 9.5px;
+    line-height: 1;
+}
+.category-header.has-quick-taps .category-badge.has-items {
+    font-size: 9.5px;
+    min-width: 14px;
+    height: 14px;
+    padding: 0 4px;
+    line-height: 14px;
+}
+.cat-sug-mini {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #CC771E;
+    letter-spacing: 0.2px;
+    line-height: 1;
+}
+[data-theme="dark"] .cat-sug-mini {
+    color: #E8AE5A;
 }

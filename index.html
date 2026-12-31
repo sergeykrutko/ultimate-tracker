@@ -4330,9 +4330,15 @@ if (category === 'Inbox') {
 const suggestedForCat = suggestedByCat[catLower] || {};
 const suggestedEntries = Object.entries(suggestedForCat)
     .sort((a, b) => b[1].sources.size - a[1].sources.size);
+let inlineSuggestHtml = '';
 if ((catLower === 'emotions' || catLower === 'needs' || catLower === 'doing') && suggestedEntries.length > 0) {
-    smartBtnHtml = `<span class="smart-toggle active" style="pointer-events:none;">✦ (${suggestedEntries.length})</span>`;
+    if (blockData.quick && blockData.quick.length > 0) {
+        inlineSuggestHtml = `<span class="cat-sug-mini" title="Є підказки">✦${suggestedEntries.length}</span>`;
+    } else {
+        smartBtnHtml = `<span class="smart-toggle active" style="pointer-events:none;">✦ (${suggestedEntries.length})</span>`;
+    }
 }
+
 
 
 
@@ -4360,13 +4366,17 @@ if ((catLower === 'emotions' || catLower === 'needs' || catLower === 'doing') &&
                 </div>
                 <div class="category-header-left">
                     <span>${category}</span>
-                    ${analyticHtml}
-                    <span class="category-badge ${selectedInCat > 0 ? 'has-items' : ''}">${selectedInCat}</span>
+                    <div class="cat-meta-sub">
+                        ${analyticHtml}
+                        <span class="category-badge ${selectedInCat > 0 ? 'has-items' : ''}">${selectedInCat}</span>
+                        ${inlineSuggestHtml}
+                    </div>
                 </div>
                 <div class="category-header-right">
                     ${smartBtnHtml}
                 </div>
             `;
+
 
             if (blockData.quick && blockData.quick.length > 0) {
                 header.classList.add('has-quick-taps');
