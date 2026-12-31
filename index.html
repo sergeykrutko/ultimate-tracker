@@ -6200,15 +6200,28 @@ function getQuickTooltip(category, sym, customHints) {
     // =========================================================
     let quickComboBuffer = { steps: [], timer: null };
     let nowChordToastTimer = null;
+        window.QUICK_LINK_SEP = '▸'; // Змінюй тут РОЗДІЛИТЕЛЬ: '▸', '…', '·', '›', '»' тощо 
+
 
     function normalizeQuickSym(s) {
         return String(s || '').replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim();
     }
 
     function isIntraChordCategory(category) {
-        const c = String(category || '').toLowerCase().trim();
-        return c === 'now' || c === 'emotions';
+        const c = getQuickCatKey(category);
+        return ['now', 'body', 'emotions', 'thoughts', 'needs', 'boundaries'].includes(c);
     }
+
+    function isSequentialSelfCategory(category) {
+        return getQuickCatKey(category) === 'doing';
+    }
+
+    function isTightChordCategory(category) {
+        const c = getQuickCatKey(category);
+        return ['emotions', 'body', 'needs', 'boundaries'].includes(c);
+    }
+
+
 
     function getQuickCatKey(cat) {
         const c = String(cat || '').toLowerCase().trim();
@@ -6262,9 +6275,10 @@ function getQuickTooltip(category, sym, customHints) {
     }
 
     function formatChordReport(category, syms) {
-        const sep = getQuickCatKey(category) === 'emotions' ? '' : '+';
+        const sep = isTightChordCategory(category) ? '' : '+';
         return `(${syms.join(sep)})`;
     }
+
 
 
     function parseQuickLink(linkStr) {
@@ -6288,30 +6302,34 @@ function getQuickTooltip(category, sym, customHints) {
             .join('›');
     }
 
-    function formatQuickLinkReport(linkStr) {
+        function formatQuickLinkReport(linkStr) {
         const steps = parseQuickLink(linkStr);
         if (steps.length < 2) return '';
         return '(' + steps.map(st => {
-            const sep = getQuickCatKey(st.cat) === 'emotions' ? '' : '+';
+            const sep = isTightChordCategory(st.cat) ? '' : '+';
             return `${getQuickReportPrefix(st.cat)}${st.syms.join(sep)}`;
-        }).join(' › ') + ')';
+        }).join(` ${window.QUICK_LINK_SEP || '›'} `) + ')';
     }
 
 
-    function renderChordSymsHtml(syms) {
-        const sep = syms.includes('+') ? '·' : '+';
+
+        function renderChordSymsHtml(syms, category = '') {
+        const isTight = isTightChordCategory(category);
+        const joiner = isTight ? '' : `<span class="nct-plus">${syms.includes('+') ? '·' : '+'}</span>`;
         return syms
             .map(s => `<span class="nct-sym">${renderQuickSymbol(s)}</span>`)
-            .join(`<span class="nct-plus">${sep}</span>`);
+            .join(joiner);
     }
-
 
     function renderQuickLinkStepsHtml(steps) {
         return (steps || []).map(st => {
             const meta = getQuickBadgeMeta(st.cat);
-            return `<span class="nct-step"><span class="qcb-badge ${meta.cls}">${meta.code}</span><span class="nct-step-syms">${renderChordSymsHtml(st.syms)}</span></span>`;
-        }).join('<span class="nct-link-sep">›</span>');
+            const isTight = isTightChordCategory(st.cat);
+            return `<span class="nct-step"><span class="qcb-badge ${meta.cls}">${meta.code}</span><span class="nct-step-syms${isTight ? ' is-tight' : ''}">${renderChordSymsHtml(st.syms, st.cat)}</span></span>`;
+        }).join(`<span class="nct-link-sep">${window.QUICK_LINK_SEP || '›'}</span>`);
     }
+
+
 
     function orderNowChordSyms(category, syms) {
         const block = parsedBlocks.find(b => b.type === 'category' && b.title === category);
@@ -6401,24 +6419,33 @@ function getQuickTooltip(category, sym, customHints) {
         toast.classList.remove('is-confirmed');
         toast.classList.toggle('is-link-mode', isLinkMode);
 
+        const linkIconSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+        const chordIconSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+
         let bodyHtml = '';
         let labelText = '';
+        let actionSvg = linkIconSvg;
         if (isLinkMode) {
             bodyHtml = `<span class="nct-link-wrap">${renderQuickLinkStepsHtml(steps)}</span>`;
-            labelText = 'зв’язати';
+            labelText = 'Зв’язати';
         } else {
             const ordered = orderNowChordSyms(steps[0].cat, steps[0].syms);
-            bodyHtml = `<span class="nct-syms">${renderChordSymsHtml(ordered)}</span>`;
-            labelText = getQuickCatKey(steps[0].cat) === 'now' ? 'одночасно' : 'разом';
+            const isNow = getQuickCatKey(steps[0].cat) === 'now';
+            const isTight = isTightChordCategory(steps[0].cat);
+            bodyHtml = `<span class="nct-syms${isTight ? ' is-tight' : ''}${!isNow ? ' is-emo' : ''}">${renderChordSymsHtml(ordered, steps[0].cat)}</span>`;
+            labelText = isNow ? 'Одночасно' : 'Разом';
+            actionSvg = chordIconSvg;
         }
 
+
         toast.innerHTML = `
-            <button type="button" class="nct-main-btn">
+            <button type="button" class="nct-main-btn" title="${labelText}" aria-label="${labelText}">
                 ${bodyHtml}
-                <span class="nct-label">${labelText}</span>
+                <span class="nct-action-pill" aria-hidden="true">${actionSvg}</span>
             </button>
             <button type="button" class="nct-close" aria-label="Сховати">✕</button>
         `;
+
 
         toast.querySelector('.nct-main-btn').onclick = (e) => {
             e.stopPropagation();
@@ -6432,7 +6459,12 @@ function getQuickTooltip(category, sym, customHints) {
         clearTimeout(nowChordToastTimer);
                 clearTimeout(nowChordToastTimer);
         syncQuickComboToastPosition();
-        requestAnimationFrame(() => toast.classList.add('visible'));
+        requestAnimationFrame(() => {
+            toast.classList.add('visible');
+            const linkWrap = toast.querySelector('.nct-link-wrap');
+            if (linkWrap) linkWrap.scrollLeft = linkWrap.scrollWidth;
+        });
+
 
         requestAnimationFrame(() => toast.classList.add('visible'));
         nowChordToastTimer = setTimeout(() => clearQuickComboBuffer(true), 15000);
@@ -6464,9 +6496,10 @@ function getQuickTooltip(category, sym, customHints) {
             clearQuickComboBuffer(false);
             toast.classList.add('is-confirmed', 'is-link-mode');
             toast.innerHTML = `
-                <span class="nct-confirm-text"><span class="nct-check">✓</span><span class="nct-paren">(</span>${renderQuickLinkStepsHtml(steps)}<span class="nct-paren">)</span></span>
-                <button type="button" class="nct-undo">↺ Скасувати</button>
+                <span class="nct-confirm-text"><span class="nct-check">✓</span><span class="nct-link-wrap">${renderQuickLinkStepsHtml(steps)}</span></span>
+                <button type="button" class="nct-undo" title="Скасувати" aria-label="Скасувати">↺</button>
             `;
+
             toast.querySelector('.nct-undo').onclick = (e) => {
                 e.stopPropagation();
                 undoLastQuickLink(linkKey);
@@ -6491,10 +6524,14 @@ function getQuickTooltip(category, sym, customHints) {
             clearQuickComboBuffer(false);
             toast.classList.remove('is-link-mode');
             toast.classList.add('is-confirmed');
+            const isNow = getQuickCatKey(category) === 'now';
+            const isTight = isTightChordCategory(category);
             toast.innerHTML = `
-                <span class="nct-confirm-text"><span class="nct-check">✓</span><span class="nct-paren">(</span>${renderChordSymsHtml(ordered)}<span class="nct-paren">)</span></span>
-                <button type="button" class="nct-undo">↺ Скасувати</button>
+                <span class="nct-confirm-text"><span class="nct-check">✓</span><span class="nct-syms${isTight ? ' is-tight' : ''}${!isNow ? ' is-emo' : ''}">${renderChordSymsHtml(ordered, category)}</span></span>
+                <button type="button" class="nct-undo" title="Скасувати" aria-label="Скасувати">↺</button>
             `;
+
+
             toast.querySelector('.nct-undo').onclick = (e) => {
                 e.stopPropagation();
                 undoLastNowChord(category, chordKey);
@@ -6551,13 +6588,14 @@ function getQuickTooltip(category, sym, customHints) {
                 if (!last.syms.includes(sym)) {
                     last.syms = orderNowChordSyms(category, [...last.syms, sym]);
                 }
-            } else if (!isSameAsLast && !isDot && !lastHasDot && steps.length < 6) {
+            } else if (isSequentialSelfCategory(category) && !isSameAsLast && !isDot && !lastHasDot && steps.length < 6) {
                 steps.push({ cat: category, syms: [sym] });
+
             } else if (steps.length === 1 && !isSameAsLast) {
                 last.syms = [sym];
                 hideNowChordToast();
             }
-        } else if (steps.length < 6) {
+        } else if (steps.length < 12) {
             steps.push({ cat: category, syms: [sym] });
         }
 
@@ -6920,7 +6958,8 @@ function getQuickTooltip(category, sym, customHints) {
                 const row = document.createElement('div');
                 row.className = 'qcp-chord-row';
                 row.innerHTML = `
-                    <span class="qcp-chord-syms"><span class="nct-paren">(</span>${renderChordSymsHtml(splitChordSyms(ch))}<span class="nct-paren">)</span></span>
+                    <span class="qcp-chord-syms${getQuickCatKey(category) === 'emotions' ? ' is-tight' : ''}"><span class="nct-paren">(</span>${renderChordSymsHtml(splitChordSyms(ch), category)}<span class="nct-paren">)</span></span>
+
                     <div class="qcp-chord-stepper">
                         <button type="button" class="qcp-chord-step qcp-chord-dec" aria-label="Зменшити акорд на 1">−</button>
                         <span class="qcp-chord-cnt">${countsByChord[ch]}</span>
@@ -7435,6 +7474,8 @@ function updateReport() {
         const formatReportDisplayText = (s) => s.cat === 'links'
             ? s.text.replace(/\([^)]+\)[⁰¹²³⁴⁵⁶⁷⁸⁹]*/g, m => `<span class="rep-link-unit">${m}</span>`)
             : s.text;
+        const formatCatDisplay = (cat) => cat === 'links' ? `<em>${cat}</em>` : `<strong>${cat}</strong>`;
+        const formatCatCopy = (cat) => cat === 'links' ? `*${cat}*` : `**${cat}**`;
 
         if (isAligned) {
             scalesResult.forEach(s => {
@@ -7444,8 +7485,8 @@ function updateReport() {
             });
             othersResult.forEach(s => {
                 const pad = ' '.repeat(Math.max(0, maxOtherLen - s.cat.length));
-                displayText += `<strong>${s.cat}</strong>${pad} ${formatReportDisplayText(s)}\n`;
-                copyText += `**${s.cat}**${pad} ${s.text}\n`;
+                displayText += `${formatCatDisplay(s.cat)}${pad} ${formatReportDisplayText(s)}\n`;
+                copyText += `${formatCatCopy(s.cat)}${pad} ${s.text}\n`;
             });
         } else {
             scalesResult.forEach(s => {
@@ -7453,10 +7494,11 @@ function updateReport() {
                 copyText += `**${s.cat}** ${s.text}\n`;
             });
             othersResult.forEach(s => {
-                displayText += `<strong>${s.cat}</strong> ${formatReportDisplayText(s)}\n`;
-                copyText += `**${s.cat}** ${s.text}\n`;
+                displayText += `${formatCatDisplay(s.cat)} ${formatReportDisplayText(s)}\n`;
+                copyText += `${formatCatCopy(s.cat)} ${s.text}\n`;
             });
         }
+
 
         const reportEl = document.getElementById('report');
         if (reportEl) {
@@ -8029,7 +8071,7 @@ function filterItems() {
 function captureSearchContext() {
     if (savedSearchContext !== null) return;
     savedSearchContext = {
-        scrollY: window.scrollY,
+                scrollY: Math.max(0, window.scrollY),
         expandedCatIds: Array.from(document.querySelectorAll('#app-container .category-block.expanded'))
             .map(el => el.id)
             .filter(Boolean),
@@ -8077,14 +8119,23 @@ function openSearchDashboard(focusInput = true) {
 
     document.getElementById('fab-search-btn')?.classList.add('active');
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (window.scrollY > 2) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     if (focusInput) {
         window._openingSearch = true;
         searchEl.focus({ preventScroll: true });
         window._openingSearch = false;
     }
-    filterItems();
+    if (searchEl.value.trim()) {
+        filterItems();
+    } else {
+        requestAnimationFrame(() => {
+            if (searchEl.dataset.focused === 'true') filterItems();
+        });
+    }
     setTimeout(() => { isKeyboardOpening = false; }, 1200);
+
 }
 
 function toggleSearchFromFab(event) {
@@ -9101,8 +9152,10 @@ window.addEventListener("pageshow", wakeUpTime);
     let pullStartX = 0;
     let pullStartY = 0;
     let pullCanTrigger = false;
+    let pullDetentFired = false;
 
     document.addEventListener('touchstart', (e) => {
+        pullDetentFired = false;
         if (
             !e.touches || e.touches.length !== 1 ||
             window.isInsightsOpen || window.isClimatePadOpen || window.isBestNowSheetOpen
@@ -9116,13 +9169,24 @@ window.addEventListener("pageshow", wakeUpTime);
         );
         pullStartX = e.touches[0].clientX;
         pullStartY = e.touches[0].clientY;
-        // Дозволяємо жест лише якщо в момент дотику сторінка ВЖЕ на самому верху
         pullCanTrigger = (window.scrollY <= 2) && !inOverlayOrControl;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!pullCanTrigger || pullDetentFired || !e.touches || e.touches.length !== 1) return;
+        const diffY = e.touches[0].clientY - pullStartY;
+        const diffX = Math.abs(e.touches[0].clientX - pullStartX);
+        if (diffY > 85 && diffY > diffX * 2) {
+            pullDetentFired = true;
+            if (typeof haptic === 'function') haptic();
+        }
     }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
         if (!pullCanTrigger) return;
         pullCanTrigger = false;
+        const wasReady = pullDetentFired;
+        pullDetentFired = false;
 
         if (window.isInsightsOpen || window.isClimatePadOpen || window.isBestNowSheetOpen) return;
 
@@ -9137,13 +9201,12 @@ window.addEventListener("pageshow", wakeUpTime);
         if (window.scrollY <= 2) {
             const diffY = e.changedTouches[0].clientY - pullStartY;
             const diffX = Math.abs(e.changedTouches[0].clientX - pullStartX);
-
-            // Потрібна впевнена довга вертикальна потяжка (125px+)
-            if (diffY > 95 && diffY > diffX * 2) {
+            if (wasReady || (diffY > 85 && diffY > diffX * 2)) {
                 openSearchDashboard(true);
             }
         }
     }, { passive: true });
+
 
 
 
@@ -9191,11 +9254,23 @@ window.addEventListener("pageshow", wakeUpTime);
         searchInputField.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                if (searchInputField.value.trim() !== '') {
-                    quickCapture(searchInputField.value);
+                const val = searchInputField.value.trim();
+                if (!val) {
+                    searchInputField.blur();
+                    return;
+                }
+                clearTimeout(searchTimeout);
+                filterItems();
+                const emptyEl = document.getElementById('search-empty-state-bottom');
+                const hasNoResults = emptyEl && emptyEl.style.display === 'block';
+                if (hasNoResults) {
+                    quickCapture(val);
+                } else {
+                    searchInputField.blur();
                 }
             }
         });
+
         
         searchInputField.addEventListener('input', (e) => {
             clearTimeout(searchTimeout);

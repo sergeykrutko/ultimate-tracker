@@ -43,25 +43,29 @@ function splitInsightsChordSyms(raw) {
     return parts.map(s => s.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim()).filter(Boolean);
 }
 
-function renderInsightsChordHtml(syms) {
+function renderInsightsChordHtml(syms, cat = '') {
     const arr = Array.isArray(syms) ? syms : [];
-    const sep = arr.includes('+') ? '·' : '+';
+    const cLow = String(cat || '').toLowerCase().trim();
+    const isTight = ['emotions', 'body', 'needs', 'boundaries'].includes(cLow);
+
+    const joiner = isTight ? '' : `<span class="ins-chord-plus">${arr.includes('+') ? '·' : '+'}</span>`;
+
     return arr
         .map(s => typeof renderQuickSymbol === 'function'
             ? `<span class="ins-q-svg">${renderQuickSymbol(s)}</span>`
             : escapeInsightsHtml(s))
-        .join(`<span class="ins-chord-plus">${sep}</span>`);
+        .join(joiner);
 }
-
 
 function renderInsightsLinkHtml(steps) {
     const labels = { now: 'N', body: 'B', emotions: 'E', thoughts: 'T', doing: 'D', do: 'D', needs: 'Nd', boundaries: 'Bd' };
     return (Array.isArray(steps) ? steps : []).map(st => {
         const k = String(st.cat || '').toLowerCase().trim() === 'do' ? 'doing' : String(st.cat || '').toLowerCase().trim();
         const code = labels[k] || String(st.cat || '?').slice(0, 2);
-        return `<span class="ins-link-step"><span class="qcb-badge qcb-${k}">${escapeInsightsHtml(code)}</span>${renderInsightsChordHtml(st.syms)}</span>`;
-    }).join('<span class="ins-link-sep">›</span>');
+        return `<span class="ins-link-step"><span class="qcb-badge qcb-${k}">${escapeInsightsHtml(code)}</span>${renderInsightsChordHtml(st.syms, k)}</span>`;
+    }).join(`<span class="ins-link-sep">${window.QUICK_LINK_SEP || '›'}</span>`);
 }
+
 
 
 
@@ -540,8 +544,9 @@ function buildDayTimelineHtml(sessions) {
         });
         const sessChordsHtml = Object.values(sessChordMap).map(c => {
             const cls = c.cat === 'now' ? 'ins-tl-chord' : 'ins-tl-link';
-            return `<span class="${cls}">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? `×${c.count}` : ''}</span>`;
+            return `<span class="${cls}">(${renderInsightsChordHtml(c.syms, c.cat)})${c.count > 1 ? `×${c.count}` : ''}</span>`;
         }).join(' ');
+
 
 
         const sessLinkMap = {};
@@ -725,9 +730,10 @@ function renderInsightsPanel() {
                     : [];
                 const chordChipsHtml = catChordList.length > 0
                     ? catChordList.map(c =>
-                        `<span class="ins-chip ${catKeyLow === 'now' ? 'is-chord' : 'is-emo-chord'}">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? ` <b>×${c.count}</b>` : ''}</span>`
+                        `<span class="ins-chip ${catKeyLow === 'now' ? 'is-chord' : 'is-emo-chord'}">(${renderInsightsChordHtml(c.syms, catKeyLow)})${c.count > 1 ? ` <b>×${c.count}</b>` : ''}</span>`
                     ).join('')
                     : '';
+
 
 
                 let cardsRowHtml = '';

@@ -6709,3 +6709,165 @@ body:has(#report-fab.hidden) .floating-search-btn {
         margin-left: 1px;
     }
 }
+
+
+
+
+
+/* =========================================================
+   ЕРГОНОМІЧНИЙ ПОШУК: ЩІЛЬНА ХМАРКА, ШИРОКИЙ ІНПУТ, ПЛАВНІСТЬ
+   ========================================================= */
+
+/* 1. Прибираємо зайву висоту 46px у шапок із quick-кнопками під час пошуку */
+#app-container.search-compact-mode:not(.my-state-mode) .category-header,
+#app-container.search-compact-mode:not(.my-state-mode) .category-header.has-quick-taps {
+    min-height: 0;
+    height: auto;
+    padding: 0 0 5px 2px;
+}
+#app-container.search-compact-mode:not(.my-state-mode) .category-header.has-quick-taps .category-header-left {
+    min-height: 0;
+}
+#app-container.search-compact-mode:not(.my-state-mode) .category-header.has-quick-taps .category-header-left > span:first-child {
+    line-height: 1.15;
+}
+
+/* 2. Зливаємо підгрупи (###) однієї категорії в єдину щільну хмарку */
+#app-container.search-compact-mode .category-block {
+    margin: 0 0 8px 0;
+}
+#app-container.search-compact-mode .category-content > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 7px 6px;
+}
+#app-container.search-compact-mode .category-content .grid-unified {
+    display: contents !important;
+}
+#app-container.search-compact-mode .inline-scale-widget {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0 !important;
+}
+
+/* 3. Широке поле пошуку: ховаємо другорядні кнопки шапки, лишаючи My State */
+.header-container.search-active .header-actions > :not(#my-state-toggle) {
+    display: none;
+}
+.header-container.search-active .search-bar {
+    padding-right: 32px;
+}
+
+/* 4. М’яка поява дашборду без різкого стрибка */
+@keyframes searchHubFade {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+#quick-access-hub {
+    animation: searchHubFade 0.16s ease-out;
+}
+
+
+/* =========================================================
+   КОМПАКТНИЙ ІКОНКОВИЙ ТОСТ ЗВ'ЯЗОК ТА АКОРДІВ
+   ========================================================= */
+
+.now-chord-toast,
+.now-chord-toast.is-confirmed {
+    padding: 5px 6px 5px 10px;
+    gap: 5px;
+}
+
+.nct-main-btn {
+    padding: 0;
+    gap: 8px;
+}
+
+/* Чисте дихання між символами Emotions без роздільника + */
+.nct-step-syms.is-tight,
+.nct-syms.is-tight,
+.qcp-chord-syms.is-tight {
+    gap: 2.5px;
+}
+.nct-syms.is-emo {
+    color: var(--text-main);
+}
+
+/* Акцентна іконкова кнопка підтвердження в тон FAB */
+.nct-action-pill {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid rgba(72, 94, 80, 0.34);
+    transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+[data-theme="dark"] .nct-action-pill {
+    background: rgba(163, 191, 168, 0.16);
+    border-color: rgba(163, 191, 168, 0.4);
+}
+.nct-action-pill svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.nct-main-btn:active .nct-action-pill {
+    transform: scale(0.9);
+    background: var(--accent);
+    color: var(--card-bg);
+}
+
+/* Теплий акцент кнопки для одночасної присутності Now */
+.now-chord-toast:not(.is-link-mode):not(:has(.nct-syms.is-emo)) .nct-action-pill {
+    background: rgba(232, 144, 42, 0.12);
+    color: #CC771E;
+    border-color: rgba(214, 124, 28, 0.42);
+}
+[data-theme="dark"] .now-chord-toast:not(.is-link-mode):not(:has(.nct-syms.is-emo)) .nct-action-pill {
+    background: rgba(240, 174, 84, 0.15);
+    color: #E8AE5A;
+    border-color: rgba(240, 174, 84, 0.42);
+}
+
+/* Підтверджений стан: компактна кругла ↺ і захист від переповнення */
+.nct-confirm-text {
+    min-width: 0;
+    overflow: hidden;
+    gap: 5px;
+}
+.nct-check {
+    flex-shrink: 0;
+    margin-right: 0;
+}
+.nct-close {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+}
+.nct-undo {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.nct-undo:active {
+    transform: scale(0.9);
+    color: var(--text-main);
+}
