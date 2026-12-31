@@ -4314,11 +4314,6 @@ body.best-now-scroll-lock {
 
 @media (max-width: 480px) {
 
-    [id="cat-now" i] .quick-tap-btn:not(:last-child) {
-        flex: 0 0 25px;
-        width: 25px;
-    }
-
 
     .category-header.has-quick-taps .cat-analytic-bar-bg {
         display: none;
@@ -4775,10 +4770,6 @@ body.best-now-scroll-lock {
     .cat-nav-controls {
         width: 22px;
         min-width: 22px;
-    }
-    [id="cat-now" i] .quick-tap-btn:not(:last-child) {
-        flex: 0 0 25px;
-        width: 25px;
     }
 }
 
@@ -5626,87 +5617,12 @@ body:has(#report-fab.hidden) .floating-search-btn {
         min-width: 20px;
         height: 28px;
     }
-    .quick-tap-group {
-        gap: 2px;
-        margin-right: 0;
-        padding-right: 0;
-    }
-    .quick-tap-btn {
-        flex: 0 0 32px;
-        width: 32px;
-        height: 32px;
-        font-size: 16px;
-    }
-    .quick-tap-btn svg {
-        width: 16.5px;
-        height: 16.5px;
-    }
-        /* У 7-кнопковому now кнопки зростають з 25px до комфортних 30px */
-    [id="cat-now" i] .quick-tap-btn:not(:last-child) {
-        flex: 0 0 30px;
-        width: 30px;
-    }
-
-    /* Ущільнюємо 7–8 кнопок у Doing, щоб без ✦ (N) усе трималося в один рядок */
-    [id="cat-doing" i] .quick-tap-btn:not(:last-child) {
-        flex: 0 0 28px;
-        width: 28px;
-    }
-
-    /* Ущільнюємо 7 кнопок у Emotions, зберігаючи праву вертикаль по • */
-    [id="cat-emotions" i] .quick-tap-group {
-        gap: 1px;
-    }
-    [id="cat-emotions" i] .quick-tap-btn:not(:last-child) {
-        flex: 0 0 26px;
-        width: 26px;
-    }
-    [id="cat-emotions" i] .quick-tap-btn:not(:last-child) svg {
-        width: 15px;
-        height: 15px;
-    }
-    [id="cat-emotions" i] .category-header-left {
-        gap: 4px;
-    }
-    [id="cat-emotions" i] .category-header-left span:first-child {
-        font-size: 17px;
-    }
-    [id="cat-emotions" i] .cat-analytic-wrap {
-        margin-left: 2px;
-    }
-    [id="cat-emotions" i] .category-badge {
-        font-size: 11px;
-        padding: 1.5px 5px;
-    }
-    /* Коли з’являється ✦ (N), тимчасово ховаємо % статистики, щоб шапка трималась в 1 рядок */
-    .category-header.has-quick-taps:has(.smart-toggle) .cat-analytic-wrap {
-        display: none;
-    }
-
-    /* Забороняємо наїзд на назву: якщо з ✦ (N) не влазить – правий блок охайно переноситься на 2-й рядок */
-    #app-container:not(.my-state-mode) .category-header.has-quick-taps {
-        flex-wrap: wrap;
-        row-gap: 5px;
-    }
-
-    #app-container:not(.my-state-mode) .category-header.has-quick-taps .category-header-left {
-        flex: 1 0 auto;
-        white-space: nowrap;
-    }
-
-    #app-container:not(.my-state-mode) .category-header.has-quick-taps .category-header-right {
-        flex-shrink: 1;
-        max-width: 100%;
-        gap: 5px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-    }
-
     .category-header.has-quick-taps .smart-toggle {
         padding: 2px 7px;
         font-size: 10px;
     }
 }
+
 
 
 
@@ -6593,17 +6509,17 @@ body:has(#report-fab.hidden) .floating-search-btn {
 
 
 /* =========================================================
-   РІВНА ВЕРТИКАЛЬНА СІТКА QUICK-ІКОНОК
+   РІВНА ВЕРТИКАЛЬНА СІТКА QUICK-ІКОНОК, СТАБІЛЬНИЙ ЗАГОЛОВОК І ТОСТ
    ========================================================= */
 
-.quick-tap-group {
+#app-container .category-header.has-quick-taps .quick-tap-group {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
 }
 
-.quick-tap-btn {
+#app-container .category-header.has-quick-taps .quick-tap-btn {
     flex: 0 0 30px;
     width: 30px;
     min-width: 30px;
@@ -6616,7 +6532,7 @@ body:has(#report-fab.hidden) .floating-search-btn {
     justify-content: center;
 }
 
-.quick-tap-btn .qt-sym {
+#app-container .category-header.has-quick-taps .quick-tap-btn .qt-sym {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -6625,39 +6541,17 @@ body:has(#report-fab.hidden) .floating-search-btn {
     line-height: 1;
 }
 
-.quick-tap-btn .qt-sym svg {
+#app-container .category-header.has-quick-taps .quick-tap-btn .qt-sym svg {
     width: 15px;
     height: 15px;
     display: block;
 }
 
-/* Щоб 9 кнопок у Now спокійно вміщалися в один рядок на iPhone */
-@media (max-width: 430px) {
-    .quick-tap-group {
-        gap: 2px;
-    }
-    .quick-tap-btn {
-        flex: 0 0 26px;
-        width: 26px;
-        min-width: 26px;
-        height: 26px;
-    }
-    .quick-tap-btn .qt-sym {
-        width: 15px;
-        height: 15px;
-    }
-    .quick-tap-btn .qt-sym svg {
-        width: 14px;
-        height: 14px;
-    }
-}
-
-
-/* Метадані для quick-категорій: у рядок без статистики, під назвою – зі статистикою */
+/* Метадані для quick-категорій без стрибків при появі бейджа */
 .cat-meta-sub {
     display: contents;
 }
-.category-header.has-quick-taps {
+#app-container:not(.my-state-mode) .category-header.has-quick-taps {
     flex-wrap: nowrap;
     min-height: 46px;
 }
@@ -6668,7 +6562,12 @@ body:has(#report-fab.hidden) .floating-search-btn {
     justify-content: flex-start;
     gap: 0;
     min-width: 0;
+    min-height: 22px;
     line-height: 1.1;
+}
+.category-header.has-quick-taps .category-header-left > span:first-child {
+    line-height: 20px;
+    white-space: nowrap;
 }
 .category-header.has-quick-taps .category-header-left:has(.cat-analytic-wrap) {
     flex-direction: column;
@@ -6684,8 +6583,10 @@ body:has(#report-fab.hidden) .floating-search-btn {
 .category-header.has-quick-taps .category-header-left:not(:has(.cat-analytic-wrap)) .cat-meta-sub:has(.category-badge.has-items, .cat-sug-mini) {
     margin-left: 6px;
 }
+/* Фіксована висота 14px у режимі статистики – поява бейджа більше не рухає заголовок */
 .category-header.has-quick-taps .category-header-left:has(.cat-analytic-wrap) .cat-meta-sub {
     margin-top: 2px;
+    height: 14px;
 }
 .category-header.has-quick-taps .cat-analytic-wrap {
     margin-left: 0;
@@ -6702,7 +6603,11 @@ body:has(#report-fab.hidden) .floating-search-btn {
     min-width: 16px;
     height: 16px;
     padding: 0 4.5px;
+    font-family: 'Manrope', 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 10px;
+    font-weight: 800;
+    font-style: normal;
+    letter-spacing: 0;
     line-height: 1;
     color: #fff;
 }
@@ -6711,6 +6616,10 @@ body:has(#report-fab.hidden) .floating-search-btn {
     height: 14px;
     padding: 0 4px;
     font-size: 9.5px;
+}
+[data-theme="dark"] .category-header.has-quick-taps .category-badge.has-items {
+    color: #0E100F;
+    font-weight: 900;
 }
 .cat-sug-mini {
     font-size: 9.5px;
@@ -6723,20 +6632,67 @@ body:has(#report-fab.hidden) .floating-search-btn {
     color: #E8AE5A;
 }
 
-
-.category-header.has-quick-taps .category-badge.has-items {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+/* Захист тосту зв’язок від виходу ✕ за край капсули на вузьких екранах */
+.now-chord-toast {
+    max-width: calc(100vw - 20px);
     box-sizing: border-box;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4.5px;
-    font-family: 'Manrope', 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 10px;
-    font-weight: 800;
-    font-style: normal;
-    letter-spacing: 0;
-    line-height: 1;
-    color: #fff;
+}
+.nct-main-btn {
+    min-width: 0;
+    overflow: hidden;
+}
+.nct-link-wrap {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.nct-link-wrap::-webkit-scrollbar {
+    display: none;
+}
+.nct-label,
+.nct-close,
+.nct-undo {
+    flex-shrink: 0;
+}
+
+/* Єдина рівна вертикальна сітка на iPhone (9 кнопок Now + бейдж завжди в 1 рядок) */
+@media (max-width: 480px) {
+    #app-container .category-header.has-quick-taps .quick-tap-group {
+        gap: 2px;
+    }
+    #app-container .category-header.has-quick-taps .quick-tap-btn {
+        flex: 0 0 26px;
+        width: 26px;
+        min-width: 26px;
+        height: 26px;
+    }
+    #app-container .category-header.has-quick-taps .quick-tap-btn .qt-sym {
+        width: 15px;
+        height: 15px;
+    }
+    #app-container .category-header.has-quick-taps .quick-tap-btn .qt-sym svg {
+        width: 14px;
+        height: 14px;
+    }
+    .now-chord-toast {
+        gap: 4px;
+        padding: 5px 6px 5px 8px;
+    }
+    .nct-main-btn {
+        gap: 4px;
+    }
+    .nct-link-wrap {
+        gap: 2px;
+    }
+    .nct-step {
+        gap: 2px;
+    }
+    .nct-link-sep {
+        margin: 0 1.5px;
+        font-size: 12px;
+    }
+    .nct-label {
+        font-size: 11px;
+        margin-left: 1px;
+    }
 }
