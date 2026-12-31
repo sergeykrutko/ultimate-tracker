@@ -2501,6 +2501,8 @@ function buildSyncLinksHtml(statKey) {
 
                 const scaleLevelsText = scaleItems.map(i => i.label || '').join(' ');
         widget.dataset.searchText = normSearchStr(`${title} ${desc} ${infoText} ${scaleLevelsText}`);
+                widget._scaleMeta = { title, isDelta: false, items: scaleItems };
+
 
 
         const stateId = `scaleCat_${title}`;
@@ -2744,6 +2746,8 @@ function buildSyncLinksHtml(statKey) {
 
                 const scaleLevelsText = scaleItems.map(i => i.label || '').join(' ');
         widget.dataset.searchText = normSearchStr(`${title} ${desc} ${infoText} ${scaleLevelsText}`);
+                widget._scaleMeta = { title, isDelta: true, items: scaleItems };
+
 
 
         const stateId = `deltaCat_${title}`;
@@ -6406,6 +6410,41 @@ function getQuickTooltip(category, sym, customHints) {
         }
     }
 
+        function undoLastQuickComboStep() {
+        const steps = quickComboBuffer.steps;
+        if (!steps || steps.length === 0) {
+            clearQuickComboBuffer(true);
+            return;
+        }
+
+        const last = steps[steps.length - 1];
+        if (last.syms && last.syms.length > 1) {
+            last.syms.pop();
+        } else {
+            steps.pop();
+        }
+
+        if (typeof haptic === 'function') haptic();
+        clearTimeout(quickComboBuffer.timer);
+
+        const canShow = steps.length >= 2 || (
+            steps.length === 1 &&
+            steps[0].syms.length >= 2 &&
+            isIntraChordCategory(steps[0].cat)
+        );
+
+        if (canShow) {
+            quickComboBuffer.timer = setTimeout(() => clearQuickComboBuffer(true), 15000);
+            showQuickComboToast();
+        } else if (steps.length === 1) {
+            quickComboBuffer.timer = setTimeout(() => clearQuickComboBuffer(true), 15000);
+            hideNowChordToast();
+        } else {
+            clearQuickComboBuffer(true);
+        }
+    }
+
+
     function showQuickComboToast() {
         const steps = quickComboBuffer.steps;
         const isLinkMode = steps.length >= 2;
@@ -6438,23 +6477,25 @@ function getQuickTooltip(category, sym, customHints) {
         }
 
 
+        const backIconSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Z"/><path d="m16.5 10-4 4m0-4 4 4"/></svg>';
+
         toast.innerHTML = `
             <button type="button" class="nct-main-btn" title="${labelText}" aria-label="${labelText}">
                 ${bodyHtml}
                 <span class="nct-action-pill" aria-hidden="true">${actionSvg}</span>
             </button>
+            <button type="button" class="nct-step-back" title="Прибрати останній крок" aria-label="Прибрати останній крок">${backIconSvg}</button>
             <button type="button" class="nct-close" aria-label="Сховати">✕</button>
+            <span class="nct-timer-bar" aria-hidden="true"></span>
         `;
 
+        toast.querySelector('.nct-main-btn').onclick = () => commitQuickCombo();
+        toast.querySelector('.nct-step-back').onclick = (e) => {
+            e.stopPropagation();
+            undoLastQuickComboStep();
+        };
+        toast.querySelector('.nct-close').onclick = () => clearQuickComboBuffer(true);
 
-        toast.querySelector('.nct-main-btn').onclick = (e) => {
-            e.stopPropagation();
-            commitQuickCombo();
-        };
-        toast.querySelector('.nct-close').onclick = (e) => {
-            e.stopPropagation();
-            clearQuickComboBuffer(true);
-        };
 
         clearTimeout(nowChordToastTimer);
                 clearTimeout(nowChordToastTimer);
@@ -7587,6 +7628,8 @@ function filterItems() {
     document.getElementById('my-state-energy-card')?.remove();
     document.getElementById('my-state-empty')?.remove();
     document.getElementById('my-state-suggestions')?.remove();
+        document.querySelectorAll('.scale-search-matches, .scale-match-tick').forEach(el => el.remove());
+
 
 
     let emptyStateElBottom = document.getElementById('search-empty-state-bottom');
@@ -7748,8 +7791,14 @@ function filterItems() {
             }
 
             block.style.display = shouldShow ? 'block' : 'none';
-            if (shouldShow && isTextSearching) totalVisibleItems++;
+            if (shouldShow && isTextSearching) {
+                totalVisibleItems++;
+                updateScaleSearchHint(block, normQuery);
+            } else {
+                updateScaleSearchHint(block, '');
+            }
             return;
+
         }
 
 
@@ -7871,9 +7920,12 @@ function filterItems() {
                 scale.style.display = 'block';
                 hasVisibleInBlock = true;
                 totalVisibleItems++;
+                updateScaleSearchHint(scale, isTextSearching ? normQuery : '');
             } else {
                 scale.style.display = 'none';
+                updateScaleSearchHint(scale, '');
             }
+
         });
 
         // 4. ПІДЗАГОЛОВКИ (###)
@@ -8064,6 +8116,83 @@ function filterItems() {
 
     }
 }
+
+
+function highlightScaleMatchHtml(text, normQuery) {
+    const clean = escapeEnergyHtml(String(text || '').replace(/^[-—–:]\s*/, '').replace(/\*/g, '').trim());
+    if (!normQuery) return clean;
+    const pattern = normQuery
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/'/g, "[’‘`ʼ']")
+        .replace(/-/g, '[−–—-]')
+        .replace(/\s+/g, '\\s+');
+    try {
+        return clean.replace(new RegExp(`(${pattern})`, 'i'), '<mark class="scale-match-hl">$1</mark>');
+    } catch (e) {
+        return clean;
+    }
+}
+
+function updateScaleSearchHint(scaleEl, normQuery) {
+    if (!scaleEl) return;
+    scaleEl.querySelectorAll('.scale-search-matches, .scale-match-tick').forEach(el => el.remove());
+
+    const meta = scaleEl._scaleMeta;
+    if (!normQuery || !meta || !Array.isArray(meta.items) || meta.items.length === 0) return;
+
+    const { title, isDelta, items } = meta;
+    const matches = [];
+    items.forEach((it, idx) => {
+        const normLbl = normSearchStr(it.label);
+        if (!normLbl) return;
+        const isHit = normQuery.length < 3
+            ? (normLbl.startsWith(normQuery) || normLbl.includes(' ' + normQuery) || normLbl.includes('-' + normQuery))
+            : normLbl.includes(normQuery);
+        if (isHit) matches.push({ it, idx });
+    });
+    if (matches.length === 0) return;
+
+    const maxIdx = Math.max(0, items.length - 1);
+    const trackWrap = scaleEl.querySelector('.scale-track-wrap');
+    if (trackWrap && maxIdx > 0) {
+        matches.forEach(({ idx }) => {
+            const dot = document.createElement('span');
+            dot.className = 'scale-match-tick';
+            dot.style.left = `${(idx / maxIdx) * 100}%`;
+            trackWrap.appendChild(dot);
+        });
+    }
+
+    const stateId = isDelta ? `deltaCat_${title}` : `scaleCat_${title}`;
+    const curState = selectedItems[stateId];
+    const activeIdx = curState
+        ? (isDelta ? (curState.outTouched && curState.lastActive === 'OUT' ? curState.outIdx : curState.inIdx) : curState.index)
+        : -1;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'scale-search-matches';
+    matches.slice(0, 4).forEach(({ it, idx }) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `scale-match-chip${idx === activeIdx ? ' is-picked' : ''}`;
+        const numStr = formatScaleNum(it.number, items);
+        chip.innerHTML = `<span class="smc-num">${numStr}</span><span class="smc-lbl">${highlightScaleMatchHtml(it.label, normQuery)}</span>`;
+        chip.onclick = (e) => {
+            e.stopPropagation();
+            if (isDelta) {
+                const targetType = (curState && curState.outTouched && curState.lastActive === 'OUT') ? 'OUT' : 'IN';
+                updateDeltaSlider(title, targetType, idx, null);
+            } else {
+                updateScaleSlider(title, idx, null);
+            }
+            if (typeof haptic === 'function') haptic();
+            saveAndRender();
+        };
+        wrap.appendChild(chip);
+    });
+    scaleEl.appendChild(wrap);
+}
+
 
 
     let savedSearchContext = null;
@@ -8944,9 +9073,15 @@ function prepareRawDataForCloud() {
 
     const hasGlyphVal = typeof glyphText === 'string' && glyphText.trim().length > 0;
     if (Object.keys(selectedItems).length === 0 && !hasGlyphVal && !hasEnergyGlyphs()) {
+        if (getOfflineQueue().length > 0) {
+            if (typeof haptic === 'function') haptic();
+            processOfflineQueue(true);
+            return;
+        }
         alert("Звіт порожній. Спочатку обери стани або додай символи!");
         return;
     }
+
 
     if (typeof haptic === 'function') haptic();
 
@@ -9120,6 +9255,8 @@ function prepareRawDataForCloud() {
     // 🟢 ПРОКИДАННЯ ДОДАТКУ (Оновлення завислого часу з фону + свіжа пара Best Now)
     function wakeUpTime() {
         syncHistoryBackground(false);
+                processOfflineQueue();
+
         if (Object.keys(selectedItems).length === 0 && !(typeof glyphText === 'string' && glyphText.trim()) && !hasEnergyGlyphs() && !isEdited) {
 
             if (typeof syncAutoTime === 'function') {
@@ -9210,40 +9347,97 @@ window.addEventListener("pageshow", wakeUpTime);
 
 
 
-    // 🟢 МАГІЯ ОФЛАЙН-ЧЕРГИ
+        // 🟢 МАГІЯ ОФЛАЙН-ЧЕРГИ
+    let isProcessingOfflineQueue = false;
+
+    function getOfflineQueue() {
+        try {
+            const arr = JSON.parse(localStorage.getItem('trackerOfflineQueue') || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function updateOfflineQueueBadge() {
+        const count = getOfflineQueue().length;
+        document.querySelectorAll('.send-cloud-btn-mini').forEach(btn => {
+            btn.classList.toggle('has-offline-queue', count > 0);
+            btn.dataset.offlineCount = count > 0 ? String(count) : '';
+            if (count > 0) {
+                btn.title = `У черзі на відправку: ${count}`;
+            } else {
+                btn.removeAttribute('title');
+            }
+        });
+    }
+
     function saveToOfflineQueue(payload) {
-        let queue = JSON.parse(localStorage.getItem('trackerOfflineQueue') || '[]');
+        const queue = getOfflineQueue();
         const existingIdx = queue.findIndex(item => item.sessionId && item.sessionId === payload.sessionId);
         if (existingIdx > -1) queue[existingIdx] = payload;
         else queue.push(payload);
         localStorage.setItem('trackerOfflineQueue', JSON.stringify(queue));
+        updateOfflineQueueBadge();
         console.log("Збережено в офлайн-чергу! Записів:", queue.length);
     }
 
-    function processOfflineQueue() {
-        if (!navigator.onLine) return; // Якщо досі немає мережі - чекаємо
-        
-        let queue = JSON.parse(localStorage.getItem('trackerOfflineQueue') || '[]');
-        if (queue.length === 0) return;
+    function processOfflineQueue(isManual = false, syncedCount = 0) {
+        const queue = getOfflineQueue();
+        updateOfflineQueueBadge();
 
-        let payload = queue[0]; // Беремо найстаріший запис
-        
+        if (queue.length === 0) {
+            isProcessingOfflineQueue = false;
+            return;
+        }
+        if (!navigator.onLine) {
+            isProcessingOfflineQueue = false;
+            if (isManual) showQuickUndoToast("☁️ Немає мережі · чекаю онлайн");
+            return;
+        }
+        if (isProcessingOfflineQueue && syncedCount === 0) return;
+
+        isProcessingOfflineQueue = true;
+        const payload = queue[0];
         const formData = new FormData();
         for (let key in payload) { formData.append(key, payload[key]); }
 
         fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: formData })
-        .then(res => res.text())
-        .then(text => {
-            if (!text.startsWith("Error")) {
-                queue.shift(); // Видаляємо успішно відправлений запис
-                localStorage.setItem('trackerOfflineQueue', JSON.stringify(queue));
-                if (queue.length > 0) processOfflineQueue(); // Запускаємо наступний
-            }
-        }).catch(err => console.log("Фонова відправка відкладена..."));
+            .then(res => res.text())
+            .then(text => {
+                if (text.startsWith("Error")) throw new Error(text);
+
+                const freshQueue = getOfflineQueue();
+                const idx = payload.sessionId
+                    ? freshQueue.findIndex(item => item.sessionId === payload.sessionId)
+                    : 0;
+                if (idx > -1) freshQueue.splice(idx, 1);
+                localStorage.setItem('trackerOfflineQueue', JSON.stringify(freshQueue));
+
+                if (payload.sessionId && typeof clearSessionPendingSync === 'function') {
+                    clearSessionPendingSync(payload.sessionId);
+                }
+                updateOfflineQueueBadge();
+
+                if (freshQueue.length > 0) {
+                    processOfflineQueue(isManual, syncedCount + 1);
+                } else {
+                    isProcessingOfflineQueue = false;
+                    if (typeof syncStatsBackground === 'function') syncStatsBackground();
+                    const total = syncedCount + 1;
+                    showQuickUndoToast(total > 1 ? `✓ Довідправлено з черги (${total})` : "✓ Довідправлено з черги");
+                }
+            })
+            .catch(() => {
+                isProcessingOfflineQueue = false;
+                updateOfflineQueueBadge();
+                if (isManual) showQuickUndoToast("☁️ Не вдалось довідправити");
+                console.log("Фонова відправка відкладена...");
+            });
     }
 
-    // Слухаємо появу інтернету
-    window.addEventListener('online', processOfflineQueue);
+    window.addEventListener('online', () => processOfflineQueue(false));
+
 
 
 // 🟢 МАГІЯ: Затримка пошуку та обробка клавіші Enter
@@ -9343,6 +9537,8 @@ document.addEventListener('pointerup', (e) => {
 
     initApp(); 
 
+    updateOfflineQueueBadge();
+    processOfflineQueue();
 
 
 
@@ -9372,6 +9568,61 @@ document.addEventListener('pointerup', (e) => {
             }
         };
     })();
+
+
+        (function setupSearchErgonomics() {
+        // 1. Повторний тап по кнопці пошуку в FAB (де тепер ✕) миттєво закриває пошук
+        document.addEventListener('click', (e) => {
+            const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
+            const searchBtn = targetEl && targetEl.closest('#fab-search-btn, .floating-search-btn');
+            if (!searchBtn) return;
+
+            const header = document.querySelector('.header-container');
+            if (!header || !header.classList.contains('search-active')) return;
+
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (typeof haptic === 'function') haptic();
+
+            const clearBtn = document.querySelector('.search-clear-btn');
+            if (typeof closeSearchDashboard === 'function') {
+                closeSearchDashboard();
+            } else if (clearBtn) {
+                clearBtn.click();
+            } else if (typeof clearSearch === 'function') {
+                clearSearch();
+            }
+        }, true);
+
+        // 2. Тап по порожній області під результатами ховає клавіатуру без скидання пошуку
+        let emptyTapStart = null;
+        document.addEventListener('pointerdown', (e) => {
+            const header = document.querySelector('.header-container');
+            const input = document.getElementById('search-input');
+            if (!header || !header.classList.contains('search-active') || !input || document.activeElement !== input) {
+                emptyTapStart = null;
+                return;
+            }
+            const targetEl = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
+            const isInteractive = targetEl && targetEl.closest(
+                '.header-container, .option-btn, .global-scale-widget, .rec-chip, .option-info, .scale-info-block, .report-fab, .report-panel, .floating-search-btn, .now-chord-toast, button, input, textarea, a'
+            );
+            emptyTapStart = isInteractive ? null : { x: e.clientX, y: e.clientY };
+        }, { passive: true });
+
+        document.addEventListener('pointerup', (e) => {
+            if (!emptyTapStart) return;
+            const moved = Math.abs(e.clientX - emptyTapStart.x) > 10 || Math.abs(e.clientY - emptyTapStart.y) > 10;
+            emptyTapStart = null;
+            if (moved) return;
+
+            const input = document.getElementById('search-input');
+            if (input && document.activeElement === input) {
+                input.blur();
+            }
+        }, { passive: true });
+    })();
+
 
 
 </script>
