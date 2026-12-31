@@ -1152,3 +1152,44 @@ body.insights-scroll-lock {
 .ins-cs-stats b {
     color: var(--text-main);
 }
+
+
+
+/* Емоційні акорди та міжканальні quick-links в Insights */
+.ins-chip.is-emo-chord,
+.ins-chip.is-qlink {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+.ins-chip.is-emo-chord .ins-q-svg svg,
+.ins-chip.is-qlink .ins-q-svg svg,
+.ins-link-row-val .ins-q-svg svg,
+.ins-tl-link .ins-q-svg svg {
+    width: 12px;
+    height: 12px;
+}
+.ins-link-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+.ins-link-sep {
+    color: var(--text-desc);
+    font-weight: 800;
+    margin: 0 3px;
+    opacity: 0.65;
+}
+.ins-tl-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    vertical-align: middle;
+    color: var(--text-main);
+    font-weight: 600;
+}
+.ins-link-row-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}

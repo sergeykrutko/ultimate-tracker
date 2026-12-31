@@ -22,13 +22,47 @@ function cleanInsightsName(name) {
     return String(name || '').replace(/[⭑★]/g, '').trim();
 }
 
+function splitInsightsChordSyms(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return [];
+    let parts;
+    if (str.includes(',')) {
+        parts = str.split(',');
+    } else if (str === '+') {
+        parts = ['+'];
+    } else if (str.includes('++')) {
+        const fixed = str
+            .replace(/\+\+\+/g, ',\u0002,')
+            .replace(/^\+\+/, '\u0002,')
+            .replace(/\+\+$/, ',\u0002')
+            .replace(/\+/g, ',');
+        parts = fixed.split(',').map(s => s.replace(/\u0002/g, '+'));
+    } else {
+        parts = str.split('+');
+    }
+    return parts.map(s => s.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim()).filter(Boolean);
+}
+
 function renderInsightsChordHtml(syms) {
-    return (Array.isArray(syms) ? syms : [])
+    const arr = Array.isArray(syms) ? syms : [];
+    const sep = arr.includes('+') ? '·' : '+';
+    return arr
         .map(s => typeof renderQuickSymbol === 'function'
             ? `<span class="ins-q-svg">${renderQuickSymbol(s)}</span>`
             : escapeInsightsHtml(s))
-        .join('<span class="ins-chord-plus">+</span>');
+        .join(`<span class="ins-chord-plus">${sep}</span>`);
 }
+
+
+function renderInsightsLinkHtml(steps) {
+    const labels = { now: 'N', body: 'B', emotions: 'E', thoughts: 'T', doing: 'D', do: 'D', needs: 'Nd', boundaries: 'Bd' };
+    return (Array.isArray(steps) ? steps : []).map(st => {
+        const k = String(st.cat || '').toLowerCase().trim() === 'do' ? 'doing' : String(st.cat || '').toLowerCase().trim();
+        const code = labels[k] || String(st.cat || '?').slice(0, 2);
+        return `<span class="ins-link-step"><span class="qcb-badge qcb-${k}">${escapeInsightsHtml(code)}</span>${renderInsightsChordHtml(st.syms)}</span>`;
+    }).join('<span class="ins-link-sep">›</span>');
+}
+
 
 
 function getInsightsDeltaTone(delta, scaleKey = '') {
@@ -217,6 +251,9 @@ function extractSessionData(entry) {
     const scales = {};
     const trackedLog = [];
         const nowChords = [];
+            const catChords = {};
+    const quickLinks = [];
+
 
 
     Object.entries(itemsObj).forEach(([key, val]) => {
@@ -264,6 +301,27 @@ function extractSessionData(entry) {
             return;
         }
 
+                if (key === 'quick_links' && Array.isArray(val.links)) {
+            val.links.forEach(rawLk => {
+                const steps = String(rawLk || '')
+                    .split('›')
+                    .map(part => {
+                        const sep = part.indexOf('::');
+                        if (sep === -1) return null;
+                        const cat = part.slice(0, sep).trim();
+                        const syms = splitInsightsChordSyms(part.slice(sep + 2));
+                        return (cat && syms.length) ? { cat, syms } : null;
+                    })
+                    .filter(Boolean);
+                if (steps.length >= 2) {
+                    const normKey = steps.map(st => `${st.cat}::${st.syms.join(',')}`).join('›');
+                    quickLinks.push({ key: normKey, steps });
+                }
+            });
+            return;
+        }
+
+
         if (key.startsWith('quick_') && val.counts) {
             const rawCat = String(val.quickCat || key.replace('quick_', '')).trim();
             const cat = rawCat.toLowerCase();
@@ -286,17 +344,19 @@ function extractSessionData(entry) {
                     else if (sym === '✘' || sym === '×') needsQuick.unmet += c;
                 }
             });
-            if (normCat === 'now' && Array.isArray(val.chords)) {
+                        if (Array.isArray(val.chords)) {
                 val.chords.forEach(rawCh => {
-                    const parts = String(rawCh || '')
-                        .split('+')
-                        .map(s => s.replace(/[\uFE0E\uFE0F]/g, '').replace(/[−-]/g, '–').trim())
-                        .filter(Boolean);
+                    const parts = splitInsightsChordSyms(rawCh);
                     if (parts.length >= 2) {
-                        nowChords.push({ key: parts.join('+'), syms: parts, width: parts.length });
+                        const item = { key: parts.join(','), syms: parts, width: parts.length };
+                        if (!catChords[normCat]) catChords[normCat] = [];
+                        catChords[normCat].push(item);
+                        if (normCat === 'now') nowChords.push(item);
                     }
                 });
             }
+
+
             return;
         }
 
@@ -360,8 +420,9 @@ function extractSessionData(entry) {
     return {
         sessionId: entry.sessionId || '',
         ts, hour, hhmm, channels, channelCounts, itemNames, practices, factors, emotions, thoughts,
-        parts, needs, unmetNeeds, needsQuick, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog, nowChords
+        parts, needs, unmetNeeds, needsQuick, doingQuick, scales, energyZones, awrsIn, isStress, trackedLog, nowChords, catChords, quickLinks
     };
+
 
 }
 
@@ -470,22 +531,39 @@ function buildDayTimelineHtml(sessions) {
         });
 
         const sessChordMap = {};
-        (s.nowChords || []).forEach(c => {
-            if (!sessChordMap[c.key]) sessChordMap[c.key] = { syms: c.syms, count: 0 };
-            sessChordMap[c.key].count += 1;
+        Object.entries(s.catChords || {}).forEach(([cKey, arr]) => {
+            (arr || []).forEach(c => {
+                const mapKey = `${cKey}:${c.key}`;
+                if (!sessChordMap[mapKey]) sessChordMap[mapKey] = { cat: cKey, syms: c.syms, count: 0 };
+                sessChordMap[mapKey].count += 1;
+            });
         });
-        const sessChordsHtml = Object.values(sessChordMap).map(c =>
-            `<span class="ins-tl-chord">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? `×${c.count}` : ''}</span>`
+        const sessChordsHtml = Object.values(sessChordMap).map(c => {
+            const cls = c.cat === 'now' ? 'ins-tl-chord' : 'ins-tl-link';
+            return `<span class="${cls}">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? `×${c.count}` : ''}</span>`;
+        }).join(' ');
+
+
+        const sessLinkMap = {};
+        (s.quickLinks || []).forEach(l => {
+            if (!sessLinkMap[l.key]) sessLinkMap[l.key] = { steps: l.steps, count: 0 };
+            sessLinkMap[l.key].count += 1;
+        });
+        const sessLinksHtml = Object.values(sessLinkMap).map(l =>
+            `<span class="ins-tl-link">(${renderInsightsLinkHtml(l.steps)})${l.count > 1 ? `×${l.count}` : ''}</span>`
         ).join(' ');
+
+        const sessCombosHtml = [sessChordsHtml, sessLinksHtml].filter(Boolean).join(' ');
 
         let previewHtml = '';
         if (wordItems.length > 0) {
             const shown = wordItems.slice(0, 4).map(escapeInsightsHtml).join(', ');
             const more = wordItems.length > 4 ? ` <span class="ins-tl-more">+${wordItems.length - 4}</span>` : '';
-            previewHtml = sessChordsHtml ? `${sessChordsHtml} · ${shown}${more}` : `${shown}${more}`;
-        } else if (sessChordsHtml) {
-            previewHtml = sessChordsHtml;
+            previewHtml = sessCombosHtml ? `${sessCombosHtml} · ${shown}${more}` : `${shown}${more}`;
+        } else if (sessCombosHtml) {
+            previewHtml = sessCombosHtml;
         } else {
+
 
             const quickOnly = (s.trackedLog || []).filter(it => it.isQuick).slice(0, 5);
             if (quickOnly.length > 0) {
@@ -562,6 +640,23 @@ function renderInsightsPanel() {
     });
     const sortedNowChords = Object.values(nowChordsAgg).sort((a, b) => (b.count - a.count) || (b.width - a.width));
 
+    const chordsByCatAgg = {};
+    const quickLinksAgg = {};
+    sessions.forEach(s => {
+        Object.entries(s.catChords || {}).forEach(([cKey, arr]) => {
+            if (!chordsByCatAgg[cKey]) chordsByCatAgg[cKey] = {};
+            arr.forEach(c => {
+                if (!chordsByCatAgg[cKey][c.key]) chordsByCatAgg[cKey][c.key] = { syms: c.syms, count: 0, width: c.width };
+                chordsByCatAgg[cKey][c.key].count += 1;
+            });
+        });
+        (s.quickLinks || []).forEach(l => {
+            if (!quickLinksAgg[l.key]) quickLinksAgg[l.key] = { steps: l.steps, count: 0 };
+            quickLinksAgg[l.key].count += 1;
+        });
+    });
+    const sortedQuickLinks = Object.values(quickLinksAgg).sort((a, b) => b.count - a.count);
+
 
     // ---------------------------------------------------------
     // МОДУЛЬ 0: ЗРІЗ «ЩО ТРЕКНУТО» (для 1D та 7D)
@@ -624,11 +719,16 @@ function renderInsightsPanel() {
                     }).join('')}</div>`
                     : '';
 
-                const chordChipsHtml = (cat.toLowerCase() === 'now' && sortedNowChords.length > 0)
-                    ? sortedNowChords.map(c =>
-                        `<span class="ins-chip is-chord">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? ` <b>×${c.count}</b>` : ''}</span>`
+                const catKeyLow = cat.toLowerCase();
+                const catChordList = chordsByCatAgg[catKeyLow]
+                    ? Object.values(chordsByCatAgg[catKeyLow]).sort((a, b) => (b.count - a.count) || (b.width - a.width))
+                    : [];
+                const chordChipsHtml = catChordList.length > 0
+                    ? catChordList.map(c =>
+                        `<span class="ins-chip ${catKeyLow === 'now' ? 'is-chord' : 'is-emo-chord'}">(${renderInsightsChordHtml(c.syms)})${c.count > 1 ? ` <b>×${c.count}</b>` : ''}</span>`
                     ).join('')
                     : '';
+
 
                 let cardsRowHtml = '';
                 if (cardEntries.length > 0 || chordChipsHtml) {
@@ -678,6 +778,12 @@ function renderInsightsPanel() {
                 ? `<div class="ins-chip-group"><div class="ins-cat-head"><span class="ins-chip-label">Energy Pad</span><div class="ins-quick-inline"><span class="ins-qi-item">⌖ зріз тіла <b>×${energyMarks}</b></span></div></div></div>`
                 : '';
 
+            const quickLinksChip = sortedQuickLinks.length > 0
+                ? `<div class="ins-chip-group"><div class="ins-cat-head"><span class="ins-chip-label">Links</span></div><div class="ins-chips-row">${sortedQuickLinks.map(l =>
+                    `<span class="ins-chip is-qlink">${renderInsightsLinkHtml(l.steps)}${l.count > 1 ? ` <b>×${l.count}</b>` : ''}</span>`
+                ).join('')}</div></div>`
+                : '';
+
             digestInner = `
                 <div class="ins-kpi-row" style="margin-bottom:8px;">
                     <div class="ins-kpi"><span class="ins-kpi-num">${sessions.length}</span><span class="ins-kpi-lbl">сесій</span></div>
@@ -686,7 +792,8 @@ function renderInsightsPanel() {
                 </div>
                 ${dayTimelineHtml}
                 ${dayTimelineHtml ? '<div class="ins-divider"></div>' : ''}
-                <div class="ins-chips-wrap" style="margin-top:0; padding-top:0; border-top:none;">${groupsHtml}${weeklyScalesHtml}${energyChip}</div>`;
+                <div class="ins-chips-wrap" style="margin-top:0; padding-top:0; border-top:none;">${groupsHtml}${quickLinksChip}${weeklyScalesHtml}${energyChip}</div>`;
+
         }
 
         digestSectionHtml = `
@@ -1707,15 +1814,26 @@ function renderInsightsPanel() {
             </section>
         `);
 
+        const quickLinksMod3Html = sortedQuickLinks.length > 0
+            ? `<div class="ins-subhead">Швидкі зв’язки (quick)</div>` +
+              sortedQuickLinks.slice(0, 5).map(l => `
+                <div class="ins-pair-row">
+                    <span class="ins-pair-names ins-link-row-val">${renderInsightsLinkHtml(l.steps)}</span>
+                    <span class="ins-pair-val">${l.count}×</span>
+                </div>`).join('')
+            : '';
+
         cards.push(`
             <section class="ins-card">
                 <div class="ins-card-title">3. Фактори, Зв’язки & Передвісники</div>
                 ${factorsHtml}
                 ${linksHtml}
+                ${quickLinksMod3Html}
                 ${precursorsHtml}
                 <div class="ins-guide">Відсіває випадковий шум і показує стабільні петлі: які фактори просаджують стан, які внутрішні міжканальні пари тримаються разом (відсортовано за Lift) і які сигнали з’являються за 0.5–8 год до спаду.</div>
             </section>
         `);
+
 
         cards.push(`
             <section class="ins-card">

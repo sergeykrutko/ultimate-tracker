@@ -5988,9 +5988,9 @@ body:has(#report-fab.hidden) .floating-search-btn {
 
 
 /* Матеріал – «Чистий контур» (без важкої заливки) */
-.tone-mat-1 { --qt-c: #6E6A65; --qt-bg: transparent;                --qt-bd: rgba(110, 106, 101, 0.34); --qt-glow: none; }
-.tone-mat-2 { --qt-c: #4F4B46; --qt-bg: rgba(110, 106, 101, 0.05);  --qt-bd: rgba(79, 75, 70, 0.56);    --qt-glow: none; }
-.tone-mat-3 { --qt-c: #36332F; --qt-bg: rgba(110, 106, 101, 0.09);  --qt-bd: #4F4B46;                   --qt-glow: inset 0 0 0 0.5px rgba(54, 51, 47, 0.35); }
+.tone-mat-1 { --qt-c: #6E6A65; --qt-bg: rgba(120, 114, 106, 0.055); --qt-bd: rgba(110, 106, 101, 0.36); --qt-glow: none; }
+.tone-mat-2 { --qt-c: #4F4B46; --qt-bg: rgba(120, 114, 106, 0.105); --qt-bd: rgba(79, 75, 70, 0.56);    --qt-glow: none; }
+.tone-mat-3 { --qt-c: #36332F; --qt-bg: rgba(120, 114, 106, 0.155); --qt-bd: #4F4B46;                      --qt-glow: inset 0 0 0 0.5px rgba(54, 51, 47, 0.35); }
 
 
 /* Матеріал – «Повітряний небесний сланець»
@@ -6009,9 +6009,9 @@ body:has(#report-fab.hidden) .floating-search-btn {
 [data-theme="dark"] .tone-wit-3 { --qt-c: #FA8332; --qt-bg: rgba(255, 130, 38, 0.19); --qt-bd: #FA8D3E;                  --qt-glow: inset 0 0 0 0.5px rgba(250, 141, 62, 0.30); }
 
 
-[data-theme="dark"] .tone-mat-1 { --qt-c: #9EA39F; --qt-bg: transparent;                --qt-bd: rgba(158, 163, 159, 0.32); --qt-glow: none; }
-[data-theme="dark"] .tone-mat-2 { --qt-c: #C2C7C3; --qt-bg: rgba(255, 255, 255, 0.045); --qt-bd: rgba(194, 199, 195, 0.54); --qt-glow: none; }
-[data-theme="dark"] .tone-mat-3 { --qt-c: #E2E6E3; --qt-bg: rgba(255, 255, 255, 0.09);  --qt-bd: #C2C7C3;                   --qt-glow: inset 0 0 0 0.5px rgba(226, 230, 227, 0.35); }
+[data-theme="dark"] .tone-mat-1 { --qt-c: #9EA39F; --qt-bg: rgba(205, 214, 208, 0.055); --qt-bd: rgba(158, 163, 159, 0.34); --qt-glow: none; }
+[data-theme="dark"] .tone-mat-2 { --qt-c: #C2C7C3; --qt-bg: rgba(205, 214, 208, 0.105); --qt-bd: rgba(194, 199, 195, 0.54); --qt-glow: none; }
+[data-theme="dark"] .tone-mat-3 { --qt-c: #E2E6E3; --qt-bg: rgba(205, 214, 208, 0.155); --qt-bd: #C2C7C3;                   --qt-glow: inset 0 0 0 0.5px rgba(226, 230, 227, 0.35); }
 
 /*
 [data-theme="dark"] .tone-mat-1 { --qt-c: #8CB0CC; --qt-bg: rgba(140, 176, 204, 0.10); --qt-bd: rgba(140, 176, 204, 0.38); --qt-glow: none; }
@@ -6488,4 +6488,166 @@ body:has(#report-fab.hidden) .floating-search-btn {
 [data-theme="dark"] .qcp-chord-chip:hover .qcp-chord-del,
 [data-theme="dark"] .qcp-chord-chip:active .qcp-chord-del {
     color: #ff8a80;
+}
+
+
+
+
+/* =========================================================
+   МІЖКАНАЛЬНІ ЗВ'ЯЗКИ (LINKS ›) У ТОСТІ ТА ПОПОВЕРІ
+   ========================================================= */
+
+.now-chord-toast.is-link-mode {
+    border-color: var(--border);
+}
+[data-theme="dark"] .now-chord-toast.is-link-mode {
+    border-color: rgba(205, 214, 208, 0.28);
+}
+
+.nct-link-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+.nct-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+.nct-step-syms {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    color: var(--text-main);
+}
+.nct-link-sep {
+    color: var(--text-desc);
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0 3px;
+    opacity: 0.7;
+}
+
+/* Компактна мітка категорії в тон лівої грані */
+.qcb-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--qcb-c, var(--text-desc)) 14%, transparent);
+    color: var(--qcb-c, var(--text-desc));
+    letter-spacing: 0.2px;
+}
+.qcb-now        { --qcb-c: #D47A1E; }
+.qcb-body       { --qcb-c: #3B74B8; }
+.qcb-emotions   { --qcb-c: #D9534F; }
+.qcb-thoughts   { --qcb-c: #7868C8; }
+.qcb-doing      { --qcb-c: #269199; }
+.qcb-needs      { --qcb-c: #D96B38; }
+.qcb-boundaries { --qcb-c: #4D5FA8; }
+
+[data-theme="dark"] .qcb-now        { --qcb-c: #F5A642; }
+[data-theme="dark"] .qcb-body       { --qcb-c: #649EE0; }
+[data-theme="dark"] .qcb-emotions   { --qcb-c: #EB736E; }
+[data-theme="dark"] .qcb-thoughts   { --qcb-c: #9E90E6; }
+[data-theme="dark"] .qcb-doing      { --qcb-c: #4AB8C0; }
+[data-theme="dark"] .qcb-needs      { --qcb-c: #ED8858; }
+[data-theme="dark"] .qcb-boundaries { --qcb-c: #7689D6; }
+
+.qcp-chord-row.is-link-row {
+    border-color: var(--border);
+    background: rgba(120, 114, 106, 0.055);
+    color: var(--text-main);
+}
+[data-theme="dark"] .qcp-chord-row.is-link-row {
+    border-color: rgba(205, 214, 208, 0.20);
+    background: rgba(255, 255, 255, 0.045);
+}
+
+
+
+/* Плавний переїзд тосту над відкритим Report + високий шар */
+.now-chord-toast {
+    z-index: 1050;
+    transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.2s ease, bottom 0.2s ease;
+}
+
+/* Автоперенос довгих рядків у Report без обрізання */
+.report-area {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    overflow-x: hidden;
+}
+.report-area .rep-link-unit {
+    display: inline-block;
+    white-space: nowrap;
+}
+.report-area .report-energy-block {
+    white-space: pre;
+    overflow-x: auto;
+}
+
+
+
+/* =========================================================
+   РІВНА ВЕРТИКАЛЬНА СІТКА QUICK-ІКОНОК
+   ========================================================= */
+
+.quick-tap-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.quick-tap-btn {
+    flex: 0 0 30px;
+    width: 30px;
+    min-width: 30px;
+    height: 28px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quick-tap-btn .qt-sym {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    line-height: 1;
+}
+
+.quick-tap-btn .qt-sym svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+
+/* Щоб 9 кнопок у Now спокійно вміщалися в один рядок на iPhone */
+@media (max-width: 430px) {
+    .quick-tap-group {
+        gap: 2px;
+    }
+    .quick-tap-btn {
+        flex: 0 0 26px;
+        width: 26px;
+        min-width: 26px;
+        height: 26px;
+    }
+    .quick-tap-btn .qt-sym {
+        width: 15px;
+        height: 15px;
+    }
+    .quick-tap-btn .qt-sym svg {
+        width: 14px;
+        height: 14px;
+    }
 }
