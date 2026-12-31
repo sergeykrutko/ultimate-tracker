@@ -6520,13 +6520,12 @@ body:has(#report-fab.hidden) .floating-search-btn {
 }
 
 #app-container .category-header.has-quick-taps .quick-tap-btn {
-    flex: 0 0 30px;
-    width: 30px;
-    min-width: 30px;
-    height: 28px;
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 32px;
+    height: 30px;
     padding: 0;
     box-sizing: border-box;
-    border: 1px solid transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -6536,16 +6535,24 @@ body:has(#report-fab.hidden) .floating-search-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     line-height: 1;
 }
 
 #app-container .category-header.has-quick-taps .quick-tap-btn .qt-sym svg {
-    width: 15px;
-    height: 15px;
+    width: 16.5px;
+    height: 16.5px;
     display: block;
 }
+
+/* Прибираємо залиплий сірий :hover на сенсорних екранах */
+@media (hover: none) {
+    .quick-tap-btn:not(.active):hover {
+        background: transparent;
+    }
+}
+
 
 /* Метадані для quick-категорій без стрибків при появі бейджа */
 .cat-meta-sub {
@@ -6661,19 +6668,25 @@ body:has(#report-fab.hidden) .floating-search-btn {
         gap: 2px;
     }
     #app-container .category-header.has-quick-taps .quick-tap-btn {
-        flex: 0 0 26px;
-        width: 26px;
-        min-width: 26px;
-        height: 26px;
+        flex: 0 0 28px;
+        width: 28px;
+        min-width: 28px;
+        height: 30px;
     }
     #app-container .category-header.has-quick-taps .quick-tap-btn .qt-sym {
-        width: 15px;
-        height: 15px;
+        width: 16px;
+        height: 16px;
     }
     #app-container .category-header.has-quick-taps .quick-tap-btn .qt-sym svg {
-        width: 14px;
-        height: 14px;
+        width: 16px;
+        height: 16px;
     }
+    #app-container .category-header.has-quick-taps .quick-tap-btn .qt-cnt {
+        top: -3px;
+        right: -2px;
+        box-shadow: 0 0 0 1.5px var(--card-bg);
+    }
+
     .now-chord-toast {
         gap: 4px;
         padding: 5px 6px 5px 8px;
