@@ -268,7 +268,7 @@ em {
     align-items: center;
     gap: 8px;
 }
-.category-header-left span:first-child {
+.category-header-left > span:first-child {
     font-family: 'Playfair Display', serif;
     font-size: 18px;
     font-weight: 600;
