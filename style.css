@@ -7069,3 +7069,178 @@ body:has(.header-container.search-active) #fab-search-btn::after {
 body:has(.header-container.search-active) .floating-search-btn::after {
     color: var(--card-bg);
 }
+
+
+
+/* =========================================================
+   РОЗДІЛЕННЯ ЗОН У ТОСТІ (ПІДТВЕРДЖЕННЯ | ВІДКАТ · ЗАКРИТИ, ✓ | СТАН)
+   ========================================================= */
+
+.now-chord-toast {
+    gap: 6px;
+}
+
+/* Вертикальна риска відділяє головну дію (ланцюжок / ⊕) від ⌫ та ✕ */
+.nct-main-btn {
+    position: relative;
+    gap: 9px;
+    padding-right: 10px;
+    margin-right: 2px;
+}
+.nct-main-btn::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 16px;
+    background: rgba(125, 133, 127, 0.25);
+    pointer-events: none;
+}
+
+/* Трохи більше повітря між ⌫ та ✕ */
+.nct-step-back {
+    margin-right: 2px;
+}
+
+/* Підтверджений стан: тонкий SVG ✓ відділений рискою від символів + відступ до ↺ */
+.nct-confirm-text {
+    gap: 8px;
+}
+.nct-check {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-right: 9px;
+    color: var(--accent);
+}
+.nct-check svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+}
+.nct-check::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 14px;
+    background: rgba(125, 133, 127, 0.25);
+    pointer-events: none;
+}
+.nct-undo {
+    margin-left: 5px;
+}
+
+
+/* =========================================================
+   М'ЯКИЙ РУЧНИЙ ФОКУС НА КАНАЛ (ДОВГИЙ ТАП ПО НАЗВІ)
+   ========================================================= */
+
+#app-container:not(.search-compact-mode):not(.my-state-mode) .category-block.is-focus-channel .category-header-left > span:first-child::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-left: 6px;
+    border-radius: 50%;
+    border: 1.6px solid #CC771E;
+    background: transparent;
+    vertical-align: middle;
+    transform: translateY(-1px);
+    opacity: 0.16;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#app-container:not(.search-compact-mode):not(.my-state-mode) .category-block.is-focus-channel.is-focus-pending .category-header-left > span:first-child::after {
+    opacity: 0.88;
+}
+
+[data-theme="dark"] #app-container:not(.search-compact-mode):not(.my-state-mode) .category-block.is-focus-channel .category-header-left > span:first-child::after {
+    border-color: #E8AE5A;
+}
+
+
+
+/* Симетрія тосту: [ (🔗) | символи | ⌫ ✕ ] та [ ✓ | символи | (↺) ] */
+.now-chord-toast:not(.is-confirmed) {
+    padding: 5px 6px;
+}
+.nct-main-btn {
+    gap: 8px;
+}
+.nct-sep {
+    width: 1px;
+    height: 15px;
+    background: rgba(125, 133, 127, 0.25);
+    flex-shrink: 0;
+    pointer-events: none;
+}
+.now-chord-toast.is-confirmed {
+    gap: 8px;
+}
+.nct-undo {
+    margin-left: 0;
+}
+
+
+
+/* =========================================================
+   ЄДИНИЙ МАСШТАБ ІКОНОК ТОСТУ, ЧИСТИЙ ↺ ТА РІВНИЙ ТАЙМЕР
+   ========================================================= */
+
+.nct-sym svg,
+.nct-action-pill svg,
+.nct-step-back svg,
+.nct-close svg,
+.nct-check svg,
+.nct-undo svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+}
+
+.nct-check svg {
+    stroke-width: 2;
+}
+
+/* Тихіший конектор +, щоб не сперечався з кнопкою + у Emotions */
+.nct-plus {
+    font-size: 10px;
+    opacity: 0.42;
+    margin: 0 1px;
+}
+
+/* Охайний ↺ без важкого кола – у єдиному стилі з ✓, ⌫, ✕ та FAB */
+.nct-undo {
+    border: none;
+    background: transparent;
+    color: var(--text-desc);
+    opacity: 0.72;
+}
+.nct-undo:hover,
+.nct-undo:active {
+    opacity: 1;
+    background: var(--bg-color);
+    color: var(--text-main);
+}
+
+/* Таймер рівно вздовж прямої нижньої грані капсули */
+.nct-timer-bar {
+    left: 18px;
+    right: 18px;
+}
