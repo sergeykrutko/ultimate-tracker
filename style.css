@@ -6653,7 +6653,7 @@ body:has(#report-fab.hidden) .floating-search-btn {
 }
 
 
-/* Метадані під назвою для quick-категорій (1 рядок навіть зі статистикою) */
+/* Метадані для quick-категорій: у рядок без статистики, під назвою – зі статистикою */
 .cat-meta-sub {
     display: contents;
 }
@@ -6663,12 +6663,17 @@ body:has(#report-fab.hidden) .floating-search-btn {
 }
 .category-header.has-quick-taps .category-header-left {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
     gap: 0;
     min-width: 0;
     line-height: 1.1;
+}
+.category-header.has-quick-taps .category-header-left:has(.cat-analytic-wrap) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
 }
 .category-header.has-quick-taps .cat-meta-sub {
     display: inline-flex;
@@ -6676,19 +6681,36 @@ body:has(#report-fab.hidden) .floating-search-btn {
     gap: 5px;
     line-height: 1;
 }
-.category-header.has-quick-taps .cat-meta-sub:has(.cat-analytic-wrap, .category-badge.has-items, .cat-sug-mini) {
+.category-header.has-quick-taps .category-header-left:not(:has(.cat-analytic-wrap)) .cat-meta-sub:has(.category-badge.has-items, .cat-sug-mini) {
+    margin-left: 6px;
+}
+.category-header.has-quick-taps .category-header-left:has(.cat-analytic-wrap) .cat-meta-sub {
     margin-top: 2px;
+}
+.category-header.has-quick-taps .cat-analytic-wrap {
+    margin-left: 0;
 }
 .category-header.has-quick-taps .cat-analytic-text {
     font-size: 9.5px;
     line-height: 1;
 }
 .category-header.has-quick-taps .category-badge.has-items {
-    font-size: 9.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4.5px;
+    font-size: 10px;
+    line-height: 1;
+    color: #fff;
+}
+.category-header.has-quick-taps .category-header-left:has(.cat-analytic-wrap) .category-badge.has-items {
     min-width: 14px;
     height: 14px;
     padding: 0 4px;
-    line-height: 14px;
+    font-size: 9.5px;
 }
 .cat-sug-mini {
     font-size: 9.5px;
@@ -6699,4 +6721,22 @@ body:has(#report-fab.hidden) .floating-search-btn {
 }
 [data-theme="dark"] .cat-sug-mini {
     color: #E8AE5A;
+}
+
+
+.category-header.has-quick-taps .category-badge.has-items {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4.5px;
+    font-family: 'Manrope', 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    font-style: normal;
+    letter-spacing: 0;
+    line-height: 1;
+    color: #fff;
 }
